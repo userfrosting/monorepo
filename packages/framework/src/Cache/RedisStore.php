@@ -28,11 +28,17 @@ class RedisStore extends AbstractStore
     protected array $config;
 
     /**
+     * @var string The Redis prefix
+     */
+    protected string $prefix;
+
+    /**
      * Accept the redis server configuration.
      *
      * @param array<mixed> $config (default: [])
+     * @param string       $prefix (default: '') The Redis prefix.
      */
-    public function __construct($config = [])
+    public function __construct(array $config = [], string $prefix = '')
     {
         // Setup Redis server config
         $this->config = [
@@ -40,10 +46,11 @@ class RedisStore extends AbstractStore
                 'host'     => '127.0.0.1',
                 'password' => null,
                 'port'     => 6379,
-                'database' => 0,
-                'prefix'   => '',
+                'database' => 0
             ], $config),
         ];
+
+        $this->prefix = $prefix;
     }
 
     /**
@@ -54,6 +61,6 @@ class RedisStore extends AbstractStore
         // @phpstan-ignore-next-line - Use container as dummy app
         $redis = new RedisManager(new Container(), 'predis', $this->config);
 
-        return new PatchedRedisStore($redis, $this->config['default']['prefix']);
+        return new PatchedRedisStore($redis, $this->prefix);
     }
 }

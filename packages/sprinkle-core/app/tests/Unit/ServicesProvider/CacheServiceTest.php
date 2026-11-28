@@ -131,8 +131,8 @@ class CacheServiceTest extends TestCase
     {
         // Set mock Config service
         $config = Mockery::mock(Config::class)
-            ->shouldReceive('get')->with('cache.redis')->once()->andReturn([])
-            ->shouldReceive('get')->with('cache.prefix')->once()->andReturn('')
+            ->shouldReceive('getArray')->with('cache.redis', [])->once()->andReturn([])
+            ->shouldReceive('getString')->with('cache.prefix', '')->once()->andReturn('')
             ->getMock();
         $this->ci->set(Config::class, $config);
         $this->ci->get(RedisStore::class);

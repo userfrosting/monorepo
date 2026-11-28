@@ -75,9 +75,10 @@ class CacheService implements ServicesProviderInterface
              * Inject Redis config array into RedisStore. Also add common "prefix" key into config.
              */
             RedisStore::class        => function (Config $config) {
-                $config = array_merge($config->get('cache.redis'), ['prefix' => $config->get('cache.prefix')]);
-
-                return new RedisStore($config);
+                return new RedisStore(
+                    $config->getArray('cache.redis', []),
+                    $config->getString('cache.prefix', '')
+                );
             },
         ];
     }
