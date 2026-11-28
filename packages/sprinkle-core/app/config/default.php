@@ -78,7 +78,7 @@ return [
     */
     'cache' => [
         'driver'     => env('CACHE_DRIVER', 'file'), // Supported drivers : `file`, `memcached`, `redis`, `array`
-        'prefix'     => 'userfrosting',
+        'prefix'     => env('CACHE_PREFIX', 'userfrosting'),
         'memcached'  => [
             'host'   => env('MEMCACHED_HOST', '127.0.0.1'),
             'port'   => 11211,

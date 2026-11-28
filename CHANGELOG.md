@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Added `CACHE_PREFIX` environment variable to configure cache key prefix.
 
 ### Fixed
 - Align development database volume names with the monorepo Compose configuration.
