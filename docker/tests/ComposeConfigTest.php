@@ -17,7 +17,9 @@ final class ComposeConfigTest extends TestCase
         $this->assertSame('memory', $services['app']['environment']['DB_TEST_CONNECTION']);
         $this->assertSame('file', $services['app']['environment']['CACHE_DRIVER']);
         $this->assertSame('service_healthy', $services['app']['depends_on']['mysql']['condition']);
-        $this->assertFalse($services['app']['depends_on']['mysql']['required']);
+        $this->assertTrue($services['app']['depends_on']['mysql']['required']);
+        $this->assertFalse($services['app']['depends_on']['memcached']['required']);
+        $this->assertFalse($services['app']['depends_on']['redis']['required']);
         $this->assertSame('8.5', $services['app']['build']['args']['PHP_VERSION']);
         $this->assertSame('1000', $services['app']['build']['args']['APP_UID']);
         $this->assertSame('1000', $services['app']['build']['args']['APP_GID']);
@@ -107,6 +109,8 @@ final class ComposeConfigTest extends TestCase
         $this->assertArrayHasKey('mariadb-test', $services);
         $this->assertArrayHasKey('redis', $services);
         $this->assertArrayHasKey('memcached', $services);
+        $this->assertArrayHasKey('healthcheck', $services['redis']);
+        $this->assertArrayHasKey('healthcheck', $services['memcached']);
         $this->assertSame('pgsql', $app['DB_CONNECTION']);
         $this->assertSame('pgsql', $app['DB_HOST']);
         $this->assertSame('mariadb', $app['DB_TEST_CONNECTION']);

@@ -1,6 +1,7 @@
 services:
   mysql:
     restart: unless-stopped
+    tty: true
     build:
       context: ./mysql
     environment:
@@ -19,8 +20,5 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
-    networks: [backend]
-volumes:
-  mysql-db:
-networks:
-  backend:
+    networks:
+      - backend

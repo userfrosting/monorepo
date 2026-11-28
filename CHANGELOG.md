@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Added
 - Added `CACHE_PREFIX` environment variable to configure cache key prefix.
 
+### Changed
+- [Docker] Split the monorepo's app, nginx, and Vue frontend services into individual Compose files. 
+- [Docker] Expose Redis port for development use.
+- [Docker] Add health checks to the Memcached and Redis development services.
+
 ### Fixed
 - Align development database volume names with the monorepo Compose configuration.
 - [Docker] Vite port is now correctly configurable via the `DOCKER_VITE_PORT` environment variable.

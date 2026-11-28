@@ -16,7 +16,6 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
-    networks: [backend]
     profiles: [mysql-test]
-networks:
-  backend:
+    networks:
+      - backend
