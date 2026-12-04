@@ -16,6 +16,8 @@ use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Account\Authenticate\Interfaces\MFAProvider;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserVerificationInterface;
+use UserFrosting\Sprinkle\Core\Throttle\Throttler;
+use UserFrosting\Sprinkle\Core\Throttle\ThrottlerDelayException;
 
 /**
  * Abstract class for One-Time Password (OTP) providers. This class uses a
@@ -27,12 +29,14 @@ abstract class SendableOtpProvider implements MFAProvider
     /**
      * Inject Dependencies.
      *
-     * @param UserVerificationInterface $model  The model to use to store verification codes
-     * @param Config                    $config The config service
+     * @param UserVerificationInterface $model     The model to use to store verification codes
+     * @param Config                    $config    The config service
+     * @param Throttler                 $throttler The request throttler
      */
     public function __construct(
         protected UserVerificationInterface $model,
         protected Config $config,
+        protected Throttler $throttler,
     ) {
     }
 
@@ -63,7 +67,37 @@ abstract class SendableOtpProvider implements MFAProvider
      */
     public function validate(UserInterface $user, string|int $code): bool
     {
-        return $this->model->validateCode($user, $code);
+        $this->throttle($user);
+
+        $isValid = $this->model->validateCode($user, $code);
+
+        // Log failed attempts to the throttler
+        if (!$isValid) {
+            $requestData = ['email' => $user->email];
+            $this->throttler->logEvent('otp.attempt.email', $requestData);
+            $this->throttler->logEvent('otp.attempt.ip', $requestData);
+        }
+
+        return $isValid;
+    }
+
+    /**
+     * Enforce rate limits for attempts to validate an OTP.
+     *
+     * @throws ThrottlerDelayException If either rate limit has been reached.
+     */
+    protected function throttle(UserInterface $user): void
+    {
+        $requestData = ['email' => $user->email];
+        foreach (['otp.attempt.email', 'otp.attempt.ip'] as $throttleSlug) {
+            $delay = $this->throttler->getDelay($throttleSlug, $requestData);
+            if ($delay > 0) {
+                $exception = new ThrottlerDelayException();
+                $exception->setDelay($delay);
+
+                throw $exception;
+            }
+        }
     }
 
     /**
@@ -73,7 +107,7 @@ abstract class SendableOtpProvider implements MFAProvider
      */
     protected function generateCode(): string
     {
-        return (string) mt_rand(100000, 999999);
+        return (string) random_int(100000, 999999);
     }
 
     /**

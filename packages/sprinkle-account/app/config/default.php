@@ -170,6 +170,8 @@ return [
         'account.password.reset.request' => null,
         'account.verify.request'         => null,
         'account.verify.email'           => null,
+        'otp.attempt.email'              => null,
+        'otp.attempt.ip'                 => null,
         'suggest_username'               => null,
     ],
 
@@ -185,6 +187,7 @@ return [
      * (sent via email or other methods) expires.
      */
     'otp' => [
-        'timeout' => 600, // 10 minutes
+        'timeout'              => 600, // 10 minutes
+        'max_failed_attempts'  => 5,
     ],
 ];

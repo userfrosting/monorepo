@@ -132,9 +132,9 @@ class EmailVerificationValidationAction
         $this->validateData($schema, $data);
         $this->throttle($data['email']);
 
-        // Basic checks passed. Begin transaction - DB will be rolled back if
-        // an exception occurs.
-        $this->db->transaction(function () use ($data) {
+        // Return invalid verification results from the transaction so failed
+        // attempt counters and throttle events are committed before throwing.
+        $wasVerified = $this->db->transaction(function () use ($data): bool {
             // Log throttle-able event
             $this->throttler->logEvent($this->throttlerSlug, [
                 'email' => $data['email'],
@@ -154,7 +154,7 @@ class EmailVerificationValidationAction
             if ($user === null ||
                 $user->flag_verified ||
                 !$this->emailVerification->validate($user, $data['code'])) {
-                throw new FailedVerificationException();
+                return false;
             }
 
             // Verification was successful, update the user account.
@@ -166,7 +166,13 @@ class EmailVerificationValidationAction
                 'type'    => UserActivityTypes::VERIFIED,
                 'user_id' => $user->id,
             ]);
+
+            return true;
         });
+
+        if ($wasVerified !== true) {
+            throw new FailedVerificationException();
+        }
     }
 
     /**
