@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [6.0.4](https://github.com/userfrosting/monorepo/compare/6.0.3...6.0.4) - 2026-12-03
+
+### Changed
+- Bump dependencies.
+
 ### Security
 - Use cryptographically secure OTP generation, configurable per-code attempt limits, and per-email/IP OTP throttling.
 
