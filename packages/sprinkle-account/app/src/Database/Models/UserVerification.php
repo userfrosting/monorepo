@@ -165,9 +165,9 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
             // Only allow one successful use, and don't accept a code after
             // the maximum number of failed attempts has been reached.
             // Use atomic update to ensure only one successful completion is recorded
-            // @phpstan-ignore-next-line method.notFound
             return $this->newQuery()
-                ->whereKey($verification->getKey())
+            ->whereKey($verification->getKey())
+                // @phpstan-ignore-next-line method.notFound
                 ->forUser($user)
                 ->notExpired()
                 ->update(['completed_at' => Carbon::now()]) === 1;
@@ -176,9 +176,9 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
         // Increment atomically so concurrent failures cannot exceed the
         // attempt limit and leave the verification usable.
         // Use Atomic increment to ensure concurrent failures are handled correctly.
-        // @phpstan-ignore-next-line method.notFound
         $this->newQuery()
-            ->whereKey($verification->getKey())
+        ->whereKey($verification->getKey())
+            // @phpstan-ignore-next-line method.notFound
             ->forUser($user)
             ->notExpired()
             ->increment('failed_attempts');

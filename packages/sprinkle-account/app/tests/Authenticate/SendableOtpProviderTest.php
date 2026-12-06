@@ -102,7 +102,7 @@ class SendableOtpProviderTest extends TestCase
             ->shouldNotReceive('logEvent')
             ->getMock();
 
-        /** @var Config */
+        /** @var Mockery\MockInterface&Config */
         $config = Mockery::mock(Config::class);
         $provider = new TestableSendableOtpProvider($model, $config, $throttler);
 
@@ -126,7 +126,7 @@ class SendableOtpProviderTest extends TestCase
             ->shouldReceive('logEvent')->once()->with('otp.attempt.ip', ['email' => $user->email])
             ->getMock();
 
-        /** @var Config */
+        /** @var Mockery\MockInterface&Config */
         $config = Mockery::mock(Config::class);
         $provider = new TestableSendableOtpProvider($model, $config, $throttler);
 
@@ -138,7 +138,7 @@ class SendableOtpProviderTest extends TestCase
         $user = new User();
         $user->email = 'otp-test@example.com';
 
-        /** @var UserVerificationInterface */
+        /** @var Mockery\MockInterface&UserVerificationInterface */
         $model = Mockery::mock(UserVerificationInterface::class)
             ->shouldNotReceive('validateCode')
             ->getMock();
@@ -148,7 +148,7 @@ class SendableOtpProviderTest extends TestCase
             ->shouldNotReceive('logEvent')
             ->getMock();
 
-        /** @var Config */
+        /** @var Mockery\MockInterface&Config */
         $config = Mockery::mock(Config::class);
         $provider = new TestableSendableOtpProvider($model, $config, $throttler);
 
@@ -161,7 +161,7 @@ class SendableOtpProviderTest extends TestCase
         $user = new User();
         $user->email = 'otp-test@example.com';
 
-        /** @var UserVerificationInterface */
+        /** @var Mockery\MockInterface&UserVerificationInterface */
         $model = Mockery::mock(UserVerificationInterface::class)
             ->shouldNotReceive('validateCode')
             ->getMock();
@@ -172,7 +172,7 @@ class SendableOtpProviderTest extends TestCase
             ->shouldNotReceive('logEvent')
             ->getMock();
 
-        /** @var Config */
+        /** @var Mockery\MockInterface&Config */
         $config = Mockery::mock(Config::class);
         $provider = new TestableSendableOtpProvider($model, $config, $throttler);
 

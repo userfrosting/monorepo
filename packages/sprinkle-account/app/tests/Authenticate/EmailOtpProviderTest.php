@@ -42,7 +42,7 @@ class EmailOtpProviderTest extends TestCase
         /** @var Mockery\MockInterface&UserVerificationInterface */
         $model = Mockery::mock(UserVerificationInterface::class);
 
-        /** @var Throttler */
+        /** @var Mockery\MockInterface&Throttler */
         $throttler = Mockery::mock(Throttler::class);
 
         $from = [

@@ -112,14 +112,14 @@ class ForgetPasswordSetPasswordActionTest extends AccountTestCase
         $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
         try {
-            $throttler = $this->ci->get(Throttler::class);
+            $throttler = $this->ci?->get(Throttler::class);
             $throttler->addThrottleRule('otp.attempt.email', new ThrottleRule('data', 3600, [
                 2 => 10,
             ]));
             $throttler->addThrottleRule('otp.attempt.ip', new ThrottleRule('ip', 3600, [
                 2 => 10,
             ]));
-            $this->ci->set(EmailVerificationProvider::class, $this->ci->get(EmailOtpProvider::class));
+            $this->ci?->set(EmailVerificationProvider::class, $this->ci->get(EmailOtpProvider::class));
 
             foreach (['000000', '000001'] as $code) {
                 $request = $this->createJsonRequest('POST', '/account/forgot-password/set-password', [

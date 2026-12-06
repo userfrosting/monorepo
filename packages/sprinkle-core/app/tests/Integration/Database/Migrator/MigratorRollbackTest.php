@@ -78,7 +78,7 @@ class MigratorRollbackTest extends TestCase
 
         $this->assertSame($resultA, $resultB);
         $this->assertSame([StubAnalyserRollbackMigrationD::class], $resultA);
-        $this->assertSame([StubAnalyserRollbackMigrationD::class], $resultB);
+        $this->assertSame([StubAnalyserRollbackMigrationD::class], $resultB); // @phpstan-ignore-line
     }
 
     public function testGetMigrationsForRollbackForStep2(): void
