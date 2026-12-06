@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - [Docker] Add health checks to the Memcached and Redis development services.
 
 ### Fixed
+- [Docker] Ensure Composer cache directory is created and owned by the `www-data` user.
+
+### Fixed
 - Align development database volume names with the monorepo Compose configuration.
 - [Docker] Vite port is now correctly configurable via the `DOCKER_VITE_PORT` environment variable.
 - [Cache] RedisStore doesn't duplicate the prefix anymore.
