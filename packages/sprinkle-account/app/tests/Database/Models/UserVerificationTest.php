@@ -111,7 +111,7 @@ class UserVerificationTest extends AccountTestCase
         /** @var User */
         $user = User::factory()->create();
 
-        $this->ci->get(Config::class)->set('otp.max_failed_attempts', null);
+        $this->ci?->get(Config::class)->set('otp.max_failed_attempts', null);
 
         $model = new UserVerification();
         $verification = $model->storeCode($user, '123456', 300);
@@ -130,7 +130,7 @@ class UserVerificationTest extends AccountTestCase
         /** @var User */
         $user = User::factory()->create();
 
-        $this->ci->get(Config::class)->set('otp.max_failed_attempts', 2);
+        $this->ci?->get(Config::class)->set('otp.max_failed_attempts', 2);
 
         $model = new UserVerification();
         $verification = $model->storeCode($user, '123456', 300);
@@ -156,7 +156,7 @@ class UserVerificationTest extends AccountTestCase
 
     public function testMaxFailedAttemptsCannotBeConfiguredBelowOne(): void
     {
-        $config = $this->ci->get(Config::class);
+        $config = $this->ci?->get(Config::class);
         $previousValue = $config->get('otp.max_failed_attempts');
         $config->set('otp.max_failed_attempts', 0);
 
@@ -204,14 +204,6 @@ class UserVerificationTest extends AccountTestCase
         $this->assertSame(1, UserVerification::count());
         $this->assertTrue(UserVerification::query()->whereKey($notExpired->id)->exists()); // @phpstan-ignore-line
         $this->assertFalse(UserVerification::query()->whereKey($maxAttemptsReached->getKey())->exists()); // @phpstan-ignore-line
-    }
-}
-
-class TestableUserVerification extends UserVerification
-{
-    public function maxFailedAttempts(): int
-    {
-        return $this->getMaxFailedAttempts();
     }
 
     public function testPruneExpiredRemovesExpiredVerificationsIncludingCompletedOnes(): void
@@ -261,5 +253,13 @@ class TestableUserVerification extends UserVerification
 
         $this->assertSame(0, $result->getStatusCode());
         $this->assertSame(0, UserVerification::count());
+    }
+}
+
+class TestableUserVerification extends UserVerification
+{
+    public function maxFailedAttempts(): int
+    {
+        return $this->getMaxFailedAttempts();
     }
 }
