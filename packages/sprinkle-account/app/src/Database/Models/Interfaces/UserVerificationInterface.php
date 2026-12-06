@@ -26,6 +26,7 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
  *
  * @property int                $id
  * @property string             $code
+ * @property int                $failed_attempts
  * @property int                $user_id
  * @property DateTime|null      $expires_at
  * @property DateTime|null      $completed_at

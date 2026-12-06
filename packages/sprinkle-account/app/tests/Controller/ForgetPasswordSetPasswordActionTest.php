@@ -14,10 +14,14 @@ namespace UserFrosting\Sprinkle\Account\Tests\Controller;
 
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use UserFrosting\Sprinkle\Account\Authenticate\EmailOtpProvider;
 use UserFrosting\Sprinkle\Account\Authenticate\Interfaces\EmailVerificationProvider;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
+use UserFrosting\Sprinkle\Account\Database\Models\UserVerification;
 use UserFrosting\Sprinkle\Account\Tests\AccountTestCase;
 use UserFrosting\Sprinkle\Core\Testing\RefreshDatabase;
+use UserFrosting\Sprinkle\Core\Throttle\Throttler;
+use UserFrosting\Sprinkle\Core\Throttle\ThrottleRule;
 
 class ForgetPasswordSetPasswordActionTest extends AccountTestCase
 {
@@ -66,9 +70,16 @@ class ForgetPasswordSetPasswordActionTest extends AccountTestCase
         /** @var User */
         $user = User::factory()->create();
 
-        // Setup mock
+        $verification = (new UserVerification())->storeCode($user, '123456', 300);
+
+        // Setup mock that simulates a persisted failed-attempt update.
         $emailVerification = Mockery::mock(EmailVerificationProvider::class)
-            ->shouldReceive('validate')->once()->with(Mockery::any(), 'potatoCode')->andReturn(false)
+            ->shouldReceive('validate')->once()->with(Mockery::any(), 'potatoCode')
+            ->andReturnUsing(function () use ($verification): bool {
+                UserVerification::query()->whereKey($verification->getKey())->increment('failed_attempts');
+
+                return false;
+            })
             ->getMock();
         $this->getContainer()->set(EmailVerificationProvider::class, $emailVerification);
 
@@ -88,6 +99,56 @@ class ForgetPasswordSetPasswordActionTest extends AccountTestCase
             'description' => 'This password reset request could not be found, or has expired.',
             'status'      => '400',
         ], $response);
+        $this->assertSame(1, $verification->fresh()?->failed_attempts);
+    }
+
+    public function testSetPasswordIsThrottledAfterFailedOtpAttempts(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+        (new UserVerification())->storeCode($user, '999999', 300);
+
+        $remoteAddress = $_SERVER['REMOTE_ADDR'] ?? null;
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+
+        try {
+            $throttler = $this->ci->get(Throttler::class);
+            $throttler->addThrottleRule('otp.attempt.email', new ThrottleRule('data', 3600, [
+                2 => 10,
+            ]));
+            $throttler->addThrottleRule('otp.attempt.ip', new ThrottleRule('ip', 3600, [
+                2 => 10,
+            ]));
+            $this->ci->set(EmailVerificationProvider::class, $this->ci->get(EmailOtpProvider::class));
+
+            foreach (['000000', '000001'] as $code) {
+                $request = $this->createJsonRequest('POST', '/account/forgot-password/set-password', [
+                    'email'     => $user->email,
+                    'password'  => 'testSetPassword',
+                    'passwordc' => 'testSetPassword',
+                    'code'      => $code,
+                ]);
+                $response = $this->handleRequest($request);
+
+                $this->assertResponseStatus(400, $response);
+            }
+
+            $request = $this->createJsonRequest('POST', '/account/forgot-password/set-password', [
+                'email'     => $user->email,
+                'password'  => 'testSetPassword',
+                'passwordc' => 'testSetPassword',
+                'code'      => '000002',
+            ]);
+            $response = $this->handleRequest($request);
+
+            $this->assertResponseStatus(429, $response);
+        } finally {
+            if ($remoteAddress === null) {
+                unset($_SERVER['REMOTE_ADDR']);
+            } else {
+                $_SERVER['REMOTE_ADDR'] = $remoteAddress;
+            }
+        }
     }
 
     public function testSetPasswordWithFailedValidation(): void

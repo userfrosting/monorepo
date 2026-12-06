@@ -17,6 +17,7 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Account\Authenticate\Interfaces\EmailVerificationProvider;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
+use UserFrosting\Sprinkle\Account\Database\Models\UserVerification;
 use UserFrosting\Sprinkle\Account\Tests\AccountTestCase;
 use UserFrosting\Sprinkle\Core\Testing\RefreshDatabase;
 use UserFrosting\Sprinkle\Core\Throttle\Throttler;
@@ -93,9 +94,16 @@ class EmailVerificationValidationActionTest extends AccountTestCase
         /** @var User */
         $user = User::factory(['flag_verified' => false])->create();
 
-        // Setup mock
+        $verification = (new UserVerification())->storeCode($user, '123456', 300);
+
+        // Setup mock that simulates a persisted failed-attempt update.
         $emailVerification = Mockery::mock(EmailVerificationProvider::class)
-            ->shouldReceive('validate')->once()->with(Mockery::any(), 'potatoCode')->andReturn(false)
+            ->shouldReceive('validate')->once()->with(Mockery::any(), 'potatoCode')
+            ->andReturnUsing(function () use ($verification): bool {
+                UserVerification::query()->whereKey($verification->getKey())->increment('failed_attempts');
+
+                return false;
+            })
             ->getMock();
         $this->getContainer()->set(EmailVerificationProvider::class, $emailVerification);
 
@@ -113,6 +121,7 @@ class EmailVerificationValidationActionTest extends AccountTestCase
             'description' => 'This verification code is not valid, or the account is already verified.',
             'status'      => '400',
         ], $response);
+        $this->assertSame(1, $verification->fresh()?->failed_attempts);
     }
 
     public function testVerifyWithFailedInputValidation(): void

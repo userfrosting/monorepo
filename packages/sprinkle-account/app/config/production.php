@@ -83,6 +83,26 @@ return [
                 7 => 600,
             ],
         ],
+        'otp.attempt.email' => [
+            'method'   => 'data',
+            'interval' => 3600,
+            'delays'   => [
+                2 => 10,
+                3 => 100,
+                4 => 300,
+                5 => 600,
+            ],
+        ],
+        'otp.attempt.ip' => [
+            'method'   => 'ip',
+            'interval' => 3600,
+            'delays'   => [
+                2 => 10,
+                3 => 100,
+                4 => 300,
+                5 => 600,
+            ],
+        ],
         'account.verify.request' => [
             'method'   => 'ip',
             'interval' => 3600,

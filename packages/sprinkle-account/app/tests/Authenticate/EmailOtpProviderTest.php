@@ -23,6 +23,7 @@ use UserFrosting\Sprinkle\Account\Authenticate\EmailOtpProvider;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserVerificationInterface;
 use UserFrosting\Sprinkle\Core\Mail\TwigMailMessage;
+use UserFrosting\Sprinkle\Core\Throttle\Throttler;
 
 /**
  * Tests for EmailOtpProvider.
@@ -40,6 +41,9 @@ class EmailOtpProviderTest extends TestCase
 
         /** @var Mockery\MockInterface&UserVerificationInterface */
         $model = Mockery::mock(UserVerificationInterface::class);
+
+        /** @var Throttler */
+        $throttler = Mockery::mock(Throttler::class);
 
         $from = [
             'email' => 'admin@example.com',
@@ -65,7 +69,7 @@ class EmailOtpProviderTest extends TestCase
             ))
             ->getMock();
 
-        $provider = new TestableEmailOtpProvider($model, $config, $twig, $mailer);
+        $provider = new TestableEmailOtpProvider($model, $config, $throttler, $twig, $mailer, );
         $provider->sendCodePublic($user, '123456', 120);
     }
 }

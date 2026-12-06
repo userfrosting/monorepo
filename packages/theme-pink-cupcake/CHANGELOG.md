@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Added
 - Add a button to generate a new CAPTCHA during registration. Refresh the CAPTCHA when registration validation or submission fails.
 
+## [6.0.4](https://github.com/userfrosting/UserFrosting/compare/6.0.3...6.0.4) - 2026-12-03
+- No changes.
+
 ## [6.0.3](https://github.com/userfrosting/theme-pink-cupcake/compare/6.0.2...6.0.3) - 2026-09-28
 - No changes.
 

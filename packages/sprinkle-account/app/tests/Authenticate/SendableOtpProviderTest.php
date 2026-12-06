@@ -19,6 +19,9 @@ use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Account\Authenticate\SendableOtpProvider;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserVerificationInterface;
+use UserFrosting\Sprinkle\Account\Database\Models\User;
+use UserFrosting\Sprinkle\Core\Throttle\Throttler;
+use UserFrosting\Sprinkle\Core\Throttle\ThrottlerDelayException;
 
 /**
  * Tests for SendableOtpProvider.
@@ -45,7 +48,7 @@ class SendableOtpProviderTest extends TestCase
             ->shouldReceive('getInt')->once()->with('otp.timeout', 600)->andReturn(900)
             ->getMock();
 
-        $provider = new TestableSendableOtpProvider($model, $config);
+        $provider = new TestableSendableOtpProvider($model, $config, Mockery::mock(Throttler::class));
         $provider->fixedCode = '123456';
 
         $provider->generate($user);
@@ -73,7 +76,7 @@ class SendableOtpProviderTest extends TestCase
             ->shouldNotReceive('getInt')
             ->getMock();
 
-        $provider = new TestableSendableOtpProvider($model, $config);
+        $provider = new TestableSendableOtpProvider($model, $config, Mockery::mock(Throttler::class));
         $provider->fixedCode = '654321';
 
         $provider->generate($user, 120);
@@ -85,38 +88,96 @@ class SendableOtpProviderTest extends TestCase
 
     public function testValidateReturnsTrueWhenCodeIsValid(): void
     {
-        /** @var Mockery\MockInterface&UserInterface */
-        $user = Mockery::mock(UserInterface::class);
+        $user = new User();
+        $user->email = 'otp-test@example.com';
 
         /** @var Mockery\MockInterface&UserVerificationInterface */
         $model = Mockery::mock(UserVerificationInterface::class)
             ->shouldReceive('validateCode')->once()->with($user, '123456')->andReturn(true)
             ->getMock();
 
-        /** @var Mockery\MockInterface&Config */
-        $config = Mockery::mock(Config::class);
+        $throttler = Mockery::mock(Throttler::class)
+            ->shouldReceive('getDelay')->once()->with('otp.attempt.email', ['email' => $user->email])->andReturn(0)
+            ->shouldReceive('getDelay')->once()->with('otp.attempt.ip', ['email' => $user->email])->andReturn(0)
+            ->shouldNotReceive('logEvent')
+            ->getMock();
 
-        $provider = new TestableSendableOtpProvider($model, $config);
+        /** @var Config */
+        $config = Mockery::mock(Config::class);
+        $provider = new TestableSendableOtpProvider($model, $config, $throttler);
 
         $this->assertTrue($provider->validate($user, '123456'));
     }
 
     public function testValidateReturnsFalseWhenCodeIsInvalid(): void
     {
-        /** @var Mockery\MockInterface&UserInterface */
-        $user = Mockery::mock(UserInterface::class);
+        $user = new User();
+        $user->email = 'otp-test@example.com';
 
         /** @var Mockery\MockInterface&UserVerificationInterface */
         $model = Mockery::mock(UserVerificationInterface::class)
             ->shouldReceive('validateCode')->once()->with($user, 111111)->andReturn(false)
             ->getMock();
 
-        /** @var Mockery\MockInterface&Config */
-        $config = Mockery::mock(Config::class);
+        $throttler = Mockery::mock(Throttler::class)
+            ->shouldReceive('getDelay')->once()->with('otp.attempt.email', ['email' => $user->email])->andReturn(0)
+            ->shouldReceive('getDelay')->once()->with('otp.attempt.ip', ['email' => $user->email])->andReturn(0)
+            ->shouldReceive('logEvent')->once()->with('otp.attempt.email', ['email' => $user->email])
+            ->shouldReceive('logEvent')->once()->with('otp.attempt.ip', ['email' => $user->email])
+            ->getMock();
 
-        $provider = new TestableSendableOtpProvider($model, $config);
+        /** @var Config */
+        $config = Mockery::mock(Config::class);
+        $provider = new TestableSendableOtpProvider($model, $config, $throttler);
 
         $this->assertFalse($provider->validate($user, 111111));
+    }
+
+    public function testValidateThrowsWhenThrottleDelayIsActive(): void
+    {
+        $user = new User();
+        $user->email = 'otp-test@example.com';
+
+        /** @var UserVerificationInterface */
+        $model = Mockery::mock(UserVerificationInterface::class)
+            ->shouldNotReceive('validateCode')
+            ->getMock();
+
+        $throttler = Mockery::mock(Throttler::class)
+            ->shouldReceive('getDelay')->once()->with('otp.attempt.email', ['email' => $user->email])->andReturn(10)
+            ->shouldNotReceive('logEvent')
+            ->getMock();
+
+        /** @var Config */
+        $config = Mockery::mock(Config::class);
+        $provider = new TestableSendableOtpProvider($model, $config, $throttler);
+
+        $this->expectException(ThrottlerDelayException::class);
+        $provider->validate($user, '123456');
+    }
+
+    public function testValidateThrowsWhenIpThrottleDelayIsActive(): void
+    {
+        $user = new User();
+        $user->email = 'otp-test@example.com';
+
+        /** @var UserVerificationInterface */
+        $model = Mockery::mock(UserVerificationInterface::class)
+            ->shouldNotReceive('validateCode')
+            ->getMock();
+
+        $throttler = Mockery::mock(Throttler::class)
+            ->shouldReceive('getDelay')->once()->with('otp.attempt.email', ['email' => $user->email])->andReturn(0)
+            ->shouldReceive('getDelay')->once()->with('otp.attempt.ip', ['email' => $user->email])->andReturn(75)
+            ->shouldNotReceive('logEvent')
+            ->getMock();
+
+        /** @var Config */
+        $config = Mockery::mock(Config::class);
+        $provider = new TestableSendableOtpProvider($model, $config, $throttler);
+
+        $this->expectException(ThrottlerDelayException::class);
+        $provider->validate($user, '123456');
     }
 
     public function testGenerateCodeReturnsSixDigitNumericString(): void
@@ -127,7 +188,7 @@ class SendableOtpProviderTest extends TestCase
         /** @var Mockery\MockInterface&Config */
         $config = Mockery::mock(Config::class);
 
-        $provider = new TestableSendableOtpProvider($model, $config);
+        $provider = new TestableSendableOtpProvider($model, $config, Mockery::mock(Throttler::class));
 
         $code = $provider->exposeGenerateCode();
 

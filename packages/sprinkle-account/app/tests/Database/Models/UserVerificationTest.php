@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Account\Tests\Database\Models;
 
 use Carbon\Carbon;
+use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserVerificationInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
 use UserFrosting\Sprinkle\Account\Database\Models\UserVerification;
@@ -105,6 +106,67 @@ class UserVerificationTest extends AccountTestCase
         $this->assertFalse($model->validateCode($user, '654321')); // Wrong code
     }
 
+    public function testVerificationCodeIsInvalidatedAfterFiveFailedAttempts(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+
+        $this->ci->get(Config::class)->set('otp.max_failed_attempts', null);
+
+        $model = new UserVerification();
+        $verification = $model->storeCode($user, '123456', 300);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->assertFalse($model->validateCode($user, '654321'));
+        }
+
+        $this->assertFalse($model->validateCode($user, '123456'));
+        $this->assertSame(5, $verification->fresh()?->failed_attempts);
+        $this->assertTrue(UserVerification::expired()->whereKey($verification->getKey())->exists()); // @phpstan-ignore-line
+    }
+
+    public function testVerificationCodeUsesConfiguredFailedAttemptLimit(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+
+        $this->ci->get(Config::class)->set('otp.max_failed_attempts', 2);
+
+        $model = new UserVerification();
+        $verification = $model->storeCode($user, '123456', 300);
+
+        $this->assertFalse($model->validateCode($user, '654321'));
+        $this->assertFalse($model->validateCode($user, '654321'));
+        $this->assertFalse($model->validateCode($user, '123456'));
+        $this->assertSame(2, $verification->fresh()?->failed_attempts);
+        $this->assertTrue(UserVerification::expired()->whereKey($verification->getKey())->exists()); // @phpstan-ignore-line
+    }
+
+    public function testMaxFailedAttemptsFallsBackWhenContainerIsUnavailable(): void
+    {
+        $container = UserVerification::$ci;
+        UserVerification::$ci = null;
+
+        try {
+            $this->assertSame(5, (new TestableUserVerification())->maxFailedAttempts());
+        } finally {
+            UserVerification::$ci = $container;
+        }
+    }
+
+    public function testMaxFailedAttemptsCannotBeConfiguredBelowOne(): void
+    {
+        $config = $this->ci->get(Config::class);
+        $previousValue = $config->get('otp.max_failed_attempts');
+        $config->set('otp.max_failed_attempts', 0);
+
+        try {
+            $this->assertSame(1, (new TestableUserVerification())->maxFailedAttempts());
+        } finally {
+            $config->set('otp.max_failed_attempts', $previousValue);
+        }
+    }
+
     public function testClearExpired(): void
     {
         /** @var User */
@@ -126,12 +188,30 @@ class UserVerificationTest extends AccountTestCase
         ]);
         $notExpired->save();
 
-        $this->assertSame(2, UserVerification::count());
+        $maxAttemptsReached = new UserVerification([
+            'code'            => '333333',
+            'user_id'         => $user->id,
+            'expires_at'      => Carbon::now()->addMinute(),
+            'failed_attempts' => 5,
+            'completed_at'    => null,
+        ]);
+        $maxAttemptsReached->save();
+
+        $this->assertSame(3, UserVerification::count());
 
         (new UserVerification())->clearExpired();
 
         $this->assertSame(1, UserVerification::count());
         $this->assertTrue(UserVerification::query()->whereKey($notExpired->id)->exists()); // @phpstan-ignore-line
+        $this->assertFalse(UserVerification::query()->whereKey($maxAttemptsReached->getKey())->exists()); // @phpstan-ignore-line
+    }
+}
+
+class TestableUserVerification extends UserVerification
+{
+    public function maxFailedAttempts(): int
+    {
+        return $this->getMaxFailedAttempts();
     }
 
     public function testPruneExpiredRemovesExpiredVerificationsIncludingCompletedOnes(): void

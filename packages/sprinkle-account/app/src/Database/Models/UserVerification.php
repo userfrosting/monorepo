@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserVerificationInterface;
 use UserFrosting\Sprinkle\Core\Database\Models\Concerns\Prunable;
@@ -49,6 +50,7 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
      */
     protected $fillable = [
         'code',
+        'failed_attempts',
         'user_id',
         'expires_at',
         'completed_at',
@@ -59,7 +61,8 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
      */
     // @phpstan-ignore-next-line
     protected $casts = [
-        'user_id'   => 'integer',
+        'user_id'         => 'integer',
+        'failed_attempts' => 'integer',
     ];
 
     /**
@@ -96,23 +99,33 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
     }
 
     /**
-     * Expired verifications Scope.
+     * Expired or locked verifications Scope.
      *
      * @param Builder $query
      */
     protected function scopeExpired(Builder $query): void
     {
-        $query->where('completed_at', null)->where('expires_at', '<', Carbon::now());
+        $maxFailedAttempts = $this->getMaxFailedAttempts();
+
+        $query->where('completed_at', null)
+            ->where(function (Builder $query) use ($maxFailedAttempts): void {
+                $query->where('expires_at', '<', Carbon::now())
+                    ->orWhere('failed_attempts', '>=', $maxFailedAttempts);
+            });
     }
 
     /**
-     * Expired verifications Scope.
+     * Not expired or locked verifications Scope.
      *
      * @param Builder $query
      */
     protected function scopeNotExpired(Builder $query): void
     {
-        $query->where('completed_at', null)->where('expires_at', '>=', Carbon::now());
+        $maxFailedAttempts = $this->getMaxFailedAttempts();
+
+        $query->where('completed_at', null)
+            ->where('expires_at', '>=', Carbon::now())
+            ->where('failed_attempts', '<', $maxFailedAttempts);
     }
 
     /**
@@ -121,10 +134,11 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
     public function storeCode(UserInterface $user, string $code, int $timeout): self
     {
         $record = new $this([
-            'code'         => $code,
-            'user_id'      => $user->id,
-            'expires_at'   => Carbon::now()->addSeconds($timeout),
-            'completed_at' => null,
+            'code'            => $code,
+            'failed_attempts' => 0,
+            'user_id'         => $user->id,
+            'expires_at'      => Carbon::now()->addSeconds($timeout),
+            'completed_at'    => null,
         ]);
         $record->save();
 
@@ -148,14 +162,41 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
 
         // Check if the code matches
         if ($verification->code === $this->hashCode($code)) {
-            // Mark the token as completed
-            $verification->completed_at = Carbon::now();
-            $verification->save();
-
-            return true;
+            // Only allow one successful use, and don't accept a code after
+            // the maximum number of failed attempts has been reached.
+            // Use atomic update to ensure only one successful completion is recorded
+            // @phpstan-ignore-next-line method.notFound
+            return $this->newQuery()
+                ->whereKey($verification->getKey())
+                ->forUser($user)
+                ->notExpired()
+                ->update(['completed_at' => Carbon::now()]) === 1;
         }
 
+        // Increment atomically so concurrent failures cannot exceed the
+        // attempt limit and leave the verification usable.
+        // Use Atomic increment to ensure concurrent failures are handled correctly.
+        // @phpstan-ignore-next-line method.notFound
+        $this->newQuery()
+            ->whereKey($verification->getKey())
+            ->forUser($user)
+            ->notExpired()
+            ->increment('failed_attempts');
+
         return false;
+    }
+
+    /**
+     * Get the configured maximum failed attempts for a verification code.
+     */
+    protected function getMaxFailedAttempts(): int
+    {
+        $config = static::$ci?->get(Config::class);
+        $maxFailedAttempts = $config instanceof Config
+            ? $config->getInt('otp.max_failed_attempts', 5)
+            : 5;
+
+        return max(1, $maxFailedAttempts);
     }
 
     /**

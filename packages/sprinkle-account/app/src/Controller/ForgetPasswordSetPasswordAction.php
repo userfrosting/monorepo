@@ -111,9 +111,9 @@ class ForgetPasswordSetPasswordAction
         $data = $this->transformer->transform($schema, $params);
         $this->validateData($schema, $data);
 
-        // Basic checks passed. Begin transaction - DB will be rolled back if
-        // an exception occurs.
-        $this->db->transaction(function () use ($data) {
+        // Return invalid verification results from the transaction so failed
+        // attempt counters and throttle events are committed before throwing.
+        $wasReset = $this->db->transaction(function () use ($data): bool {
             // Load the user, by email address
             /** @var (UserInterface&Model)|null $user */
             $user = $this->userModel->firstWhere('email', $data['email']);
@@ -126,7 +126,7 @@ class ForgetPasswordSetPasswordAction
             // the user is already verified. This is a security measure to
             // prevent account enumeration attacks.
             if ($user === null || !$this->emailVerification->validate($user, $data['code'])) {
-                throw new PasswordResetInvalidException();
+                return false;
             }
 
             // Verification was successful, update the user account.
@@ -139,7 +139,13 @@ class ForgetPasswordSetPasswordAction
                 type: UserActivityTypes::PASSWORD_RESET,
                 subject: $user
             );
+
+            return true;
         });
+
+        if ($wasReset !== true) {
+            throw new PasswordResetInvalidException();
+        }
     }
 
     /**

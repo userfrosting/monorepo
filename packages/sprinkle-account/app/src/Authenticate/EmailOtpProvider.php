@@ -20,6 +20,7 @@ use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserVerificationInt
 use UserFrosting\Sprinkle\Core\Mail\EmailRecipient;
 use UserFrosting\Sprinkle\Core\Mail\Mailer;
 use UserFrosting\Sprinkle\Core\Mail\TwigMailMessage;
+use UserFrosting\Sprinkle\Core\Throttle\Throttler;
 
 /**
  * Provides One-Time Password (OTP) and email verification functionality.
@@ -36,18 +37,20 @@ class EmailOtpProvider extends SendableOtpProvider implements EmailVerificationP
     /**
      * Inject Dependencies.
      *
-     * @param UserVerificationInterface $model  The model to use to store verification codes
-     * @param Config                    $config The config service
-     * @param Twig                      $twig   The Twig service
-     * @param Mailer                    $mailer The mailer service
+     * @param UserVerificationInterface $model     The model to use to store verification codes
+     * @param Config                    $config    The config service
+     * @param Throttler                 $throttler The request throttler
+     * @param Twig                      $twig      The Twig service
+     * @param Mailer                    $mailer    The mailer service
      */
     public function __construct(
         protected UserVerificationInterface $model,
         protected Config $config,
+        protected Throttler $throttler,
         protected Twig $twig,
         protected Mailer $mailer,
     ) {
-        parent::__construct($model, $config);
+        parent::__construct($model, $config, $throttler);
     }
 
     /**

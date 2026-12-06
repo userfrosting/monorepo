@@ -78,6 +78,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - [Monorepo] Added a VS Code task (shortcut) to open Mailpit 
 - [Skeleton] Add production specific Compose configurations, with production providing built assets, Memcached, private MySQL, and separate production app settings.
 
+## [6.0.4](https://github.com/userfrosting/monorepo/compare/6.0.3...6.0.4) - 2026-12-03
+
+### Changed
+- Bump dependencies.
+
+### Security
+- Use cryptographically secure OTP generation, configurable per-code attempt limits, and per-email/IP OTP throttling.
+
 ## [6.0.3](https://github.com/userfrosting/monorepo/compare/6.0.2...6.0.3) - 2026-09-28
 
 ### Changed

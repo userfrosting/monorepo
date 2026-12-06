@@ -30,6 +30,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Updated the `WithTestUser` testing trait to use typed service accessors.
 - Converted locale message files from PHP arrays to YAML.
 
+## [6.0.4](https://github.com/userfrosting/sprinkle-account/compare/6.0.3...6.0.4) - 2026-12-03
+
+### Security
+- Use cryptographically secure OTP generation, configurable per-code attempt limits, and per-email/IP OTP throttling.
+
 ## [6.0.3](https://github.com/userfrosting/sprinkle-account/compare/6.0.2...6.0.3) - 2026-09-28
 - No changes.
 

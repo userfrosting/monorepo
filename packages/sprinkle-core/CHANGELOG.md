@@ -38,6 +38,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - Consolidate generic captcha defaults under the Core `captcha` configuration.
   - Added `CaptchaProfile` class to structure captcha configurations.
 
+## [6.0.4](https://github.com/userfrosting/sprinkle-core/compare/6.0.3...6.0.4) - 2026-12-03
+- No changes.
+
 ## [6.0.3](https://github.com/userfrosting/sprinkle-core/compare/6.0.2...6.0.3) - 2026-09-28
 
 ### Changed
