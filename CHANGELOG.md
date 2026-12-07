@@ -84,7 +84,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - [Monorepo] Added a VS Code task (shortcut) to open Mailpit 
 - [Skeleton] Add production specific Compose configurations, with production providing built assets, Memcached, private MySQL, and separate production app settings.
 
-## [Unreleased]
+## [6.0.5](https://github.com/userfrosting/monorepo/compare/6.0.4...6.0.5) - 2026-12-06
+
 - [Core] Update PHPMailer to ^7.4
 
 ## [6.0.4](https://github.com/userfrosting/monorepo/compare/6.0.3...6.0.4) - 2026-12-03

@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - Consolidate generic captcha defaults under the Core `captcha` configuration.
   - Added `CaptchaProfile` class to structure captcha configurations.
 
-## [Unreleased]
+## [6.0.5](https://github.com/userfrosting/sprinkle-core/compare/6.0.4...6.0.5) - 2026-12-06
 - Update PHPMailer to ^7.4
 
 ## [6.0.4](https://github.com/userfrosting/sprinkle-core/compare/6.0.3...6.0.4) - 2026-12-03

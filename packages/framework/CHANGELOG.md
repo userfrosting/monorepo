@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 - The full-application `TestCase` now exposes lifecycle-safe typed accessors and a generic `getService()` helper for class-based container lookups.
 - [i18n] Locale dictionaries now support YAML and JSON files; PHP array files remain supported as a deprecated compatibility feature.
 
+## [6.0.5](https://github.com/userfrosting/framework/compare/6.0.4...6.0.5) - 2026-12-06
+- No changes.
+
 ## [6.0.4](https://github.com/userfrosting/framework/compare/6.0.3...6.0.4) - 2026-12-03
 - No changes.
 
