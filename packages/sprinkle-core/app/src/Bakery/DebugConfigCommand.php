@@ -21,11 +21,14 @@ use UserFrosting\Bakery\WithSymfonyStyle;
 use UserFrosting\Config\Config;
 
 /**
- * debug:cache CLI tool.
+ * debug:config CLI tool.
  */
 class DebugConfigCommand extends Command
 {
     use WithSymfonyStyle;
+
+    #[Inject('UF_MODE')]
+    protected string $envMode;
 
     /**
      * Inject dependencies.
@@ -44,14 +47,47 @@ class DebugConfigCommand extends Command
     protected function configure(): void
     {
         $this->setName('debug:config')
-             ->setDescription('Test the UserFrosting database config')
-             ->setHelp('This command is used to display useful debugging information about the current configuration.');
+             ->setDescription('Display and validate configuration values')
+             ->setHelp('This command displays useful debugging information and validates specific configuration values, including that URI_PUBLIC is configured in production.');
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $this->displayDatabaseConfig();
+
+        return $this->validatePublicUri();
+    }
+
+    /**
+     * Validate public URI configuration in production.
+     *
+     * @return int Returns self::SUCCESS if the public URI is correctly configured, self::FAILURE otherwise.
+     */
+    protected function validatePublicUri(): int
+    {
+        if ($this->envMode !== 'production') {
+            return self::SUCCESS;
+        }
+
+        $publicUri = $this->config->get('site.uri.public');
+        if (!is_string($publicUri) || trim($publicUri) === '') {
+            $this->io->error('URI_PUBLIC environment variable must be set to the canonical public URL in production.');
+
+            return self::FAILURE;
+        }
+
+        $this->io->success('Public URI is configured.');
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Display database configuration.
+     */
+    protected function displayDatabaseConfig(): void
     {
         // Get connection
         $connection = $this->config->get('db.default');
@@ -71,7 +107,5 @@ class DebugConfigCommand extends Command
             ['USERNAME'     => $this->config->get('db.connections.' . $connection . '.username')],
             ['PASSWORD'     => (is_string($password)) ? '*********' : '']
         );
-
-        return self::SUCCESS;
     }
 }

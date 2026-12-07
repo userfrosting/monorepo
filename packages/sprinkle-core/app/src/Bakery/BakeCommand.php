@@ -34,6 +34,7 @@ final class BakeCommand extends Command
         'setup:db',
         'setup:mail',
         'setup:csrf-secret',
+        'setup:uri',
         'debug',
         'migrate',
         'assets:build',

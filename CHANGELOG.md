@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - [Docker] Expose Redis port for development use.
 - [Docker] Add health checks to the Memcached and Redis development services.
 
+### Security
+- Stop deriving the public site URI from request authority; validate production configuration and omit unconfigured email links.
+
 ### Fixed
 - [Docker] Ensure Composer cache directory is created and owned by the `www-data` user.
 

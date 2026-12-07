@@ -59,6 +59,7 @@ use UserFrosting\Sprinkle\Core\Bakery\SetupCsrfSecretCommand;
 use UserFrosting\Sprinkle\Core\Bakery\SetupDbCommand;
 use UserFrosting\Sprinkle\Core\Bakery\SetupEnvCommand;
 use UserFrosting\Sprinkle\Core\Bakery\SetupMailCommand;
+use UserFrosting\Sprinkle\Core\Bakery\SetupUriCommand;
 use UserFrosting\Sprinkle\Core\Bakery\SprinkleListCommand;
 use UserFrosting\Sprinkle\Core\Bakery\TestMailCommand;
 use UserFrosting\Sprinkle\Core\Csrf\CsrfGuard;
@@ -74,7 +75,6 @@ use UserFrosting\Sprinkle\Core\Listeners\SetRouteCaching;
 use UserFrosting\Sprinkle\Core\Middlewares\FilePermissionMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\ServerRequestMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\SessionMiddleware;
-use UserFrosting\Sprinkle\Core\Middlewares\URIMiddleware;
 use UserFrosting\Sprinkle\Core\Routes\ApiRoutes;
 use UserFrosting\Sprinkle\Core\Routes\ContentRoutes;
 use UserFrosting\Sprinkle\Core\ServicesProvider\CacheService;
@@ -184,6 +184,7 @@ class Core implements
             SetupDbCommand::class,
             SetupEnvCommand::class,
             SetupMailCommand::class,
+            SetupUriCommand::class,
             SprinkleListCommand::class,
             TestMailCommand::class,
         ];
@@ -253,7 +254,6 @@ class Core implements
             ServerRequestMiddleware::class,
             CsrfGuard::class,
             SessionMiddleware::class,
-            URIMiddleware::class,
             FilePermissionMiddleware::class,
             ExceptionHandlerMiddleware::class,
         ];

@@ -5,7 +5,7 @@
 {% block body %}
 <p>Dear {{user.first_name}},</p>
 
-<p>Enter the 6-digit code below to verify your identity and access your account with <a href="{{site.uri.public}}">{{site.title}}</a>.</p>
+<p>Enter the 6-digit code below to verify your identity and access your account with {% if site.uri.public %}<a href="{{site.uri.public}}">{{site.title}}</a>{% else %}{{site.title}}{% endif %}.</p>
 
 <h2>{{code}}</h2>
 

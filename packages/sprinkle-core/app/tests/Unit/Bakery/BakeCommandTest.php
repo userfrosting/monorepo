@@ -102,7 +102,8 @@ class BakeCommandTest extends TestCase
         $commandTester->execute(['command' => 'bake']);
 
         $this->assertSame(0, $commandTester->getStatusCode());
-        $this->assertSame(['setup:db', 'setup:mail', 'setup:csrf-secret'], array_slice($listener->commands, 0, 3));
+        $this->assertSame(['setup:db', 'setup:mail', 'setup:csrf-secret', 'setup:uri'], array_slice($listener->commands, 0, 4));
+        $this->assertSame('debug', $listener->commands[4]);
         $this->assertContains('clean', $listener->commands);
     }
 }

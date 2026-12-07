@@ -55,6 +55,7 @@ final class SetupCommand extends Command
         'setup:db',
         'setup:mail',
         'setup:env',
+        'setup:uri',
     ];
 
     /**
