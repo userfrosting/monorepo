@@ -140,9 +140,9 @@ class SetupUriCommand extends Command
 
     /**
      * Determine if the given URI is already configured.
-     * 
+     *
      * @param mixed $uri The URI to check.
-     * 
+     *
      * @return bool True if the URI is already configured, false otherwise.
      */
     protected function isConfiguredUri(mixed $uri): bool
@@ -152,9 +152,9 @@ class SetupUriCommand extends Command
 
     /**
      * Determine if the given URI is a valid absolute HTTP or HTTPS URL with a host.
-     * 
+     *
      * @param string $uri The URI to validate.
-     * 
+     *
      * @return bool True if the URI is valid, false otherwise.
      */
     protected function isValidUri(string $uri): bool
@@ -168,10 +168,10 @@ class SetupUriCommand extends Command
 
     /**
      * Get the path to the .env file.
-     * 
-     * @return string The path to the .env file.
-     * 
+     *
      * @throws Exception If the .env file cannot be found.
+     *
+     * @return string The path to the .env file.
      */
     protected function getEnvPath(): string
     {
