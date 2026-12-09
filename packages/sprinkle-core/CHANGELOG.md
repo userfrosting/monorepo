@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 ### Security
+- Add CSP and X-Frame-Options headers to prevent clickjacking.
 - Stop deriving the public site URI from request authority. Prevent the uri to be highjacked by untrusted request headers.
 
 ### Added

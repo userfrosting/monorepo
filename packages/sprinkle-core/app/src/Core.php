@@ -73,6 +73,7 @@ use UserFrosting\Sprinkle\Core\Listeners\ModelInitiated;
 use UserFrosting\Sprinkle\Core\Listeners\ResourceLocatorInitiated;
 use UserFrosting\Sprinkle\Core\Listeners\SetRouteCaching;
 use UserFrosting\Sprinkle\Core\Middlewares\FilePermissionMiddleware;
+use UserFrosting\Sprinkle\Core\Middlewares\FramingProtectionMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\ServerRequestMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\SessionMiddleware;
 use UserFrosting\Sprinkle\Core\Routes\ApiRoutes;
@@ -256,6 +257,7 @@ class Core implements
             SessionMiddleware::class,
             FilePermissionMiddleware::class,
             ExceptionHandlerMiddleware::class,
+            FramingProtectionMiddleware::class,
         ];
     }
 
