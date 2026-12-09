@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Security
 - Omit the clickable site link in verification emails when `URI_PUBLIC` is not configured.
+- Verify a dummy bcrypt hash for unknown login identities to reduce username enumeration through response timing.
 
 ## [6.1.0-beta.1](https://github.com/userfrosting/sprinkle-account/compare/6.0.3...6.1.0-beta.1) - 2026-11-22
 

@@ -23,6 +23,7 @@ use PDOException;
 use UserFrosting\Config\Config;
 use UserFrosting\Session\Session;
 use UserFrosting\Sprinkle\Account\Authenticate\Authenticator;
+use UserFrosting\Sprinkle\Account\Authenticate\Interfaces\HasherInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
 use UserFrosting\Sprinkle\Account\Exceptions\AccountDisabledException;
@@ -80,6 +81,14 @@ class AuthenticatorTest extends AccountTestCase
 
     public function testAuthenticateWithNullUser(): void
     {
+        $hasher = Mockery::mock(HasherInterface::class)
+            ->shouldReceive('verify')
+            ->once()
+            ->with('password', Mockery::type('string'))
+            ->andReturnFalse()
+            ->getMock();
+        $this->getContainer()->set(HasherInterface::class, $hasher);
+
         /** @var Authenticator */
         $authenticator = $this->getService(Authenticator::class);
 

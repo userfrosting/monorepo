@@ -19,6 +19,7 @@ use mober\Rememberme\Triplet as RememberMeTriplet;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use UserFrosting\Config\Config;
 use UserFrosting\Session\Session;
+use UserFrosting\Sprinkle\Account\Authenticate\Interfaces\HasherInterface;
 use UserFrosting\Sprinkle\Account\Authorize\AuthorizationManager;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
@@ -44,6 +45,8 @@ use UserFrosting\Sprinkle\Core\Csrf\CsrfGuard;
 class Authenticator
 {
     use DynamicUserModel;
+
+    private const DUMMY_PASSWORD_HASH = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
 
     /**
      * @var UserInterface|null The actual User object
@@ -71,6 +74,7 @@ class Authenticator
         protected Cache $cache,
         protected Config $config,
         protected EventDispatcherInterface $eventDispatcher,
+        protected HasherInterface $hasher,
         protected RememberMe $rememberMe,
         protected Session $session,
         protected AbstractStorage $rememberMeStorage,
@@ -101,6 +105,9 @@ class Authenticator
         $user = $this->userModel::where($identityColumn, $identityValue)->first();
 
         if ($user === null) {
+            // Run password verification against a dummy hash to mitigate timing attacks for nonexistent users.
+            $this->hasher->verify($password, self::DUMMY_PASSWORD_HASH);
+
             throw new AccountNotFoundException();
         }
 
