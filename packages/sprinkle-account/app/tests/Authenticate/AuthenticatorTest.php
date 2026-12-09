@@ -84,7 +84,11 @@ class AuthenticatorTest extends AccountTestCase
         $hasher = Mockery::mock(HasherInterface::class)
             ->shouldReceive('verify')
             ->once()
-            ->with('password', Mockery::type('string'))
+            ->with('password', Mockery::on(static function (string $hash): bool {
+                $hashInfo = password_get_info($hash);
+
+                return $hashInfo['algoName'] === 'bcrypt' && $hashInfo['options']['cost'] === 12;
+            }))
             ->andReturnFalse()
             ->getMock();
         $this->getContainer()->set(HasherInterface::class, $hasher);
@@ -94,6 +98,92 @@ class AuthenticatorTest extends AccountTestCase
 
         $this->expectException(AccountNotFoundException::class);
         $authenticator->authenticate('id', 123, 'password');
+    }
+
+    public function testAuthenticateWithLegacySha1HashUsesCostTwelveDummyCheck(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+        $legacyHash = str_repeat('a', 65);
+        $user->setRawAttributes(array_merge($user->getAttributes(), ['password' => $legacyHash]), false);
+        $user->save();
+
+        $hasher = Mockery::mock(HasherInterface::class);
+        $hasher->shouldReceive('verify')
+            ->once()
+            ->with('wrong', $legacyHash)
+            ->andReturnFalse();
+        $hasher->shouldReceive('verify')
+            ->once()
+            ->with('wrong', Mockery::on(static function (string $hash): bool {
+                $hashInfo = password_get_info($hash);
+
+                return $hashInfo['algoName'] === 'bcrypt' && $hashInfo['options']['cost'] === 12;
+            }))
+            ->andReturnFalse();
+        $hasher->shouldReceive('getHashType')
+            ->once()
+            ->with($legacyHash)
+            ->andReturn('sha1');
+        $this->getContainer()->set(HasherInterface::class, $hasher);
+
+        /** @var Authenticator */
+        $authenticator = $this->getService(Authenticator::class);
+
+        $this->expectException(InvalidCredentialsException::class);
+        $authenticator->authenticate('id', $user->id, 'wrong');
+    }
+
+    public function testAuthenticateWithLegacyBcryptHashDoesNotAddVerificationWork(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+        $legacyHash = str_repeat('a', 82);
+        $user->setRawAttributes(array_merge($user->getAttributes(), ['password' => $legacyHash]), false);
+        $user->save();
+
+        $hasher = Mockery::mock(HasherInterface::class);
+        $hasher->shouldReceive('verify')
+            ->once()
+            ->with('wrong', $legacyHash)
+            ->andReturnFalse();
+        $hasher->shouldReceive('getHashType')
+            ->once()
+            ->with($legacyHash)
+            ->andReturn('legacy');
+        $this->getContainer()->set(HasherInterface::class, $hasher);
+
+        /** @var Authenticator */
+        $authenticator = $this->getService(Authenticator::class);
+
+        $this->expectException(InvalidCredentialsException::class);
+        $authenticator->authenticate('id', $user->id, 'wrong');
+    }
+
+    public function testAuthenticateWithModernBcryptHashPadsToCostTwelve(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+        $modernHash = password_hash('stored-password', PASSWORD_BCRYPT, ['cost' => 10]);
+        $user->setRawAttributes(array_merge($user->getAttributes(), ['password' => $modernHash]), false);
+        $user->save();
+
+        $hasher = Mockery::mock(HasherInterface::class);
+        $hasher->shouldReceive('verify')
+            ->times(4)
+            ->with('wrong', $modernHash)
+            ->andReturnFalse();
+        $hasher->shouldReceive('getHashType')
+            ->once()
+            ->with($modernHash)
+            ->andReturn('modern');
+        $this->getContainer()->set(HasherInterface::class, $hasher);
+
+        /** @var Authenticator */
+        $authenticator = $this->getService(Authenticator::class);
+
+        $this->expectException(InvalidCredentialsException::class);
+        $authenticator->authenticate('id', $user->id, 'wrong');
     }
 
     public function testAuthenticateWithUserNoPassword(): void

@@ -46,7 +46,9 @@ class Authenticator
 {
     use DynamicUserModel;
 
-    private const DUMMY_PASSWORD_HASH = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
+    private const DUMMY_PASSWORD_HASH = '$2y$12$b.BwT/nvb0.ZHY4s16IqcuzDNiUujbh8fLAxZPUwjQD.kVwmvBOrO';
+    /** Bcrypt cost 12 matches the slowest legacy hash format supported by this sprinkle. */
+    private const DUMMY_PASSWORD_HASH_COST = 12;
 
     /**
      * @var UserInterface|null The actual User object
@@ -105,8 +107,7 @@ class Authenticator
         $user = $this->userModel::where($identityColumn, $identityValue)->first();
 
         if ($user === null) {
-            // Run password verification against a dummy hash to mitigate timing attacks for nonexistent users.
-            $this->hasher->verify($password, self::DUMMY_PASSWORD_HASH);
+            $this->verifyPassword($password, null);
 
             throw new AccountNotFoundException();
         }
@@ -117,7 +118,7 @@ class Authenticator
         // Here is my password.  May I please assume the identify of this user now?
         // We know the password is at fault here (as opposed to the identity),
         // but lets not give away the combination in case of someone bruteforcing
-        if (!$user->comparePassword($password)) {
+        if (!$this->verifyPassword($password, $user)) {
             throw new InvalidCredentialsException();
         }
 
@@ -134,6 +135,55 @@ class Authenticator
         $event = $this->eventDispatcher->dispatch($event);
 
         return $event->user;
+    }
+
+    /**
+     * Verify a password while normalizing work across supported password hash formats.
+     */
+    private function verifyPassword(string $password, ?UserInterface $user): bool
+    {
+        if ($user === null) {
+            $this->hasher->verify($password, self::DUMMY_PASSWORD_HASH);
+
+            return false;
+        }
+
+        $hash = $user->password;
+        $isValid = $user->comparePassword($password);
+        $hashType = $this->hasher->getHashType($hash);
+
+        if ($hashType === 'sha1') {
+            $this->hasher->verify($password, self::DUMMY_PASSWORD_HASH);
+        } elseif ($hashType === 'modern') {
+            $this->padBcryptVerification($password, $hash);
+        }
+
+        return $isValid;
+    }
+
+    /**
+     * Pad lower-cost bcrypt checks to the cost-12 work used by the legacy format.
+     */
+    private function padBcryptVerification(string $password, string $hash): void
+    {
+        $hashInfo = password_get_info($hash);
+        $hashCost = $hashInfo['options']['cost'] ?? null;
+
+        if ($hashInfo['algoName'] !== 'bcrypt' || !is_int($hashCost) || $hashCost < 4) {
+            $this->hasher->verify($password, self::DUMMY_PASSWORD_HASH);
+
+            return;
+        }
+
+        if ($hashCost >= self::DUMMY_PASSWORD_HASH_COST) {
+            return;
+        }
+
+        // Bcrypt doubles its work at each cost increment, so repeat lower-cost checks to match cost 12.
+        $verificationCount = 1 << (self::DUMMY_PASSWORD_HASH_COST - $hashCost);
+        for ($verification = 1; $verification < $verificationCount; $verification++) {
+            $this->hasher->verify($password, $hash);
+        }
     }
 
     /**
