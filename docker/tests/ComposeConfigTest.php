@@ -120,6 +120,19 @@ final class ComposeConfigTest extends TestCase
         $this->assertSame('memcached', $app['MEMCACHED_HOST']);
     }
 
+    public function testRedisHostPortCanBeCustomized(): void
+    {
+        $redis = $this->composeConfig([
+            'COMPOSE_PROFILES' => 'redis',
+            'DOCKER_REDIS_PORT' => '16379',
+        ])['services']['redis'];
+
+        $this->assertSame('16379', $redis['ports'][0]['published']);
+        $this->assertSame(6379, $redis['ports'][0]['target']);
+        $this->assertSame('127.0.0.1', $redis['ports'][0]['host_ip']);
+        $this->assertSame('::1', $redis['ports'][1]['host_ip']);
+    }
+
     public function testTestServicesUseSeparateEphemeralDatabases(): void
     {
         $services = $this->composeConfig([
