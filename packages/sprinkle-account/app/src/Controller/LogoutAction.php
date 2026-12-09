@@ -27,7 +27,7 @@ use UserFrosting\Sprinkle\Core\Util\ApiResponse;
  * Middleware: AuthGuard
  * Route: /account/logout
  * Route Name: account.logout
- * Request type: GET
+ * Request type: POST
  */
 class LogoutAction
 {

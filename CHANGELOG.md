@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - [Docker] Add health checks to the Memcached and Redis development services.
 
 ### Security
+- Require logout requests to use POST so the existing CSRF middleware protects session termination.
 - Add CSP and X-Frame-Options headers to prevent clickjacking.
 - Stop deriving the public site URI from request authority; validate production configuration and omit unconfigured email links.
 - Verify a dummy bcrypt hash for unknown login identities to reduce username enumeration through response timing.

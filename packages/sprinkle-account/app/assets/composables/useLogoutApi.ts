@@ -21,7 +21,7 @@ export function useLogoutApi() {
         apiError.value = null
 
         return axios
-            .get<ApiResponse>('/account/logout')
+            .post<ApiResponse>('/account/logout')
             .then((response) => {
                 // Add success message to the alerts store
                 useAlertsStore().push({

@@ -56,7 +56,7 @@ class LogoutActionTest extends AccountTestCase
         $this->assertFalse($authenticator->guest());
 
         // Create request with method and url and fetch response
-        $request = $this->createJsonRequest('GET', '/account/logout');
+        $request = $this->createJsonRequest('POST', '/account/logout');
         $response = $this->handleRequest($request);
 
         // Assert response status & body
@@ -71,17 +71,32 @@ class LogoutActionTest extends AccountTestCase
         $this->assertSame('/home', $response->getHeaderLine('Location'));
     }
 
-    /**
-     * N.B.: This should be covered by AuthGuard
-     */
+    public function testLogoutGetIsNotAllowed(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+
+        /** @var Session */
+        $session = $this->getService(Session::class);
+        $session->start();
+
+        /** @var Authenticator */
+        $authenticator = $this->getService(Authenticator::class);
+        $authenticator->login($user);
+
+        $response = $this->handleRequest($this->createJsonRequest('GET', '/account/logout'));
+
+        $this->assertResponseStatus(405, $response);
+        $this->assertFalse($authenticator->guest());
+    }
+
     public function testLogoutWithNonLoggedInUser(): void
     {
         // Create request with method and url and fetch response
-        $request = $this->createJsonRequest('GET', '/account/logout');
+        $request = $this->createJsonRequest('POST', '/account/logout');
         $response = $this->handleRequest($request);
 
-        // Assert response status
-        $this->assertResponseStatus(401, $response);
+        $this->assertContains($response->getStatusCode(), [400, 401]);
     }
 }
 

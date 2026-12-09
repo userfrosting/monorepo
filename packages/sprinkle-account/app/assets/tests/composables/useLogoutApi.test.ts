@@ -43,13 +43,13 @@ describe('useLoginApi', () => {
         vi.mocked(useAlertsStore).mockReturnValue(mockUseAlertsStore as any)
         vi.mocked(useAuthStore).mockReturnValue(mockUseAuthStore as any)
         vi.mocked(useCsrf).mockReturnValue(mockUseCsrf as any)
-        vi.spyOn(axios, 'get').mockResolvedValue(response as any)
+        vi.spyOn(axios, 'post').mockResolvedValue(response as any)
 
         // Act
         await submitLogout()
 
         // Assert
-        expect(axios.get).toHaveBeenCalledWith('/account/logout')
+        expect(axios.post).toHaveBeenCalledWith('/account/logout')
         expect(mockUseAlertsStore.push).toHaveBeenCalledWith({
             description: 'Logout successful',
             style: Severity.Success
@@ -61,20 +61,20 @@ describe('useLoginApi', () => {
     test('should throw an error when logout fails', async () => {
         // Arrange
         const error = { response: { data: { description: 'Logout failed' } } }
-        vi.spyOn(axios, 'get').mockRejectedValue(error as any)
+        vi.spyOn(axios, 'post').mockRejectedValue(error as any)
 
         // Act & Assert
         await expect(submitLogout()).rejects.toEqual({
             description: 'Logout failed',
             style: Severity.Danger
         })
-        expect(axios.get).toHaveBeenCalledWith('/account/logout')
+        expect(axios.post).toHaveBeenCalledWith('/account/logout')
     })
 
     test('should throw an error when logout fails due to a non api related cause', async () => {
         // Arrange
         const error = { response: { data: { description: 'Logout successful' } } }
-        vi.spyOn(axios, 'get').mockResolvedValue(error as any)
+        vi.spyOn(axios, 'post').mockResolvedValue(error as any)
 
         // Act & Assert
         // useAlertsStore is not defined on purpose to simulate it failing
@@ -82,7 +82,7 @@ describe('useLoginApi', () => {
             description: "Cannot read properties of undefined (reading 'push')",
             style: Severity.Danger
         })
-        expect(axios.get).toHaveBeenCalledWith('/account/logout')
+        expect(axios.post).toHaveBeenCalledWith('/account/logout')
     })
 
     test('should set loading state to true', async () => {
@@ -96,7 +96,7 @@ describe('useLoginApi', () => {
             },
             headers: { 'csrf-token': 'csrf-token-value' }
         }
-        vi.spyOn(axios, 'get').mockResolvedValue(response as any)
+        vi.spyOn(axios, 'post').mockResolvedValue(response as any)
 
         // Act
         expect(apiLoading.value).toBe(false)

@@ -49,7 +49,7 @@ class AuthRoutes implements RouteDefinitionInterface
 
         // Auth Guard
         $app->group('/account', function (RouteCollectorProxy $group) {
-            $group->get('/logout', LogoutAction::class)->setName('account.logout');
+            $group->post('/logout', LogoutAction::class)->setName('account.logout');
             $group->post('/settings', SettingsEditAction::class)->setName('settings');
             $group->post('/settings/profile', ProfileEditAction::class)->setName('settings.profile');
             $group->post('/settings/email', ProfileEmailEditAction::class)->setName('settings.email');
