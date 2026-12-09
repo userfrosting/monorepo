@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Security
 - Stop deriving the public site URI from request authority; validate production configuration and omit unconfigured email links.
+- Verify a dummy bcrypt hash for unknown login identities to reduce username enumeration through response timing.
 
 ### Fixed
 - [Docker] Ensure Composer cache directory is created and owned by the `www-data` user.
