@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `AnonymizeSoftDeletedRecords` migration anonymizing existing soft deleted records. `down()` does not revert the anonymization.
 
 ### Changed
+- The minimum supported PHP version is now 8.3; PHP 8.1 and 8.2 are no longer supported.
 - Identifiers reserved for anonymized records (`deleted_user_{id}`, `deleted_group_{id}`, `deleted_role_{id}`) are reported as taken by `findUnique`.
 - Expanded activity logging to cover profile changes and additional account workflows.
 - Registration CAPTCHA is disabled by default and can be enabled in site configuration ([#37](https://github.com/userfrosting/monorepo/issues/37)).

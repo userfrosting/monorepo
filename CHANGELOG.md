@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 - [Docker] Split the monorepo's app, nginx, and Vue frontend services into individual Compose files. 
-- [Docker] Expose Redis port for development use.
+- [Docker] Expose the Redis port for development and make it configurable with `DOCKER_REDIS_PORT`.
 - [Docker] Add health checks to the Memcached and Redis development services.
 
 ### Security
@@ -22,16 +22,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 - [Docker] Ensure Composer cache directory is created and owned by the `www-data` user.
-
-### Fixed
 - Align development database volume names with the monorepo Compose configuration.
 - [Docker] Vite port is now correctly configurable via the `DOCKER_VITE_PORT` environment variable.
 - [Cache] RedisStore doesn't duplicate the prefix anymore.
 
 ## [6.1.0-beta.1](https://github.com/userfrosting/monorepo/compare/6.0.3...6.1.0-beta.1) - 2026-11-22
+- **PHP 8.3 minimum.** The framework, Core, Account, Admin, and Skeleton now require PHP 8.3 or later; PHP 8.1 and 8.2 are no longer supported.
 - **New activity recording feature.** Records richer entries with polymorphic subjects to display more detailed activity history and context. Provides a more detailed audit trail for user and administrative actions.
 - **Soft deletes for groups and roles.** Soft deleting a user, group or role now anonymizes it so the same username, email or slug can be reused ([#32](https://github.com/userfrosting/monorepo/issues/32)). The record is kept so activities still reference it and maintain a complete audit trail.
-- **Docker overhaul.** Significant improvements to the Docker setup, including better development, a new production configuration, enhanced security, and support for multiple PHP versions. Docker can provides Mailpit, Memcached, Redis, and other optional services. Allows to choose the desired database provider for both development and production environments, as well as PHPUnit testing.
+- **Docker overhaul.** Significant improvements to the Docker setup, including better development, a new production configuration, enhanced security, and support for multiple PHP versions. Docker Compose can provide Mailpit, Memcached, Redis, and other optional services. Users can choose the desired database provider for development, production, and PHPUnit testing.
 - **Improved CSRF security.** CSRF tokens are now signed double-submit cookies instead of session-backed tokens, enhancing security and flexibility. Add `CSRF_SECRET` to the environment to define the signing key.
 - **CAPTCHA refactor.** CAPTCHA now uses the cache service instead of the session service, improving reliability and avoiding race conditions. It's also disabled by default and can be enabled in site configuration ([#37](https://github.com/userfrosting/monorepo/issues/37)).
 - **YAML Dictionaries.** Locale dictionaries now support YAML and JSON files; PHP array files remain supported as a deprecated compatibility feature.
@@ -42,6 +41,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Updated Docker setup to support multiple PHP versions and optional services like Mailpit, Memcached, and Redis. See below for details.
 
 ### Core Sprinkle
+- Removed the deprecated alert service and its `/alerts` route and controller.
 - Allow `Model::findUnique()` to exclude a specific record when checking unique identifiers.
 - Added `CACHE_DRIVER` & `MEMCACHED_HOST` environment variables, defaulting to file cache and `127.0.0.1` respectively. These allow configuring the cache driver and Memcached host for Docker deployments and non-Docker production environments.
 - CSRF tokens are now signed double-submit cookies instead of session-backed tokens; add `CSRF_SECRET` to the environment to define the signing key.
@@ -58,11 +58,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - Add `CaptchaProfile` to structure CAPTCHA configurations.
 
 ### Framework
+- Removed the deprecated `AlertStream`, `CacheAlertStream`, and `SessionAlertStream` implementations.
 - The full-application `TestCase` now exposes lifecycle-safe typed accessors and a generic `getService()` helper for class-based container lookups.
 
 ### Admin Sprinkle
 - Split user and role mutations into focused typed APIs, with group membership managed independently from the user edit.
-- On case-sensitive databases, a case-only slug/name edit such as `foo` to `Foo` would otherwise fails, now handled correctly.
+- On case-sensitive databases, a case-only slug/name edit (for example, `foo` to `Foo`) now works correctly.
 
 ### Account Sprinkle
 - `UserSoftDeletedEvent`, `GroupSoftDeletedEvent` and `RoleSoftDeletedEvent` model events, fired after a soft delete.
@@ -80,7 +81,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Added optional provider-backed database testing profiles for development (PHPUnit testing).
 - Added `COMPOSE_PROJECT_NAME` env variable for Docker Compose project naming
 - Default to PHP 8.5; Added `DOCKER_PHP_VERSION` env variable to select the PHP version for Docker images (default: 8.5)
-- Fix the Vite development entrypoint to enabled HMR in develop mode
+- Fix the Vite development entrypoint to enable HMR in development mode.
 - Improved security by running services with host-ID-mapped users. Run PHP as host-ID-mapped `www-data`, nginx with the unprivileged image, and Vite as host-ID-mapped `node`; configure host UID/GID mapping to preserve writable volumes
 - Share a Docker-managed `node-modules` volume between the app and Vue containers; have Bakery install dependencies and wait for them before starting Vite
 - Split Compose services into separate, mode-specific files under `docker/`.

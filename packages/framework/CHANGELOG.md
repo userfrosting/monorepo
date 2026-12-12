@@ -13,8 +13,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 - [Cache] TaggableFileStore : Locks now work with the taggable file store and preserve its configured key separator.
 
 ### Changed
+- The minimum supported PHP version is now 8.3; PHP 8.1 and 8.2 are no longer supported.
 - The full-application `TestCase` now exposes lifecycle-safe typed accessors and a generic `getService()` helper for class-based container lookups.
 - [i18n] Locale dictionaries now support YAML and JSON files; PHP array files remain supported as a deprecated compatibility feature.
+
+### Removed
+- Removed the deprecated `AlertStream`, `CacheAlertStream`, and `SessionAlertStream` implementations.
 
 ## [6.0.5](https://github.com/userfrosting/framework/compare/6.0.4...6.0.5) - 2026-12-06
 - No changes.

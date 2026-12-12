@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 ### Security
 - Add CSP and X-Frame-Options headers to prevent clickjacking.
-- Stop deriving the public site URI from request authority. Prevent the uri to be highjacked by untrusted request headers.
+- Stop deriving the public site URI from request authority, preventing it from being hijacked by untrusted request headers.
 
 ### Added
 - Added `CACHE_PREFIX` environment variable to configure cache key prefix.
@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Validate throttling configuration before creating throttle rules.
 
 ### Changed
+- The minimum supported PHP version is now 8.3; PHP 8.1 and 8.2 are no longer supported.
 - The `setup:db` command now selects and names database connections rather than drivers. The `--db-connection` option should be used instead of `--db-driver`.
 - `Model::findUnique()` accepts an optional record ID to exclude from unique-identifier lookups.
 - Added `CACHE_DRIVER` & `MEMCACHED_HOST` environment variables, defaulting to file cache and `127.0.0.1` respectively. These allow configuring the cache driver and Memcached host for Docker deployments and non-Docker production environments.
@@ -43,6 +44,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - Expose the reusable captcha factory service through `CaptchaFactoryInterface` and the captcha instances through `CaptchaInterface`.
   - Consolidate generic captcha defaults under the Core `captcha` configuration.
   - Added `CaptchaProfile` class to structure captcha configurations.
+
+### Removed
+- Removed the deprecated alert service and its `/alerts` route and controller.
 
 ## [6.0.5](https://github.com/userfrosting/sprinkle-core/compare/6.0.4...6.0.5) - 2026-12-06
 - Update PHPMailer to ^7.4

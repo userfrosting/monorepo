@@ -12,11 +12,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [6.1.0-beta.1](https://github.com/userfrosting/sprinkle-admin/compare/6.0.3...6.1.0-beta.1) - 2026-11-22
 ### Fixed
 - A new user, group or role can now reuse the username, email or slug of a soft deleted one (#32).
-- On case-sensitive databases, a case-only slug/name edit such as foo to Foo would otherwise fails, now handled correctly.
+- On case-sensitive databases, a case-only slug/name edit (for example, `foo` to `Foo`) now works correctly.
 - Automatically unlock custom group and role slugs in edit forms so name changes do not replace them.
 
 ### Changed
-- Recorded administrative changes to users, groups, roles, and permissions in the activity history, and added the corresponding activity sprunjes for each entity.
+- The minimum supported PHP version is now 8.3; PHP 8.1 and 8.2 are no longer supported.
+- Recorded administrative changes to users, groups, roles, and permissions in the activity history, and added the corresponding activity Sprunjes for each entity.
 - Split role permission updates into a dedicated API action with focused validation and activity tracking.
 - Split administrative user management controllers into dedicated update operations with focused API validation and activity tracking.
 - User creation no longer assigns a group; groups can be managed separately.
