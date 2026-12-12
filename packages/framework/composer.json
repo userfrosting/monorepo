@@ -36,7 +36,7 @@
         "symfony/yaml": ">=4.4",
         "ezyang/htmlpurifier": "^4.7.0",
         "vlucas/valitron": "^1.2.3",
-        "predis/predis": "^2.2",
+        "predis/predis": "^3.8",
         "twig/twig": "^3.3",
         "slim/slim": "^4.15",
         "slim/psr7": "^1.4",

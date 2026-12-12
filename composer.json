@@ -48,7 +48,7 @@
         "php-di/php-di": "^7.0",
         "php-di/slim-bridge": "^3.2",
         "phpmailer/phpmailer": "^7.4",
-        "predis/predis": "^2.2",
+        "predis/predis": "^3.8",
         "psr/event-dispatcher": "^1.0",
         "slim/csrf": "^1.3",
         "slim/psr7": "^1.4",
@@ -78,6 +78,15 @@
         "slam/phpstan-extensions": "^6.0",
         "symplify/monorepo-builder": "^11.2"
     },
+    "replace": {
+        "userfrosting/framework": "6.0.5",
+        "userfrosting/sprinkle-account": "6.0.5",
+        "userfrosting/sprinkle-admin": "6.0.5",
+        "userfrosting/sprinkle-core": "6.0.5",
+        "userfrosting/userfrosting": "6.0.5"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "UserFrosting\\": "packages/framework/src",
@@ -97,13 +106,15 @@
             "Workers\\MonoRepo\\": "utils/"
         }
     },
-    "replace": {
-        "userfrosting/framework": "6.0.5",
-        "userfrosting/sprinkle-account": "6.0.5",
-        "userfrosting/sprinkle-admin": "6.0.5",
-        "userfrosting/sprinkle-core": "6.0.5",
-        "userfrosting/userfrosting": "6.0.5"
-    },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4m8w-st5d-6d84": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
+                    "PKSA-f7y1-63y2-26n7": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
+                    "PKSA-csyb-yc4p-mnbs": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded."
+                }
+            }
+        }
+    }
 }
