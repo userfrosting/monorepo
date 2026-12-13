@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [6.0.6](https://github.com/userfrosting/monorepo/compare/6.0.5...6.0.6) - 2026-12-13
+
 ### Changed
 - [Framework] Update Predis to ^3.8.
 

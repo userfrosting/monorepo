@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [6.0.6](https://github.com/userfrosting/theme-pink-cupcake/compare/6.0.5...6.0.6) - 2026-12-13
+- No changes.
+
 ## [6.0.5](https://github.com/userfrosting/theme-pink-cupcake/compare/6.0.4...6.0.5) - 2026-12-06
 - No changes.
 

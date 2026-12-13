@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 
+## [6.0.6](https://github.com/userfrosting/framework/compare/6.0.5...6.0.6) - 2026-12-13
+
 ### Changed
 - Update Predis to ^3.8.
 
