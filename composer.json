@@ -50,7 +50,7 @@
         "php-di/php-di": "^7.0",
         "php-di/slim-bridge": "^3.2",
         "phpmailer/phpmailer": "^7.4",
-        "predis/predis": "^2.2",
+        "predis/predis": "^3.8",
         "psr/event-dispatcher": "^1.0",
         "slim/csrf": "^1.3",
         "slim/psr7": "^1.4",
@@ -106,6 +106,17 @@
             "UserFrosting\\Tests\\": "packages/framework/tests",
             "UserFrosting\\Tests\\App\\": "packages/skeleton/app/tests/",
             "Workers\\MonoRepo\\": "utils/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4m8w-st5d-6d84": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
+                    "PKSA-f7y1-63y2-26n7": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
+                    "PKSA-csyb-yc4p-mnbs": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded."
+                }
+            }
         }
     }
 }

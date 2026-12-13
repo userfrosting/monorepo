@@ -48,6 +48,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Removed
 - Removed the deprecated alert service and its `/alerts` route and controller.
 
+## [6.0.6](https://github.com/userfrosting/sprinkle-core/compare/6.0.5...6.0.6) - 2026-12-13
+- No changes.
+
 ## [6.0.5](https://github.com/userfrosting/sprinkle-core/compare/6.0.4...6.0.5) - 2026-12-06
 - Update PHPMailer to ^7.4
 
