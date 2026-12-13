@@ -1,6 +1,5 @@
 {
     "name": "userfrosting/monorepo",
-    "homepage": "https://github.com/userfrosting/monorepo",
     "license": "MIT",
     "authors": [
         {
@@ -23,6 +22,7 @@
             "name": "Srinivas Nukala"
         }
     ],
+    "homepage": "https://github.com/userfrosting/monorepo",
     "require": {
         "composer/semver": "^3.2.4",
         "doctrine/dbal": "^3.5",
