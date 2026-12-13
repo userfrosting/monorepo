@@ -186,6 +186,66 @@ class AuthenticatorTest extends AccountTestCase
         $authenticator->authenticate('id', $user->id, 'wrong');
     }
 
+    public function testAuthenticateWithInvalidModernHashUsesCostTwelveDummyCheck(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+        $invalidHash = 'not-a-valid-hash';
+        $user->setRawAttributes(array_merge($user->getAttributes(), ['password' => $invalidHash]), false);
+        $user->save();
+
+        $hasher = Mockery::mock(HasherInterface::class);
+        $hasher->shouldReceive('verify')
+            ->once()
+            ->with('wrong', $invalidHash)
+            ->andReturnFalse();
+        $hasher->shouldReceive('verify')
+            ->once()
+            ->with('wrong', Mockery::on(static function (string $hash): bool {
+                $hashInfo = password_get_info($hash);
+
+                return $hashInfo['algoName'] === 'bcrypt' && $hashInfo['options']['cost'] === 12;
+            }))
+            ->andReturnFalse();
+        $hasher->shouldReceive('getHashType')
+            ->once()
+            ->with($invalidHash)
+            ->andReturn('modern');
+        $this->getContainer()->set(HasherInterface::class, $hasher);
+
+        /** @var Authenticator */
+        $authenticator = $this->getService(Authenticator::class);
+
+        $this->expectException(InvalidCredentialsException::class);
+        $authenticator->authenticate('id', $user->id, 'wrong');
+    }
+
+    public function testAuthenticateWithCostTwelveBcryptHashDoesNotAddVerificationWork(): void
+    {
+        /** @var User */
+        $user = User::factory()->create();
+        $modernHash = password_hash('stored-password', PASSWORD_BCRYPT, ['cost' => 12]);
+        $user->setRawAttributes(array_merge($user->getAttributes(), ['password' => $modernHash]), false);
+        $user->save();
+
+        $hasher = Mockery::mock(HasherInterface::class);
+        $hasher->shouldReceive('verify')
+            ->once()
+            ->with('wrong', $modernHash)
+            ->andReturnFalse();
+        $hasher->shouldReceive('getHashType')
+            ->once()
+            ->with($modernHash)
+            ->andReturn('modern');
+        $this->getContainer()->set(HasherInterface::class, $hasher);
+
+        /** @var Authenticator */
+        $authenticator = $this->getService(Authenticator::class);
+
+        $this->expectException(InvalidCredentialsException::class);
+        $authenticator->authenticate('id', $user->id, 'wrong');
+    }
+
     public function testAuthenticateWithUserNoPassword(): void
     {
         /** @var User */
