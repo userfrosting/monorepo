@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [6.1.0-rc.1](https://github.com/userfrosting/sprinkle-admin/compare/6.1.0-beta.1...6.1.0-rc.1) - 2026-12-13
+
 ### Security
 - Omit the clickable site link in new-user emails when `URI_PUBLIC` is not configured.
 
