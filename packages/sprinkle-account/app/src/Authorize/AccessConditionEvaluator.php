@@ -69,7 +69,7 @@ class AccessConditionEvaluator extends NodeVisitorAbstract
         ?NodeTraverser $traverser = null,
     ) {
         $this->debug = $config->getBool('debug.auth', false);
-        $this->parser = (new ParserFactory())->create(ParserFactory::ONLY_PHP7);
+        $this->parser = (new ParserFactory())->createForNewestSupportedVersion();
         $this->prettyPrinter = $prettyPrinter ?? new StandardPrettyPrinter();
         $this->traverser = $traverser ?? new NodeTraverser();
         $this->traverser->addVisitor($this);
