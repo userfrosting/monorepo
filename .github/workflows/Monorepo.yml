@@ -1,12 +1,10 @@
 name: Monorepo Split
 
 on:
-    push:
-        branches:
-            - "6.0"
-            - "6.1"
-        tags:
-            - "*"
+  push:
+    branches: [6.0, 6.1, 6.2]
+    tags: ["*"]
+  workflow_dispatch:
 
 jobs:
     sync_commits:
