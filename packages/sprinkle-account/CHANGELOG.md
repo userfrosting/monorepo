@@ -7,14 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-## [6.1.0-rc.1](https://github.com/userfrosting/sprinkle-account/compare/6.1.0-beta.1...6.1.0-rc.1) - 2026-12-13
-
 ### Security
 - Require logout requests to use POST so the existing CSRF middleware protects session termination.
 - Omit the clickable site link in verification emails when `URI_PUBLIC` is not configured.
 - Verify a dummy bcrypt hash for unknown login identities to reduce username enumeration through response timing.
-
-## [6.1.0-beta.1](https://github.com/userfrosting/sprinkle-account/compare/6.0.3...6.1.0-beta.1) - 2026-11-22
 
 ### Added
 - Add model-based pruning for expired user verification records through the `clean:database` Bakery command.

@@ -7,29 +7,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-## [6.1.0-rc.1](https://github.com/userfrosting/sprinkle-core/compare/6.1.0-beta.1...6.1.0-rc.1) - 2026-12-13
-
 ### Security
 - Add CSP and X-Frame-Options headers to prevent clickjacking.
 - Stop deriving the public site URI from request authority, preventing it from being hijacked by untrusted request headers.
 
 ### Added
+- Add model-based pruning for database sessions and throttles, plus the account sprinkle's user verifications, through the `clean:database` Bakery command.
+- Add `clean` and `clean:cache` Bakery commands; keep `clear-cache` as a deprecated alias.
+- Add `setup:csrf-secret` Bakery command to initialize `CSRF_SECRET` securely and include it in `bake`.
+- Support `DB_TEST_*` environment variables for test database settings, falling back to the corresponding `DB_*` values and existing defaults.
 - Added `CACHE_PREFIX` environment variable to configure cache key prefix.
 - Add the `setup:uri` Bakery command to configure `URI_PUBLIC` in production, with `--force` support for development and replacing existing values.
 - Add public URL configuration validation through the `debug:config` Bakery command.
 
 ### Fixed
-- [Cache] RedisStore doesn't duplicate the prefix anymore.
-
-## [6.1.0-beta.1](https://github.com/userfrosting/sprinkle-core/compare/6.0.3...6.1.0-beta.1) - 2026-11-22
-### Added
-- Add model-based pruning for database sessions and throttles, plus the account sprinkle's user verifications, through the `clean:database` Bakery command.
-- Add `clean` and `clean:cache` Bakery commands; keep `clear-cache` as a deprecated alias.
-- Add `setup:csrf-secret` Bakery command to initialize `CSRF_SECRET` securely and include it in `bake`.
-- Support `DB_TEST_*` environment variables for test database settings, falling back to the corresponding `DB_*` values and existing defaults.
-
-### Fixed
 - Validate throttling configuration before creating throttle rules.
+- [Cache] RedisStore doesn't duplicate the prefix anymore.
 
 ### Changed
 - The minimum supported PHP version is now 8.3; PHP 8.1 and 8.2 are no longer supported.
