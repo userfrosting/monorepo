@@ -281,7 +281,7 @@ trait Unique
                      ->groupBy($relatedPivotKeyName);
         };
 
-        $identifier = spl_object_hash($uniqueIdScope);
+        $identifier = 'unique_' . spl_object_id($uniqueIdScope);
 
         $constrainedBuilder->withGlobalScope($identifier, $uniqueIdScope);
 
