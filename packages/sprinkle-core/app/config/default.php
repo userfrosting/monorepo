@@ -36,21 +36,14 @@ return [
     * ----------------------------------------------------------------------
     * Asset bundler Config
     * ----------------------------------------------------------------------
-    * Frontend assets can be handle either by Vite or Webpack. This section
-    * is used to define which bundler is used, and their configuration.
+    * Frontend assets are handled by Vite.
     */
     'assets' => [
-        'bundler' => env('ASSETS_BUNDLER'), // Either 'vite' or 'webpack'
         'vite'    => [
             'manifest' => 'assets://.vite/manifest.json',
             'dev'      => env('VITE_DEV_ENABLED', true),
             'base'     => '/assets/',
             'server'   => 'http://[::1]:' . env('VITE_PORT', 5173),
-        ],
-        // Defines path to Webpack Encore `entrypoints.json` and `manifest.json` files.
-        'webpack' => [
-            'entrypoints' => 'assets://entrypoints.json',
-            'manifest'    => 'assets://manifest.json',
         ],
     ],
 

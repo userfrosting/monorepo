@@ -43,7 +43,6 @@
         "league/commonmark": "^2.7",
         "league/csv": "^9.2.1",
         "league/flysystem": "^3.22",
-        "lcharette/webpack-encore-twig": "^1.1",
         "monolog/monolog": "^3.5",
         "phpmailer/phpmailer": "^7.4",
         "slim/csrf": "^1.3",

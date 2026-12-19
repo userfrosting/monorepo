@@ -12,8 +12,6 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core;
 
-use Lcharette\WebpackEncoreTwig\EntrypointsTwigExtension;
-use Lcharette\WebpackEncoreTwig\VersionedAssetsTwigExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\FrontMatter\FrontMatterExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
@@ -25,7 +23,6 @@ use UserFrosting\Sprinkle\Core\Bakery\AssetsBuildCommand;
 use UserFrosting\Sprinkle\Core\Bakery\AssetsInstallCommand;
 use UserFrosting\Sprinkle\Core\Bakery\AssetsUpdateCommand;
 use UserFrosting\Sprinkle\Core\Bakery\AssetsViteCommand;
-use UserFrosting\Sprinkle\Core\Bakery\AssetsWebpackCommand;
 use UserFrosting\Sprinkle\Core\Bakery\BakeCommand;
 use UserFrosting\Sprinkle\Core\Bakery\CleanCommand;
 use UserFrosting\Sprinkle\Core\Bakery\CleanDatabaseCommand;
@@ -96,7 +93,6 @@ use UserFrosting\Sprinkle\Core\ServicesProvider\ThrottlerService;
 use UserFrosting\Sprinkle\Core\ServicesProvider\TwigService;
 use UserFrosting\Sprinkle\Core\ServicesProvider\VersionsService;
 use UserFrosting\Sprinkle\Core\ServicesProvider\ViteService;
-use UserFrosting\Sprinkle\Core\ServicesProvider\WebpackService;
 use UserFrosting\Sprinkle\Core\Sprinkle\Recipe\MarkdownExtensionRecipe;
 use UserFrosting\Sprinkle\Core\Sprinkle\Recipe\MigrationRecipe;
 use UserFrosting\Sprinkle\Core\Sprinkle\Recipe\TwigExtensionRecipe;
@@ -152,7 +148,6 @@ class Core implements
             AssetsBuildCommand::class,
             AssetsUpdateCommand::class,
             AssetsInstallCommand::class,
-            AssetsWebpackCommand::class,
             AssetsViteCommand::class,
             BakeCommand::class,
             CleanCommand::class,
@@ -240,7 +235,6 @@ class Core implements
             TwigService::class,
             VersionsService::class,
             ViteService::class,
-            WebpackService::class,
         ];
     }
 
@@ -274,9 +268,7 @@ class Core implements
             CsrfExtension::class,
             I18nExtension::class,
             RoutesExtension::class,
-            EntrypointsTwigExtension::class,
             UserAgentExtension::class,
-            VersionedAssetsTwigExtension::class,
             ViteTwigExtension::class,
         ];
     }

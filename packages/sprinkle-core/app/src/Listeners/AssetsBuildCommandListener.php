@@ -21,14 +21,6 @@ use UserFrosting\Sprinkle\Core\Bakery\Event\AssetsBuildCommandEvent;
 class AssetsBuildCommandListener
 {
     /**
-     * @var string[] Commands to run with Webpack
-     */
-    protected array $webpackCommands = [
-        'assets:install',
-        'assets:webpack',
-    ];
-
-    /**
      * @var string[] Commands to run with Vite
      */
     protected array $viteCommands = [
@@ -46,14 +38,7 @@ class AssetsBuildCommandListener
      */
     public function __invoke(AssetsBuildCommandEvent $event): void
     {
-        $bundler = $this->config->getString('assets.bundler', 'vite');
-        $commands = match ($bundler) {
-            'vite'    => $this->getViteCommands(),
-            'webpack' => $this->getWebpackCommands(),
-            default   => $this->getViteCommands(), // Fallback to Vite
-        };
-
-        $event->addCommands($commands);
+        $event->addCommands($this->getViteCommands());
     }
 
     /**
@@ -72,15 +57,5 @@ class AssetsBuildCommandListener
         }
 
         return $this->viteCommands;
-    }
-
-    /**
-     * Get the list of commands to run when using Webpack as the asset bundler.
-     *
-     * @return string[]
-     */
-    protected function getWebpackCommands(): array
-    {
-        return $this->webpackCommands;
     }
 }

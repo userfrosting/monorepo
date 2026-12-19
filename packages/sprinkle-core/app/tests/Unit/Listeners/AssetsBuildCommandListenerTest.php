@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Tests\Unit\ServicesProvider;
 
 use Mockery;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Bakery\Event\AssetsBuildCommandEvent;
@@ -21,17 +22,15 @@ use UserFrosting\Sprinkle\Core\Listeners\AssetsBuildCommandListener;
 class AssetsBuildCommandListenerTest extends TestCase
 {
     /**
-     * @dataProvider bundlerProvider
+     * @dataProvider viteModeProvider
      *
-     * @param string   $bundler
      * @param string[] $expected
      * @param bool     $viteDev
      */
-    public function testForBundle(string $bundler, array $expected, bool $viteDev): void
+    public function testForVite(array $expected, bool $viteDev): void
     {
-        /** @var Config */
+        /** @var Config&MockInterface */
         $config = Mockery::mock(Config::class)
-            ->shouldReceive('getString')->with('assets.bundler', 'vite')->once()->andReturn($bundler)
             ->shouldReceive('getBool')->with('assets.vite.dev', true)->andReturn($viteDev)
             ->getMock();
 
@@ -46,13 +45,11 @@ class AssetsBuildCommandListenerTest extends TestCase
     /**
      * @return array<string|string[]|bool>[]
      */
-    public static function bundlerProvider(): array
+    public static function viteModeProvider(): array
     {
         return [
-            ['webpack', ['assets:install', 'assets:webpack'], false],
-            ['foobar', ['assets:install'], true],
-            ['vite', ['assets:install'], true],
-            ['vite', ['assets:install', 'assets:vite'], false],
+            [['assets:install'], true],
+            [['assets:install', 'assets:vite'], false],
         ];
     }
 }

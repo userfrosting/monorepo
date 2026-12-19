@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+- Removed Webpack Encore and dependencies; Vite remains the only frontend build tool.
+
 ## [6.1.0](https://github.com/userfrosting/UserFrosting/compare/6.0.6...6.1.0) - 2026-12-19
 
 ### Changed

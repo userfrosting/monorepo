@@ -23,9 +23,7 @@ use UserFrosting\Testing\BakeryTester;
 use UserFrosting\Testing\ContainerStub;
 
 /**
- * Test `webpack` command.
- *
- * Warning : This test doesn't fully test the output format.
+ * Test the TestMailCommand.
  */
 class TestMailCommandTest extends TestCase
 {
