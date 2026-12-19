@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [6.1.0](https://github.com/userfrosting/monorepo/compare/6.0.6...6.1.0) - 2026-12-19
+
 - **PHP 8.3 minimum.** The framework, Core, Account, Admin, and Skeleton now require PHP 8.3 or later; PHP 8.1 and 8.2 are no longer supported.
 - **New activity recording feature.** Records richer entries with polymorphic subjects to display more detailed activity history and context. Provides a more detailed audit trail for user and administrative actions.
 - **Soft deletes for groups and roles.** Soft deleting a user, group or role now anonymizes it so the same username, email or slug can be reused ([#32](https://github.com/userfrosting/monorepo/issues/32)). The record is kept so activities still reference it and maintain a complete audit trail.

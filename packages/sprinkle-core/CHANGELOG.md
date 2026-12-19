@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [6.1.0](https://github.com/userfrosting/sprinkle-core/compare/6.0.6...6.1.0) - 2026-12-19
+
 ### Security
 - Add CSP and X-Frame-Options headers to prevent clickjacking.
 - Stop deriving the public site URI from request authority, preventing it from being hijacked by untrusted request headers.

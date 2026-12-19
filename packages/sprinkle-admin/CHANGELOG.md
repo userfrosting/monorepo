@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [6.1.0](https://github.com/userfrosting/sprinkle-admin/compare/6.0.6...6.1.0) - 2026-12-19
+
 ### Security
 - Omit the clickable site link in new-user emails when `URI_PUBLIC` is not configured.
 
@@ -26,7 +28,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Removed
 - Removed the unused generic role field update endpoint in favor of full role updates and dedicated update actions.
 
-- ## [6.0.6](https://github.com/userfrosting/sprinkle-admin/compare/6.0.5...6.0.6) - 2026-12-13
+## [6.0.6](https://github.com/userfrosting/sprinkle-admin/compare/6.0.5...6.0.6) - 2026-12-13
 - No changes.
 
 ## [6.0.5](https://github.com/userfrosting/sprinkle-admin/compare/6.0.4...6.0.5) - 2026-12-06

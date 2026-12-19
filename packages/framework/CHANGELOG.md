@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 
+## [6.1.0](https://github.com/userfrosting/framework/compare/6.0.6...6.1.0) - 2026-12-19
+
 ### Fixed
 - [Cache] TaggableFileStore : Locks now work with the taggable file store and preserve its configured key separator.
 - [Cache] RedisStore doesn't duplicate the prefix anymore.
