@@ -17,8 +17,6 @@ use UserFrosting\Sprinkle\Account\Log\ActivityRecorder;
 use UserFrosting\Sprinkle\Account\Log\ActivityRecorderInterface;
 use UserFrosting\Sprinkle\Account\Log\AuthLogger;
 use UserFrosting\Sprinkle\Account\Log\AuthLoggerInterface;
-use UserFrosting\Sprinkle\Account\Log\UserActivityLogger;
-use UserFrosting\Sprinkle\Account\Log\UserActivityLoggerInterface;
 
 final class LoggersService implements ServicesProviderInterface
 {
@@ -26,7 +24,6 @@ final class LoggersService implements ServicesProviderInterface
     {
         return [
             AuthLoggerInterface::class         => \DI\autowire(AuthLogger::class),
-            UserActivityLoggerInterface::class => \DI\autowire(UserActivityLogger::class), // @phpstan-ignore-line classConstant.deprecatedInterface classConstant.deprecatedClass
             ActivityRecorderInterface::class   => \DI\autowire(ActivityRecorder::class),
         ];
     }

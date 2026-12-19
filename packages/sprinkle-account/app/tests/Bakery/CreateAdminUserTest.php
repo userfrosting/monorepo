@@ -71,11 +71,11 @@ class CreateAdminUserTest extends AccountTestCase
             ->getMock();
         $this->getContainer()->set(EventDispatcherInterface::class, $eventDispatcher);
 
-        // Mock userActivityLogger to assert it's being called properly.
-        $userActivityLogger = Mockery::mock(ActivityRecorder::class)
+        // Mock ActivityRecorder to assert it's being called properly.
+        $activityRecorder = Mockery::mock(ActivityRecorder::class)
             ->shouldReceive('record')->once()
             ->getMock();
-        $this->getContainer()->set(ActivityRecorderInterface::class, $userActivityLogger);
+        $this->getContainer()->set(ActivityRecorderInterface::class, $activityRecorder);
 
         /** @var CreateAdminUser */
         $command = $this->getService(CreateAdminUser::class);

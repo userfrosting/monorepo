@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
 
+### Removed
+- The deprecated `UserActivityLogger` and `UserActivityLoggerInterface` have been removed.
+
 ## [6.1.0](https://github.com/userfrosting/sprinkle-account/compare/6.0.6...6.1.0) - 2026-12-19
 
 ### Security
