@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Unit\Bakery;
 
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\OutputInterface;
 use UserFrosting\Config\Config;
@@ -80,9 +81,7 @@ class MigrateCommandTest extends TestCase
         $this->assertStringContainsString('Migration successful !', $result->getDisplay());
     }
 
-    /**
-     * @depends testMigrate
-     */
+    #[Depends('testMigrate')]
     public function testMigrateWithConfirmation(): void
     {
         // Setup migrator mock
@@ -111,9 +110,7 @@ class MigrateCommandTest extends TestCase
         $this->assertStringContainsString('Migration successful !', $display);
     }
 
-    /**
-     * @depends testMigrateWithConfirmation
-     */
+    #[Depends('testMigrateWithConfirmation')]
     public function testMigrateWithDeniedConfirmation(): void
     {
         // Setup migrator mock
@@ -141,9 +138,7 @@ class MigrateCommandTest extends TestCase
         $this->assertStringNotContainsString('Migration successful !', $display);
     }
 
-    /**
-     * @depends testMigrate
-     */
+    #[Depends('testMigrate')]
     public function testMigrateWithVerbose(): void
     {
         // Setup migrator mock

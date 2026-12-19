@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\I18n;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\I18n\Dictionary;
 use UserFrosting\I18n\Locale;
@@ -88,9 +90,7 @@ class TranslatorTest extends TestCase
         $this->assertEquals($translator->translate('X_CARS', 2), '2 cars');
     }
 
-    /**
-     * @depends testGetPluralForm
-     */
+    #[Depends('testGetPluralForm')]
     public function testGetPluralFormForced(): void
     {
         $translator = $this->getTranslator('en_US');
@@ -98,9 +98,9 @@ class TranslatorTest extends TestCase
     }
 
     /**
-     * @depends testGetPluralForm
      * Test locale without a plural rule.
      */
+    #[Depends('testGetPluralForm')]
     public function testGetPluralFormWithNoDefineRule(): void
     {
         $translator = $this->getTranslator('es_ES');
@@ -114,9 +114,7 @@ class TranslatorTest extends TestCase
         $this->assertEquals($translator->translate('X_CARS', 0), '0 coches');
     }
 
-    /**
-     * @depends testGetPluralForm
-     */
+    #[Depends('testGetPluralForm')]
     public function testGetPluralFormWithException(): void
     {
         $translator = $this->getTranslator();
@@ -125,13 +123,12 @@ class TranslatorTest extends TestCase
     }
 
     /**
-     * @dataProvider localeStringProvider
-     *
      * @param string       $key
      * @param string[]|int $placeholders
      * @param string       $expectedResultEnglish
      * @param string       $expectedResultFrench
      */
+    #[DataProvider('localeStringProvider')]
     public function testTranslate(string $key, array|int $placeholders, string $expectedResultEnglish, string $expectedResultFrench): void
     {
         $translator = $this->getTranslator();
@@ -141,9 +138,7 @@ class TranslatorTest extends TestCase
         $this->assertEquals($expectedResultFrench, $frenchTranslator->translate($key, $placeholders));
     }
 
-    /**
-     * @depends testTranslate
-     */
+    #[Depends('testTranslate')]
     public function testTranslateKeyWithNoPlural(): void
     {
         $translator = $this->getTranslator();
@@ -361,17 +356,16 @@ class TranslatorTest extends TestCase
     {
         $translator = $this->getTranslator();
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Message for key `NON_STRING` must be string or array.');
+        $this->expectExceptionMessageIsOrContains('Message for key `NON_STRING` must be string or array.');
         $translator->translate('NON_STRING');
     }
 
     /**
-     * @dataProvider twigProvider
-     *
      * @param string       $key
      * @param string[]|int $placeholders
      * @param string       $expectedResult
      */
+    #[DataProvider('twigProvider')]
     public function testTwigFilters(string $key, array|int $placeholders, string $expectedResult): void
     {
         $translator = $this->getTranslator();

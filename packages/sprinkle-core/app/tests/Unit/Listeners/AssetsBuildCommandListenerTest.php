@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Unit\ServicesProvider;
 
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Bakery\Event\AssetsBuildCommandEvent;
@@ -22,11 +23,10 @@ use UserFrosting\Sprinkle\Core\Listeners\AssetsBuildCommandListener;
 class AssetsBuildCommandListenerTest extends TestCase
 {
     /**
-     * @dataProvider viteModeProvider
-     *
      * @param string[] $expected
      * @param bool     $viteDev
      */
+    #[DataProvider('viteModeProvider')]
     public function testForVite(array $expected, bool $viteDev): void
     {
         /** @var Config&MockInterface */

@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Tests\Integration\Database\Migrator;
 
+use PHPUnit\Framework\Attributes\Depends;
 use UserFrosting\Sprinkle\Core\Core;
 use UserFrosting\Sprinkle\Core\Database\MigrationInterface;
 use UserFrosting\Sprinkle\Core\Database\Migrator\MigrationRepositoryInterface;
@@ -92,9 +93,7 @@ class MigratorDependencyTest extends TestCase
         ], $migrator->getStale());
     }
 
-    /**
-     * @depends testGetInstalled
-     */
+    #[Depends('testGetInstalled')]
     public function testGetPendingWithUnmatchedDependencies(): void
     {
         // Remove D from installed, then E will fail
@@ -110,7 +109,7 @@ class MigratorDependencyTest extends TestCase
 
         // Set exception expectation
         $this->expectException(MigrationDependencyNotMetException::class);
-        $this->expectExceptionMessage(StubAnalyserMigrationE::class . ' depends on ' . StubAnalyserMigrationD::class . ", but it's not available."); // @phpstan-ignore-line
+        $this->expectExceptionMessageIsOrContains(StubAnalyserMigrationE::class . ' depends on ' . StubAnalyserMigrationD::class . ", but it's not available."); // @phpstan-ignore-line
 
         // Get pending
         $migrator->getPending();

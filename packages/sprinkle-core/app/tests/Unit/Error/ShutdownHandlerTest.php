@@ -16,6 +16,7 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use phpmock\mockery\PHPMockery;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use ReflectionClass;
@@ -210,11 +211,9 @@ class ShutdownHandlerTest extends TestCase
         $handler->handle();
     }
 
-    /**
-     * @testWith ["text/html"]
-     *           ["application/json"]
-     *           ["text/xml"]
-     */
+    #[TestWith(['application/json'])]
+    #[TestWith(['text/xml'])]
+    #[TestWith(['text/html'])]
     public function testHandleWithNonCli(string $contentType): void
     {
         // Get namespace of ShutdownHandler class for mock

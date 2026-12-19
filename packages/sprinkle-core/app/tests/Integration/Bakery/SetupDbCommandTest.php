@@ -21,6 +21,7 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PDOException;
 use phpmock\mockery\PHPMockery;
+use PHPUnit\Framework\Attributes\Depends;
 use ReflectionClass;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -203,9 +204,8 @@ class SetupDbCommandTest extends CoreTestCase
     /**
      * Simulate when the command defines the same database connection, but with new
      * config. This make sure the existing connection is properly purged.
-     *
-     * @depends testCommand
      */
+    #[Depends('testCommand')]
     public function testCommandForPurge(): void
     {
         // Make a second file

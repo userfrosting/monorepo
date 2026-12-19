@@ -136,7 +136,7 @@ class SprinkleActivityTypeRegistryTest extends TestCase
         $registry = new SprinkleActivityTypeRegistry($manager);
 
         $this->expectException(BadClassNameException::class);
-        $this->expectExceptionMessage('Activity type class `/Not/An/ActivityType` not found.');
+        $this->expectExceptionMessageIsOrContains('Activity type class `/Not/An/ActivityType` not found.');
         $registry->all();
     }
 
@@ -150,7 +150,7 @@ class SprinkleActivityTypeRegistryTest extends TestCase
         $registry = new SprinkleActivityTypeRegistry($manager);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessage('Activity type class `stdClass` doesn\'t implement ' . ActivityTypes::class);
+        $this->expectExceptionMessageIsOrContains('Activity type class `stdClass` doesn\'t implement ' . ActivityTypes::class);
         $registry->all();
     }
 
@@ -167,7 +167,7 @@ class SprinkleActivityTypeRegistryTest extends TestCase
         $registry = new SprinkleActivityTypeRegistry($manager);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Activity type value `sign_up` is registered more than once.');
+        $this->expectExceptionMessageIsOrContains('Activity type value `sign_up` is registered more than once.');
         $registry->all();
     }
 }

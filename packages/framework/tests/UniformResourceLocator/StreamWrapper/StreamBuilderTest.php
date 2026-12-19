@@ -80,7 +80,7 @@ class StreamBuilderTest extends TestCase
     {
         $builder = new StreamBuilder();
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Stream 'foo' has unknown or invalid type.");
+        $this->expectExceptionMessageIsOrContains("Stream 'foo' has unknown or invalid type.");
         $builder->add('foo', \stdClass::class);
     }
 
@@ -89,7 +89,7 @@ class StreamBuilderTest extends TestCase
         $handler = Mockery::mock(StreamInterface::class);
         $builder = new StreamBuilder();
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Stream 'file' could not be initialized or has already been initialized.");
+        $this->expectExceptionMessageIsOrContains("Stream 'file' could not be initialized or has already been initialized.");
         $builder->add('file', $handler::class); // File is registered by default
     }
 }

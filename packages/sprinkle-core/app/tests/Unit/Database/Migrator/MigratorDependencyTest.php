@@ -16,6 +16,7 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Connection;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Sprinkle\Core\Database\MigrationInterface;
 use UserFrosting\Sprinkle\Core\Database\Migrator\MigrationLocatorInterface;
@@ -110,9 +111,7 @@ class MigratorDependencyTest extends TestCase
         ], $analyser->getStale());
     }
 
-    /**
-     * @depends testGetPending
-     */
+    #[Depends('testGetPending')]
     public function testGetPendingThirdStageDependency(): void
     {
         /** @var Mockery\MockInterface&MigrationRepositoryInterface */
@@ -161,9 +160,7 @@ class MigratorDependencyTest extends TestCase
         ], $analyser->getPending());
     }
 
-    /**
-     * @depends testGetPending
-     */
+    #[Depends('testGetPending')]
     public function testGetPendingWithNonAvailable(): void
     {
         /** @var Mockery\MockInterface&MigrationRepositoryInterface */
@@ -190,7 +187,7 @@ class MigratorDependencyTest extends TestCase
         $analyser = new Migrator($installed, $available, $database);
 
         $this->expectException(MigrationDependencyNotMetException::class);
-        $this->expectExceptionMessage(StubAnalyserMigrationG::class . ' depends on ' . StubAnalyserMigrationF::class . ", but it's not available."); // @phpstan-ignore-line
+        $this->expectExceptionMessageIsOrContains(StubAnalyserMigrationG::class . ' depends on ' . StubAnalyserMigrationF::class . ", but it's not available."); // @phpstan-ignore-line
 
         $analyser->getPending();
     }

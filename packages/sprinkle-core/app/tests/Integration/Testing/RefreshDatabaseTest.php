@@ -21,7 +21,7 @@ class RefreshDatabaseTest extends TestCase
 
     public function testMissingContainer(): void
     {
-        $this->expectExceptionMessage('CI/Container not available. Make sure you extend the correct TestCase');
+        $this->expectExceptionMessageIsOrContains('CI/Container not available. Make sure you extend the correct TestCase');
         $this->refreshDatabase();
     }
 }

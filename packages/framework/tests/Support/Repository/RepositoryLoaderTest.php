@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\Support\Repository;
 
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Support\Exception\FileNotFoundException;
 use UserFrosting\Support\Exception\JsonException;
@@ -75,9 +76,7 @@ class RepositoryLoaderTest extends TestCase
         $this->assertEquals($this->targetData, $data);
     }
 
-    /**
-     * @depends testYamlFileLoader
-     */
+    #[Depends('testYamlFileLoader')]
     public function testYamlFileLoaderWithGetPaths(): void
     {
         $data = [
@@ -90,9 +89,7 @@ class RepositoryLoaderTest extends TestCase
         $this->assertSame($data, $loader->getPaths());
     }
 
-    /**
-     * @depends testYamlFileLoader
-     */
+    #[Depends('testYamlFileLoader')]
     public function testYamlFileLoaderWithStringPath(): void
     {
         $loaderA = new YamlFileLoader([__DIR__ . 'data/core/owls/tyto.yaml']);
@@ -101,9 +98,7 @@ class RepositoryLoaderTest extends TestCase
         $this->assertSame($loaderA->load(), $loaderB->load());
     }
 
-    /**
-     * @depends testYamlFileLoader
-     */
+    #[Depends('testYamlFileLoader')]
     public function testYamlFileLoaderWithPrependPath(): void
     {
         $loaderA = new YamlFileLoader([
@@ -116,9 +111,7 @@ class RepositoryLoaderTest extends TestCase
         $this->assertSame($loaderA->load(), $loaderB->load());
     }
 
-    /**
-     * @depends testYamlFileLoader
-     */
+    #[Depends('testYamlFileLoader')]
     public function testYamlFileLoaderWithFileNotFoundException(): void
     {
         // Arrange
@@ -133,9 +126,7 @@ class RepositoryLoaderTest extends TestCase
         $loader->load(false);
     }
 
-    /**
-     * @depends testYamlFileLoader
-     */
+    #[Depends('testYamlFileLoader')]
     public function testYamlFileLoaderWithSkipMissing(): void
     {
         // Arrange
@@ -149,10 +140,8 @@ class RepositoryLoaderTest extends TestCase
         $this->assertEmpty($data);
     }
 
-    /**
-     * @depends testYamlFileLoader
-     * @depends testYamlFileLoaderWithStringPath
-     */
+    #[Depends('testYamlFileLoader')]
+    #[Depends('testYamlFileLoaderWithStringPath')]
     public function testYamlFileLoaderWithNotReadable(): void
     {
         // Need to mock `is_readable`. That's why it's wrapped in a method, so we can properly test the exception.
@@ -162,20 +151,20 @@ class RepositoryLoaderTest extends TestCase
                        ->setConstructorArgs([$path])
                        ->onlyMethods(['isReadable'])
                        ->getMock();
-        $loader->method('isReadable')->willReturn(false);
+        $loader->expects($this->once())
+            ->method('isReadable')
+            ->willReturn(false);
 
         // Set expectations
         $this->expectException(FileNotFoundException::class);
-        $this->expectExceptionMessage("The repository file '$path' exists, but it could not be read.");
+        $this->expectExceptionMessageIsOrContains("The repository file '$path' exists, but it could not be read.");
 
         // Act
         $loader->load();
     }
 
-    /**
-     * @depends testYamlFileLoader
-     * @depends testYamlFileLoaderWithStringPath
-     */
+    #[Depends('testYamlFileLoader')]
+    #[Depends('testYamlFileLoaderWithStringPath')]
     public function testYamlFileLoaderWithFalseFileContent(): void
     {
         // Need to mock `file_get_contents`. That's why it's wrapped in a method, so we can properly test the exception.
@@ -185,11 +174,13 @@ class RepositoryLoaderTest extends TestCase
                        ->setConstructorArgs([$path])
                        ->onlyMethods(['fileGetContents'])
                        ->getMock();
-        $loader->method('fileGetContents')->willReturn(false);
+        $loader->expects($this->once())
+            ->method('fileGetContents')
+            ->willReturn(false);
 
         // Set expectations
         $this->expectException(FileNotFoundException::class);
-        $this->expectExceptionMessage("The file '$path' could not be read.");
+        $this->expectExceptionMessageIsOrContains("The file '$path' could not be read.");
 
         // Act
         $loader->load();
@@ -197,10 +188,9 @@ class RepositoryLoaderTest extends TestCase
 
     /**
      * Make sure an empty file doesn't mess up by returning null.
-     *
-     * @depends testYamlFileLoader
-     * @depends testYamlFileLoaderWithStringPath
      */
+    #[Depends('testYamlFileLoader')]
+    #[Depends('testYamlFileLoaderWithStringPath')]
     public function testYamlFileLoaderWithNoFileContent(): void
     {
         $loader = new YamlFileLoader(__DIR__ . '/data/core/owls/empty.yaml');
@@ -213,9 +203,8 @@ class RepositoryLoaderTest extends TestCase
 
     /**
      * Make sure an empty file doesn't mess up by returning null.
-     *
-     * @depends testYamlFileLoaderWithNoFileContent
      */
+    #[Depends('testYamlFileLoaderWithNoFileContent')]
     public function testYamlFileLoaderWithNoFileContentOnFirstFile(): void
     {
         $loader = new YamlFileLoader([
@@ -233,9 +222,8 @@ class RepositoryLoaderTest extends TestCase
 
     /**
      * Make sure an empty file doesn't mess up by returning null.
-     *
-     * @depends testYamlFileLoaderWithNoFileContent
      */
+    #[Depends('testYamlFileLoaderWithNoFileContent')]
     public function testYamlFileLoaderWithNoFileContentOnSecondFile(): void
     {
         $loader = new YamlFileLoader([
@@ -251,9 +239,7 @@ class RepositoryLoaderTest extends TestCase
         ], $data);
     }
 
-    /**
-     * @depends testYamlFileLoader
-     */
+    #[Depends('testYamlFileLoader')]
     public function testLoadYamlWithJsonData(): void
     {
         // Arrange
@@ -268,9 +254,7 @@ class RepositoryLoaderTest extends TestCase
         ], $data);
     }
 
-    /**
-     * @depends testYamlFileLoader
-     */
+    #[Depends('testYamlFileLoader')]
     public function testLoadYamlWithPhpData(): void
     {
         // Arrange

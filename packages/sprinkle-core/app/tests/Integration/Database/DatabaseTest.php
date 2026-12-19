@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
+use PHPUnit\Framework\Attributes\Depends;
 use UserFrosting\Sprinkle\Core\Database\Models\Model;
 use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
 use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyUnique;
@@ -164,9 +165,9 @@ class DatabaseTest extends TestCase
     }
 
     /**
-     * @depends testTableCreation
      * testOneToManyRelationship
      */
+    #[Depends('testTableCreation')]
     public function testOneToManyRelationship(): void
     {
         /** @var EloquentTestUser */
@@ -186,9 +187,9 @@ class DatabaseTest extends TestCase
     }
 
     /**
-     * @depends testTableCreation
      * Tests our custom HasManySyncable class.
      */
+    #[Depends('testTableCreation')]
     public function testSyncOneToMany(): void
     {
         /** @var EloquentTestUser */
@@ -234,9 +235,9 @@ class DatabaseTest extends TestCase
     }
 
     /**
-     * @depends testTableCreation
      * Tests our custom MorphManySyncable class.
      */
+    #[Depends('testTableCreation')]
     public function testSyncMorphMany(): void
     {
         /** @var EloquentTestUser */
@@ -285,9 +286,9 @@ class DatabaseTest extends TestCase
     }
 
     /**
-     * @depends testTableCreation
      * testBelongsToManyUnique
      */
+    #[Depends('testTableCreation')]
     public function testBelongsToManyUnique(): void
     {
         /** @var EloquentTestUser */
@@ -327,9 +328,9 @@ class DatabaseTest extends TestCase
 
     /**
      * testMorphsToManyUnique
-     * @depends testTableCreation
-     * @depends testBelongsToManyUnique
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyUnique')]
     public function testMorphsToManyUnique(): void
     {
         /** @var EloquentTestUser */
@@ -384,9 +385,9 @@ class DatabaseTest extends TestCase
 
     /**
      * testMorphsToManyUniqueWithTertiary
-     * @depends testTableCreation
-     * @depends testMorphsToManyUnique
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testMorphsToManyUnique')]
     public function testMorphsToManyUniqueWithTertiary(): void
     {
         /** @var EloquentTestUser */
@@ -462,9 +463,9 @@ class DatabaseTest extends TestCase
 
     /**
      * testBelongsToManyUniqueWithTertiary
-     * @depends testTableCreation
-     * @depends testBelongsToManyUnique
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyUnique')]
     public function testBelongsToManyUniqueWithTertiary(): void
     {
         /** @var EloquentTestUser */
@@ -538,9 +539,9 @@ class DatabaseTest extends TestCase
 
     /**
      * testBelongsToManyUniqueWithTertiaryEagerLoad
-     * @depends testTableCreation
-     * @depends testBelongsToManyUniqueWithTertiary
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyUniqueWithTertiary')]
     public function testBelongsToManyUniqueWithTertiaryEagerLoad(): void
     {
         // Create test data
@@ -637,9 +638,9 @@ class DatabaseTest extends TestCase
     }
 
     /**
-     * @depends testTableCreation
      * Test the ability of a BelongsToManyThrough relationship to retrieve structured data on a single model or set of models.
      */
+    #[Depends('testTableCreation')]
     public function testBelongsToManyThrough(): void
     {
         $this->generateRolesWithPermissions();
@@ -729,9 +730,9 @@ class DatabaseTest extends TestCase
 
     /**
      * Test the `getRelationExistenceCountQuery` method of Unique trait.
-     * @depends testTableCreation
-     * @depends testBelongsToManyThrough
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyThrough')]
     public function testGetRelationExistenceCountQuery(): void
     {
         $this->generateRolesWithPermissions();
@@ -754,9 +755,9 @@ class DatabaseTest extends TestCase
 
     /**
      * Test the ability of a BelongsToManyThrough relationship to retrieve and count paginated queries.
-     * @depends testTableCreation
-     * @depends testBelongsToManyThrough
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyThrough')]
     public function testBelongsToManyThroughPaginated(): void
     {
         $this->generateRolesWithPermissions();
@@ -792,9 +793,9 @@ class DatabaseTest extends TestCase
 
     /**
      * Test the ability of a BelongsToManyThrough relationship to retrieve and count paginated queries, with skip instead of offset
-     * @depends testTableCreation
-     * @depends testBelongsToManyThrough
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyThrough')]
     public function testBelongsToManyThroughPaginatedSkip(): void
     {
         $this->generateRolesWithPermissions();
@@ -831,9 +832,9 @@ class DatabaseTest extends TestCase
     /**
      * Test the ability of a BelongsToManyThrough relationship to retrieve and count paginated queries,
      * when we need to reference a virtual/computed column (for example in a sort).
-     * @depends testTableCreation
-     * @depends testBelongsToManyThrough
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyThrough')]
     public function testBelongsToManyThroughPaginatedWithOrderByAggregateColumn(): void
     {
         $this->generateRolesWithPermissions();
@@ -867,9 +868,9 @@ class DatabaseTest extends TestCase
     /**
      * Test the ability of a BelongsToManyThrough relationship to retrieve structured data on a single model or set of models,
      * eager loading the "via" models at the same time.
-     * @depends testTableCreation
-     * @depends testBelongsToManyThrough
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyThrough')]
     public function testBelongsToManyThroughWithVia(): void
     {
         $this->generateRolesWithPermissions();
@@ -903,10 +904,10 @@ class DatabaseTest extends TestCase
 
     /**
      * Test withVia and custom callback
-     * @depends testTableCreation
-     * @depends testBelongsToManyThrough
-     * @depends testBelongsToManyThroughWithVia
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testBelongsToManyThrough')]
+    #[Depends('testBelongsToManyThroughWithVia')]
     public function testBelongsToManyThroughWithViaCallback(): void
     {
         $this->generateRolesWithPermissions();
@@ -938,9 +939,9 @@ class DatabaseTest extends TestCase
     }
 
     /**
-     * @depends testTableCreation
      * testQueryExclude
      */
+    #[Depends('testTableCreation')]
     public function testQueryExclude(): void
     {
         $this->generateRoles();
@@ -957,9 +958,9 @@ class DatabaseTest extends TestCase
 
     /**
      * testQueryExcludeOnJoinedTable
-     * @depends testTableCreation
-     * @depends testQueryExclude
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testQueryExclude')]
     public function testQueryExcludeOnJoinedTable(): void
     {
         $this->generateRolesWithPermissions();
@@ -1006,9 +1007,9 @@ class DatabaseTest extends TestCase
 
     /**
      * testQueryExcludeUseQualifiedNamesOnJoinedTable
-     * @depends testTableCreation
-     * @depends testQueryExclude
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testQueryExclude')]
     public function testQueryExcludeUseQualifiedNamesOnJoinedTable(): void
     {
         $this->generateRolesWithPermissions();
@@ -1053,9 +1054,9 @@ class DatabaseTest extends TestCase
 
     /**
      * testQueryExcludeWildcard
-     * @depends testTableCreation
-     * @depends testQueryExclude
      */
+    #[Depends('testTableCreation')]
+    #[Depends('testQueryExclude')]
     public function testQueryExcludeWildcard(): void
     {
         $this->generateRoles();

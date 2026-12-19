@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\UniformResourceLocator;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\UniformResourceLocator\Normalizer;
 use UserFrosting\UniformResourceLocator\Resource;
@@ -48,12 +49,11 @@ class ResourceTest extends TestCase
     }
 
     /**
-     * @dataProvider resourcesProvider
-     *
      * @param bool   $useLocation
      * @param string $path
      * @param string $basePath
      */
+    #[DataProvider('resourcesProvider')]
     public function testGetBasePath(bool $useLocation, string $path, string $basePath): void
     {
         // Can't be done in resourcesProvider, as `setUp` is called after
@@ -153,10 +153,9 @@ class ResourceTest extends TestCase
     }
 
     /**
-     * @dataProvider sharedResourceStreamProvider
-     *
      * @param string $path
      */
+    #[DataProvider('sharedResourceStreamProvider')]
     public function testSharedResourceStream(string $path): void
     {
         $stream = new ResourceStream('cars', $path, true);
@@ -192,14 +191,13 @@ class ResourceTest extends TestCase
     }
 
     /**
-     * @dataProvider FilesProvider
-     *
      * @param string $path
      * @param string $expectedBasename
      * @param string $expectedFilename
      * @param string $expectedExtension
      * @param string $expectedDirname
      */
+    #[DataProvider('FilesProvider')]
     public function testFilePropertiesGetters(
         string $path,
         string $expectedBasename,

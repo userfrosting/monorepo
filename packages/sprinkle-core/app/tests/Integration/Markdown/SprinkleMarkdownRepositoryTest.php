@@ -96,7 +96,7 @@ class SprinkleMarkdownRepositoryTest extends CoreTestCase
         $repository = new SprinkleMarkdownRepository($mockManager, $mockContainer);
 
         $this->expectException(BadClassNameException::class);
-        $this->expectExceptionMessage('Extension class `NonExistentClass` not found.');
+        $this->expectExceptionMessageIsOrContains('Extension class `NonExistentClass` not found.');
         $repository->all();
     }
 
@@ -121,7 +121,7 @@ class SprinkleMarkdownRepositoryTest extends CoreTestCase
         $repository = new SprinkleMarkdownRepository($mockManager, $mockContainer);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessage("Extension class `stdClass` doesn't implement " . ExtensionInterface::class . '.');
+        $this->expectExceptionMessageIsOrContains("Extension class `stdClass` doesn't implement " . ExtensionInterface::class . '.');
         $repository->all();
     }
 

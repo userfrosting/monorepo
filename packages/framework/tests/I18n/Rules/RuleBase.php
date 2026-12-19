@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\I18n\Rules;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\I18n\PluralRules\RuleInterface;
 
@@ -31,11 +32,10 @@ abstract class RuleBase extends TestCase
     }
 
     /**
-     * @dataProvider ruleProvider
-     *
      * @param int $number         Input number
      * @param int $expectedResult Expected result
      */
+    #[DataProvider('ruleProvider')]
     public function testRule(int $number, int $expectedResult): void
     {
         $rule = $this->ruleToTest;

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\Fortress\Transformer;
 
 use Exception;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Fortress\RequestSchema;
 use UserFrosting\Fortress\RequestSchema\RequestSchemaInterface;
@@ -141,7 +142,7 @@ class RequestDataTransformerTest extends TestCase
 
         // Set expectations
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage("The fields 'admin' are not a valid input field.");
+        $this->expectExceptionMessageIsOrContains("The fields 'admin' are not a valid input field.");
 
         // Act
         $this->transformer->transform($schema, $rawInput, 'error');
@@ -189,9 +190,7 @@ class RequestDataTransformerTest extends TestCase
         $this->assertSame($transformedData, $result);
     }
 
-    /**
-     * @depends testEscape
-     */
+    #[Depends('testEscape')]
     public function testEscapeWithArrayValue(): void
     {
         // Act
@@ -231,9 +230,7 @@ class RequestDataTransformerTest extends TestCase
         $this->assertSame($transformedData, $result);
     }
 
-    /**
-     * @depends testPurge
-     */
+    #[Depends('testPurge')]
     public function testPurgeWithArrayValue(): void
     {
         // Act

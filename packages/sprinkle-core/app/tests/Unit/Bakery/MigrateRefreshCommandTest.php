@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Unit\Bakery;
 
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\OutputInterface;
 use UserFrosting\Config\Config;
@@ -85,9 +86,7 @@ class MigrateRefreshCommandTest extends TestCase
         $this->assertStringContainsString('Refresh successful !', $display);
     }
 
-    /**
-     * @depends testRefresh
-     */
+    #[Depends('testRefresh')]
     public function testRefreshWithConfirmation(): void
     {
         // Setup migrator mock
@@ -120,9 +119,7 @@ class MigrateRefreshCommandTest extends TestCase
         $this->assertStringContainsString('Refresh successful !', $display);
     }
 
-    /**
-     * @depends testRefreshWithConfirmation
-     */
+    #[Depends('testRefreshWithConfirmation')]
     public function testRefreshWithDeniedConfirmation(): void
     {
         // Setup migrator mock
@@ -153,9 +150,7 @@ class MigrateRefreshCommandTest extends TestCase
         $this->assertStringNotContainsString('Rollback successful !', $display);
     }
 
-    /**
-     * @depends testRefresh
-     */
+    #[Depends('testRefresh')]
     public function testRefreshWithVerbose(): void
     {
         // Setup migrator mock

@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\UniformResourceLocator\StreamWrapper;
 
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\UniformResourceLocator\ResourceLocator;
 use UserFrosting\UniformResourceLocator\ResourceStream;
@@ -115,9 +117,7 @@ class StreamTest extends TestCase
         $this->assertTrue(rmdir($this->stream . 'foo'));
     }
 
-    /**
-     * @depends testSimpleFile
-     */
+    #[Depends('testSimpleFile')]
     public function testDirectoryRewind(): void
     {
         $this->assertTrue(touch($this->file)); // Touch basic file
@@ -130,9 +130,7 @@ class StreamTest extends TestCase
         $this->assertTrue(unlink($this->file)); // Reset state
     }
 
-    /**
-     * @depends testSimpleFile
-     */
+    #[Depends('testSimpleFile')]
     public function testChmod(): void
     {
         touch($this->file); // Touch basic file
@@ -163,8 +161,8 @@ class StreamTest extends TestCase
 
     /**
      * Test on a file that already exist.
-     * @depends testSimpleFile
      */
+    #[Depends('testSimpleFile')]
     public function testFOpen(): void
     {
         touch($this->file);
@@ -175,8 +173,8 @@ class StreamTest extends TestCase
 
     /**
      * Make sure fopen create the file if it doesn't exist.
-     * @depends testSimpleFile
      */
+    #[Depends('testSimpleFile')]
     public function testFOpenFileNotExistButWillCreate(): void
     {
         $this->assertFalse(file_exists($this->file));
@@ -188,52 +186,39 @@ class StreamTest extends TestCase
     /**
      * Make sure fopen will return false if the file doesn't exist in readonly
      * mode. Even if locator return a resource path (with all flag).
-     *
-     * @depends testSimpleFile
      */
+    #[Depends('testSimpleFile')]
     public function testFOpenFileNotExist(): void
     {
-        // stream_open will trigger an error even if the stream return false.
-        // fopen(bar://test.txt): Failed to open stream: "UserFrosting\UniformResourceLocator\StreamWrapper\Stream::stream_open" call failed
-        // This suppress this error, and allow us to test the return value.
-        set_error_handler(function ($no, $str, $file, $line) { // @phpstan-ignore-line
+        $this->withSuppressedErrors(function (): void {
+            $this->assertFalse(file_exists($this->file));
+            $this->assertFalse(fopen($this->file, 'r'));
+            $this->assertFalse(file_exists($this->file));
         });
-
-        $this->assertFalse(file_exists($this->file));
-        $this->assertFalse(fopen($this->file, 'r'));
-        $this->assertFalse(file_exists($this->file));
     }
 
-    /**
-     * @depends testSimpleFile
-     */
+    #[Depends('testSimpleFile')]
     public function testFOpenInvalidPath(): void
     {
-        // Catch exception
-        set_error_handler(function ($no, $str, $file, $line) { // @phpstan-ignore-line
+        $this->withSuppressedErrors(function (): void {
+            $this->assertFalse(fopen('bar://test.txt', 'w'));
         });
-
-        $this->assertFalse(fopen('bar://test.txt', 'w'));
     }
 
     /**
      * fopen will return false if mode is 'x' and file already exist.
-     * @depends testSimpleFile
      */
+    #[Depends('testSimpleFile')]
     public function testFOpenFalseReturn(): void
     {
-        // Catch exception
-        set_error_handler(function ($no, $str, $file, $line) { // @phpstan-ignore-line
+        $this->withSuppressedErrors(function (): void {
+            touch($this->file);
+            $this->assertFalse(fopen($this->file, 'x'));
+            unlink($this->file);
         });
-
-        touch($this->file);
-        $this->assertFalse(fopen($this->file, 'x'));
-        unlink($this->file);
     }
 
-    /**
-     * @depends testSimpleFile
-     */
+    #[Depends('testSimpleFile')]
     public function testFSeek(): void
     {
         // fseek returns 0 on success and -1 on a failure.
@@ -260,9 +245,8 @@ class StreamTest extends TestCase
 
     /**
      * Test when a stream exist, but the resource doesn't
-     *
-     * @depends testSimpleFile
      */
+    #[Depends('testSimpleFile')]
     public function testLocatorResourceIsFalse(): void
     {
         // Test making dir on non-existing stream
@@ -274,18 +258,14 @@ class StreamTest extends TestCase
         $this->assertFalse(touch('bar://'));
     }
 
-    /**
-     * @depends testSimpleFile
-     */
+    #[Depends('testSimpleFile')]
     public function testOpenDirOnFile(): void
     {
-        // dir_opendir will trigger an error even if the stream return false.
-        set_error_handler(function ($no, $str, $file, $line) { // @phpstan-ignore-line
+        $this->withSuppressedErrors(function (): void {
+            touch($this->file); // Touch basic file
+            $this->assertFalse(opendir($this->file));
+            unlink($this->file);  // Reset state
         });
-
-        touch($this->file); // Touch basic file
-        $this->assertFalse(opendir($this->file));
-        unlink($this->file);  // Reset state
     }
 
     public function testDoesNotExist(): void
@@ -301,30 +281,26 @@ class StreamTest extends TestCase
 
     public function testDoesNotExistWithException(): void
     {
-        // stream_open will trigger an error even if the stream return false.
-        set_error_handler(function ($no, $str, $file, $line) { // @phpstan-ignore-line
+        $this->withSuppressedErrors(function (): void {
+            $this->assertFalse(opendir($this->bad_dir));
+            $this->assertFalse(file_get_contents($this->bad_file));
+            $this->assertFalse(mkdir($this->bad_dir));
         });
-
-        $this->assertFalse(opendir($this->bad_dir));
-        $this->assertFalse(file_get_contents($this->bad_file));
-        $this->assertFalse(mkdir($this->bad_dir));
     }
 
     public function testChgrpWithString(): void
     {
-        // stream_open will trigger an error even if the stream return false.
-        set_error_handler(function ($no, $str, $file, $line) { // @phpstan-ignore-line
+        $this->withSuppressedErrors(function (): void {
+            touch($this->file); // Touch basic file
+            $this->assertFalse(chgrp($this->file, '__userfrosting_missing_group_' . uniqid()));
+            unlink($this->file);  // Reset state
         });
-
-        touch($this->file); // Touch basic file
-        $this->assertFalse(chgrp($this->file, '__userfrosting_missing_group_' . uniqid()));
-        unlink($this->file);  // Reset state
     }
 
     /**
      * include() will throw error if `stream_set_option` is not implemented.
-     * @runInSeparateProcess
      */
+    #[RunInSeparateProcess]
     public function testInclude(): void
     {
         $locator = new ResourceLocator(__DIR__);
@@ -335,5 +311,21 @@ class StreamTest extends TestCase
             'able',
             'above',
         ], $array);
+    }
+
+    /**
+     * Suppress errors for the duration of the callback.
+     */
+    private function withSuppressedErrors(callable $callback): void
+    {
+        set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+            return false;
+        });
+
+        try {
+            $callback();
+        } finally {
+            restore_error_handler();
+        }
     }
 }

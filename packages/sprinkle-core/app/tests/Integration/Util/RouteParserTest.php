@@ -53,7 +53,7 @@ class RouteParserTest extends CoreTestCase
         $this->assertSame('/fallback', $this->parser->relativeUrlFor('invalid', fallbackRoute: '/fallback'));
 
         // Invalid, no fallback
-        $this->expectExceptionMessage('Named route does not exist for name: invalid');
+        $this->expectExceptionMessageIsOrContains('Named route does not exist for name: invalid');
         $this->parser->relativeUrlFor('invalid');
     }
 
@@ -66,7 +66,7 @@ class RouteParserTest extends CoreTestCase
         $this->assertSame('/Myfoo/fallback', $this->parser->urlFor('invalid', fallbackRoute: '/fallback'));
 
         // Invalid, no fallback
-        $this->expectExceptionMessage('Named route does not exist for name: invalid');
+        $this->expectExceptionMessageIsOrContains('Named route does not exist for name: invalid');
         $this->parser->urlFor('invalid');
     }
 
@@ -85,7 +85,7 @@ class RouteParserTest extends CoreTestCase
         $this->assertSame('http://localhost/Myfoo/fallback', $this->parser->fullUrlFor($uri, 'invalid', fallbackRoute: '/fallback'));
 
         // Invalid, no fallback
-        $this->expectExceptionMessage('Named route does not exist for name: invalid');
+        $this->expectExceptionMessageIsOrContains('Named route does not exist for name: invalid');
         $this->parser->fullUrlFor($uri, 'invalid');
     }
 
@@ -96,7 +96,7 @@ class RouteParserTest extends CoreTestCase
 
         $this->assertSame('/api/config', $parser->relativeUrlFor('api.config'));
         $this->assertSame('/fallback', $parser->relativeUrlFor('invalid', fallbackRoute: '/fallback'));
-        $this->expectExceptionMessage('Named route does not exist for name: invalid');
+        $this->expectExceptionMessageIsOrContains('Named route does not exist for name: invalid');
         $parser->relativeUrlFor('invalid');
     }
 }

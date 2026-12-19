@@ -49,7 +49,7 @@ class TestCaseTest extends TestCase
     {
         $this->deleteApplication();
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The application has not been created.');
+        $this->expectExceptionMessageIsOrContains('The application has not been created.');
 
         $this->getContainer();
     }
@@ -58,7 +58,7 @@ class TestCaseTest extends TestCase
     {
         $this->deleteApplication();
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The application has not been created.');
+        $this->expectExceptionMessageIsOrContains('The application has not been created.');
 
         $this->getApp();
     }
@@ -67,7 +67,7 @@ class TestCaseTest extends TestCase
     {
         $this->deleteApplication();
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The application has not been created.');
+        $this->expectExceptionMessageIsOrContains('The application has not been created.');
 
         $this->getUserFrosting();
     }

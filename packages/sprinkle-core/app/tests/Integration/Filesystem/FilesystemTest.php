@@ -15,6 +15,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Integration\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter as LocalAdapter;
+use PHPUnit\Framework\Attributes\Depends;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Filesystem\FilesystemManager;
@@ -81,8 +82,8 @@ class FilesystemTest extends TestCase
 
     /**
      * @param FilesystemAdapter $files
-     * @depends testService
      */
+    #[Depends('testService')]
     public function testAdapter(FilesystemAdapter $files): void
     {
         // Test "path", make sure the path is translated correctly via locator
@@ -107,10 +108,11 @@ class FilesystemTest extends TestCase
 
     /**
      * @param FilesystemAdapter $files
-     * @depends testService
+     *
      * NOTE : The `download` method was introduced in Laravel 5.5.
      * We'll need to enable this once we can upgrade to newer version of Laravel
      */
+    #[Depends('testService')]
     // TODO : Should be good to add now
     /*public function testDownload(FilesystemAdapter $files): void
     {
@@ -122,8 +124,8 @@ class FilesystemTest extends TestCase
 
     /**
      * @param FilesystemAdapter $files
-     * @depends testService
      */
+    #[Depends('testService')]
     public function testUrl(FilesystemAdapter $files): void
     {
         // Test the URL
@@ -146,9 +148,7 @@ class FilesystemTest extends TestCase
         $filesystemManager->disk('testingDriver');
     }
 
-    /**
-     * @depends testNonExistingAdapter
-     */
+    #[Depends('testNonExistingAdapter')]
     public function testCallCustomCreator(): void
     {
         $filesystemManager = $this->getService(FilesystemManager::class);

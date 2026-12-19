@@ -13,13 +13,12 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\Cache;
 
 use Illuminate\Cache\Repository as Cache;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Predis\Client;
 use Predis\Connection\ConnectionException;
 use UserFrosting\Cache\RedisStore;
 
-/**
- * @requires extension redis
- */
+#[RequiresPhpExtension('redis')]
 class RedisStoreTest extends StoreTestCase
 {
     private static bool $redisAvailabilityChecked = false;

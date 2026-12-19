@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\Support\Util;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Support\Util\Util;
 
@@ -74,13 +75,12 @@ class UtilTest extends TestCase
     /**
      * @param string $prefix
      * @param string $expectedResult
-     *
-     * @testWith ["", "owls::voles"]
-     *           ["::", "owls::voles"]
-     *           ["owls", "::voles"]
-     *           ["owls::", "voles"]
-     *           ["owls::voles", ""]
      */
+    #[TestWith(['', 'owls::voles'])]
+    #[TestWith(['::', 'owls::voles'])]
+    #[TestWith(['owls', '::voles'])]
+    #[TestWith(['owls::', 'voles'])]
+    #[TestWith(['owls::voles', ''])]
     public function testStripPrefix($prefix, $expectedResult): void
     {
         $str = 'owls::voles';

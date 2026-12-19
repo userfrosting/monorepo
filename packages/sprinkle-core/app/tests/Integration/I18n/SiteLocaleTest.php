@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Integration\I18n;
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as m;
+use PHPUnit\Framework\Attributes\Depends;
 use Psr\Http\Message\ResponseInterface as Response;
 use UserFrosting\Config\Config;
 use UserFrosting\I18n\Locale;
@@ -68,10 +69,8 @@ class SiteLocaleTest extends TestCase
         $this->assertSame($this->testLocale, $this->config->get('site.locales.available'));
     }
 
-    /**
-     * @depends testService
-     * @depends testFakeConfig
-     */
+    #[Depends('testService')]
+    #[Depends('testFakeConfig')]
     public function testGetAvailableIdentifiers(): void
     {
         $locale = $this->getService(SiteLocale::class);
@@ -81,10 +80,8 @@ class SiteLocaleTest extends TestCase
         ], $locale->getAvailableIdentifiers());
     }
 
-    /**
-     * @depends testService
-     * @depends testFakeConfig
-     */
+    #[Depends('testService')]
+    #[Depends('testFakeConfig')]
     public function testGetAvailable(): void
     {
         $locale = $this->getService(SiteLocale::class);
@@ -94,9 +91,7 @@ class SiteLocaleTest extends TestCase
         $this->assertSame('fr_FR', $locales[0]->getIdentifier());
     }
 
-    /**
-     * @depends testGetAvailable
-     */
+    #[Depends('testGetAvailable')]
     public function testGetAvailableOptions(): void
     {
         $locale = $this->getService(SiteLocale::class);
@@ -115,9 +110,7 @@ class SiteLocaleTest extends TestCase
         $this->assertSame($expected, $options);
     }
 
-    /**
-     * @depends testGetAvailableIdentifiers
-     */
+    #[Depends('testGetAvailableIdentifiers')]
     public function testIsAvailable(): void
     {
         $locale = $this->getService(SiteLocale::class);
@@ -327,9 +320,7 @@ class SiteLocaleTest extends TestCase
         $this->assertResponse('fr_FR', $response);
     }
 
-    /**
-     * @depends testMiddlewareWithSimulatedBrowserLocaleControl
-     */
+    #[Depends('testMiddlewareWithSimulatedBrowserLocaleControl')]
     public function testMiddlewareWithSimulatedBrowserLocale(): void
     {
         // Define default locale

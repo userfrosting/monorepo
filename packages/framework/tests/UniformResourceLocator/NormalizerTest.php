@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\UniformResourceLocator;
 
 use BadMethodCallException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\UniformResourceLocator\Normalizer;
 
@@ -24,8 +25,8 @@ class NormalizerTest extends TestCase
     /**
      * @param string      $uri
      * @param string|bool $path Expected result
-     * @dataProvider normalizeProvider
      */
+    #[DataProvider('normalizeProvider')]
     public function testNormalize(string $uri, $path): void
     {
         $this->assertEquals($path, Normalizer::normalize($uri));
@@ -72,10 +73,9 @@ class NormalizerTest extends TestCase
     }
 
     /**
-     * @dataProvider normalizeWithExceptionProvider
-     *
      * @param string $uri
      */
+    #[DataProvider('normalizeWithExceptionProvider')]
     public function testNormalizeThrowExceptionOnBadUriPart(string $uri): void
     {
         $this->expectException(BadMethodCallException::class);
@@ -102,8 +102,8 @@ class NormalizerTest extends TestCase
     /**
      * @param string      $uri
      * @param string|bool $path Expected result
-     * @dataProvider normalizePathProvider
      */
+    #[DataProvider('normalizePathProvider')]
     public function testNormalizePath(string $uri, $path): void
     {
         $this->assertEquals($path, Normalizer::normalizePath($uri));

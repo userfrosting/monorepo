@@ -18,6 +18,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Session\NullSessionHandler;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SessionHandlerInterface;
 use UserFrosting\Config\Config;
@@ -67,11 +68,12 @@ class SessionServiceTest extends TestCase
     /**
      * Test the right handler is returned depending on Config
      *
-     * @dataProvider handlerDataProvider
+     *
      *
      * @param string       $name
      * @param class-string $class
      */
+    #[DataProvider('handlerDataProvider')]
     public function testConfig(string $name, string $class): void
     {
         // Set mock Config

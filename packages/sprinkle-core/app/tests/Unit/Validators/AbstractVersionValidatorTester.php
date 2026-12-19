@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Tests\Unit\Validators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Sprinkle\Core\Exceptions\VersionCompareException;
 
@@ -26,12 +27,11 @@ abstract class AbstractVersionValidatorTester extends TestCase
     protected string $validator;
 
     /**
-     * @dataProvider versionProvider
-     *
      * @param string $version
      * @param string $sanitized
      * @param bool   $valid
      */
+    #[DataProvider('versionProvider')]
     public function testValidator(string $version, string $sanitized, bool $valid): void
     {
         $validator = new $this->validator($version, $this->required);

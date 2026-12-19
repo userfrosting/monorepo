@@ -14,6 +14,7 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PDOException;
+use PHPUnit\Framework\Attributes\Group;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use UserFrosting\Event\EventDispatcher;
 use UserFrosting\Sprinkle\Account\Bakery\CreateAdminUser;
@@ -55,9 +56,8 @@ class CreateAdminUserTest extends AccountTestCase
      * "On Windows systems Symfony uses a special binary to implement hidden
      * questions. This means that those questions don't use the default Input
      * console object and therefore you can't test them on Windows."
-     *
-     * @group windows-skip
      */
+    #[Group('windows-skip')]
     public function testCommandWithUserInput(): void
     {
         // Asset initial user count.
@@ -119,9 +119,8 @@ class CreateAdminUserTest extends AccountTestCase
      * "On Windows systems Symfony uses a special binary to implement hidden
      * questions. This means that those questions don't use the default Input
      * console object and therefore you can't test them on Windows."
-     *
-     * @group windows-skip
      */
+    #[Group('windows-skip')]
     public function testCommandWithUserInputRepeatedForEmpty(): void
     {
         // Asset initial user count.
@@ -212,9 +211,8 @@ class CreateAdminUserTest extends AccountTestCase
      * "On Windows systems Symfony uses a special binary to implement hidden
      * questions. This means that those questions don't use the default Input
      * console object and therefore you can't test them on Windows."
-     *
-     * @group windows-skip
      */
+    #[Group('windows-skip')]
     public function testValidationRetriesAfterInvalidEmail(): void
     {
         /** @var CreateAdminUser */
@@ -243,9 +241,8 @@ class CreateAdminUserTest extends AccountTestCase
      * "On Windows systems Symfony uses a special binary to implement hidden
      * questions. This means that those questions don't use the default Input
      * console object and therefore you can't test them on Windows."
-     *
-     * @group windows-skip
      */
+    #[Group('windows-skip')]
     public function testForFailedUserValidation(): void
     {
         // Mock UserValidation

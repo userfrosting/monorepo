@@ -54,7 +54,7 @@ class FilePermissionMiddlewareTest extends TestCase
 
         // Set Expectation
         $this->expectException(BadConfigException::class);
-        $this->expectExceptionMessage("Stream foo:// doesn't exist and is not writeable. Make sure path `app/foo` exist and is writeable.");
+        $this->expectExceptionMessageIsOrContains("Stream foo:// doesn't exist and is not writeable. Make sure path `app/foo` exist and is writeable.");
 
         /** @var Mockery\MockInterface&Cache */
         $cache = Mockery::mock(Cache::class);
@@ -128,7 +128,7 @@ class FilePermissionMiddlewareTest extends TestCase
 
         // Set Expectation
         $this->expectException(BadConfigException::class);
-        $this->expectExceptionMessage("Stream foo:// doesn't exist and is not writeable. Make sure path `app/foo` exist and is writeable.");
+        $this->expectExceptionMessageIsOrContains("Stream foo:// doesn't exist and is not writeable. Make sure path `app/foo` exist and is writeable.");
 
         /** @var Mockery\MockInterface&Cache */
         $cache = Mockery::mock(Cache::class);

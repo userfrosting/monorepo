@@ -16,6 +16,7 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Connection;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Sprinkle\Core\Database\MigrationInterface;
 use UserFrosting\Sprinkle\Core\Database\Migrator\MigrationLocatorInterface;
@@ -97,10 +98,8 @@ class MigratorRollbackTest extends TestCase
         $this->assertSame([StubAnalyserRollbackMigrationD::class], $result);
     }
 
-    /**
-     * @depends testGetMigrationsForRollback
-     * @depends testGetMigrationsForReset
-     */
+    #[Depends('testGetMigrationsForRollback')]
+    #[Depends('testGetMigrationsForReset')]
     public function testValidateRollbackMigration(): void
     {
         // Set mock & analyser
@@ -140,10 +139,8 @@ class MigratorRollbackTest extends TestCase
         $this->assertTrue($analyser->canRollbackMigration(StubAnalyserRollbackMigrationD::class));
     }
 
-    /**
-     * @depends testGetMigrationsForRollback
-     * @depends testGetMigrationsForReset
-     */
+    #[Depends('testGetMigrationsForRollback')]
+    #[Depends('testGetMigrationsForReset')]
     public function testValidateRollbackMigrationForNotInstalledException(): void
     {
         // Set mock & analyser
@@ -169,16 +166,14 @@ class MigratorRollbackTest extends TestCase
 
         // Set exception expectation
         $this->expectException(MigrationRollbackException::class);
-        $this->expectExceptionMessage('Migration is not installed : ' . StubAnalyserRollbackMigrationD::class);
+        $this->expectExceptionMessageIsOrContains('Migration is not installed : ' . StubAnalyserRollbackMigrationD::class);
 
         // Run command
         $analyser->validateRollbackMigration(StubAnalyserRollbackMigrationD::class);
     }
 
-    /**
-     * @depends testGetMigrationsForRollback
-     * @depends testGetMigrationsForReset
-     */
+    #[Depends('testGetMigrationsForRollback')]
+    #[Depends('testGetMigrationsForReset')]
     public function testValidateRollbackMigrationForStaleException(): void
     {
         // Set mock & analyser
@@ -215,15 +210,13 @@ class MigratorRollbackTest extends TestCase
 
         // Set exception expectation
         $this->expectException(MigrationRollbackException::class);
-        $this->expectExceptionMessage('Stale migration detected : ' . StubAnalyserRollbackMigrationA::class . ', ' . StubAnalyserRollbackMigrationB::class);
+        $this->expectExceptionMessageIsOrContains('Stale migration detected : ' . StubAnalyserRollbackMigrationA::class . ', ' . StubAnalyserRollbackMigrationB::class);
 
         // Run command
         $analyser->validateRollbackMigration(StubAnalyserRollbackMigrationD::class);
     }
 
-    /**
-     * @depends testValidateRollbackMigration
-     */
+    #[Depends('testValidateRollbackMigration')]
     public function testValidateRollbackMigrationForDependenciesNotMet(): void
     {
         // Set mock & analyser
@@ -263,19 +256,18 @@ class MigratorRollbackTest extends TestCase
 
         // Set exception expectation
         $this->expectException(MigrationRollbackException::class);
-        $this->expectExceptionMessage(StubAnalyserRollbackMigrationC::class . ' cannot be rolled back since ' . StubAnalyserRollbackMigrationB::class . ' depends on it.');
+        $this->expectExceptionMessageIsOrContains(StubAnalyserRollbackMigrationC::class . ' cannot be rolled back since ' . StubAnalyserRollbackMigrationB::class . ' depends on it.');
 
         // Run command
         $analyser->validateRollbackMigration(StubAnalyserRollbackMigrationC::class);
     }
 
     /**
-     * @depends testValidateRollbackMigrationForDependenciesNotMet
-     *
      * N.B.: That that it fails because "B" depends on "C" which is still not installed or available.
      * This is a very edge case, as "B" shouldn't be installed if "C" is not available.
      * "A" is used as intermediate, to simulate error in second level dependencies.
      */
+    #[Depends('testValidateRollbackMigrationForDependenciesNotMet')]
     public function testValidateRollbackMigrationForDependenciesDoesntExist(): void
     {
         // Set mock & analyser
@@ -311,18 +303,17 @@ class MigratorRollbackTest extends TestCase
 
         // Set exception expectation
         $this->expectException(MigrationRollbackException::class);
-        $this->expectExceptionMessage(StubAnalyserRollbackMigrationB::class . ' depends on ' . StubAnalyserRollbackMigrationC::class . ", but it's not available.");
+        $this->expectExceptionMessageIsOrContains(StubAnalyserRollbackMigrationB::class . ' depends on ' . StubAnalyserRollbackMigrationC::class . ", but it's not available.");
 
         // Run command
         $analyser->validateRollbackMigration(StubAnalyserRollbackMigrationA::class);
     }
 
     /**
-     * @depends testValidateRollbackMigrationForDependenciesNotMet
-     *
      * N.B.: Same as previous test, but without "A" as the intermediate.
      * Should also fails, as "C" is still not installed or there.
      */
+    #[Depends('testValidateRollbackMigrationForDependenciesNotMet')]
     public function testValidateRollbackMigrationForDependenciesDoesntExistWithDirectMigration(): void
     {
         // Set mock & analyser
@@ -356,7 +347,7 @@ class MigratorRollbackTest extends TestCase
 
         // Set exception expectation
         $this->expectException(MigrationRollbackException::class);
-        $this->expectExceptionMessage(StubAnalyserRollbackMigrationB::class . ' depends on ' . StubAnalyserRollbackMigrationC::class . ", but it's not available.");
+        $this->expectExceptionMessageIsOrContains(StubAnalyserRollbackMigrationB::class . ' depends on ' . StubAnalyserRollbackMigrationC::class . ", but it's not available.");
 
         // Run command
         $analyser->validateRollbackMigration(StubAnalyserRollbackMigrationB::class);

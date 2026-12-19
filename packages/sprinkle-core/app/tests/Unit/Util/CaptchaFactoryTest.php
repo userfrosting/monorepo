@@ -30,7 +30,7 @@ class CaptchaFactoryTest extends TestCase
         $factory = $this->createFactory();
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage("Captcha profile 'comments profile' is invalid.");
+        $this->expectExceptionMessageIsOrContains("Captcha profile 'comments profile' is invalid.");
         $factory->forProfile('comments profile');
     }
 

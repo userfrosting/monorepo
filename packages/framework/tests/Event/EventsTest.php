@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\Unit\Event;
 
+use PHPUnit\Framework\Attributes\Depends;
 use Psr\EventDispatcher\StoppableEventInterface;
 use UserFrosting\Event\EventDispatcher;
 use UserFrosting\Event\EventListenerRecipe;
@@ -47,7 +48,7 @@ class EventsTest extends TestCase
         ], $data);
     }
 
-    /** @depends testGetRegisteredListeners */
+    #[Depends('testGetRegisteredListeners')]
     public function testIntegration(): void
     {
         /** @var EventDispatcher */
@@ -63,7 +64,7 @@ class EventsTest extends TestCase
         ], $event->passedThrough);
     }
 
-    /** @depends testIntegration */
+    #[Depends('testIntegration')]
     public function testStoppableEvent(): void
     {
         /** @var EventDispatcher */
@@ -80,7 +81,7 @@ class EventsTest extends TestCase
         $this->assertSame([], $event->passedThrough);
     }
 
-    /** @depends testIntegration */
+    #[Depends('testIntegration')]
     public function testUnregisteredEvent(): void
     {
         /** @var EventDispatcher */

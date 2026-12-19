@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\Fortress;
 
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Fortress\RequestSchema\RequestSchemaRepository;
 use UserFrosting\Fortress\ServerSideValidator;
@@ -841,9 +842,7 @@ class ServerSideValidatorTest extends TestCase
         $this->assertSame(["Are you sure you don't want to show us your plumage?"], $validator->errors('plumage'));
     }
 
-    /**
-     * @depends testValidateUsername
-     */
+    #[Depends('testValidateUsername')]
     public function testValidateWithNoValidatorMessage(): void
     {
         // Arrange

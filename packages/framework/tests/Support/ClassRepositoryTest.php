@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\Support\Util;
 
 use Countable;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Traversable;
 use UserFrosting\Support\ClassRepository;
@@ -30,9 +31,7 @@ class ClassRepositoryTest extends TestCase
         $this->assertInstanceOf(StubClassB::class, $classes[1]);
     }
 
-    /**
-     * @depends testGetAll
-     */
+    #[Depends('testGetAll')]
     public function testList(): void
     {
         $repository = new TestClassRepository();
@@ -42,9 +41,7 @@ class ClassRepositoryTest extends TestCase
         ], $repository->list());
     }
 
-    /**
-     * @depends testList
-     */
+    #[Depends('testList')]
     public function testHas(): void
     {
         $repository = new TestClassRepository();
@@ -52,9 +49,7 @@ class ClassRepositoryTest extends TestCase
         $this->assertFalse($repository->has(StubClassC::class));
     }
 
-    /**
-     * @depends testHas
-     */
+    #[Depends('testHas')]
     public function testGet(): void
     {
         $repository = new TestClassRepository();
@@ -62,9 +57,7 @@ class ClassRepositoryTest extends TestCase
         $this->assertInstanceOf(StubClassA::class, $class);
     }
 
-    /**
-     * @depends testHas
-     */
+    #[Depends('testHas')]
     public function testGetWithNotFound(): void
     {
         $repository = new TestClassRepository();

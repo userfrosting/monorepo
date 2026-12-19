@@ -272,7 +272,7 @@ class SprunjeTest extends CoreTestCase
         ]);
 
         $this->expectException(SprunjeException::class);
-        $this->expectExceptionMessage('Bad sort: active');
+        $this->expectExceptionMessageIsOrContains('Bad sort: active');
         $sprunje->getArray();
     }
 
@@ -402,7 +402,7 @@ class SprunjeTest extends CoreTestCase
         ]);
 
         $this->expectException(SprunjeException::class);
-        $this->expectExceptionMessage('Bad filter: id');
+        $this->expectExceptionMessageIsOrContains('Bad filter: id');
 
         try {
             $sprunje->getArray();

@@ -16,6 +16,7 @@ use DI\Container;
 use Illuminate\Cache\Repository as Cache;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Cache\MemcachedStore;
 use UserFrosting\Cache\RedisStore;
@@ -48,11 +49,12 @@ class CacheServiceTest extends TestCase
     /**
      * Test the right store is returned depending on Config
      *
-     * @dataProvider driverDataProvider
+     *
      *
      * @param string       $name
      * @param class-string $class
      */
+    #[DataProvider('driverDataProvider')]
     public function testFileConfig(string $name, string $class): void
     {
         // Set mock Config service

@@ -88,7 +88,7 @@ class SprinkleTwigRepositoryTest extends TestCase
         $repository = new SprinkleTwigRepository($sprinkleManager, $ci);
 
         $this->expectException(BadClassNameException::class);
-        $this->expectExceptionMessage('Extension class `/Not/Extension` not found.');
+        $this->expectExceptionMessageIsOrContains('Extension class `/Not/Extension` not found.');
         $repository->all();
     }
 
@@ -114,7 +114,7 @@ class SprinkleTwigRepositoryTest extends TestCase
         $repository = new SprinkleTwigRepository($sprinkleManager, $ci);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessage('Extension class `' . $extension::class . "` doesn't implement " . ExtensionInterface::class . '.');
+        $this->expectExceptionMessageIsOrContains('Extension class `' . $extension::class . "` doesn't implement " . ExtensionInterface::class . '.');
         $repository->all();
     }
 }

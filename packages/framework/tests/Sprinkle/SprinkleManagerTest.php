@@ -10,6 +10,7 @@
 
 namespace UserFrosting\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use UserFrosting\ServicesProvider\ServicesProviderInterface;
@@ -56,9 +57,7 @@ class SprinkleManagerTest extends TestCase
         $this->assertSame('Test Sprinkle', $manager->getMainSprinkle()->getName());
     }
 
-    /**
-     * @depends testGetSprinklesWithNoDependent
-     */
+    #[Depends('testGetSprinklesWithNoDependent')]
     public function testGetSprinklesWithNoDependentAndObject(): void
     {
         $manager = new SprinkleManager(CoreStub::class);
@@ -72,9 +71,7 @@ class SprinkleManagerTest extends TestCase
         $this->assertFalse($manager->isAvailable(AdminStub::class));
     }
 
-    /**
-     * @depends testGetSprinklesWithNoDependent
-     */
+    #[Depends('testGetSprinklesWithNoDependent')]
     public function testGetSprinklesWithManyDependent(): void
     {
         $manager = new SprinkleManager(MainStub::class);
@@ -101,9 +98,7 @@ class SprinkleManagerTest extends TestCase
         ], $manager->getSprinklesNames());
     }
 
-    /**
-     * @depends testGetSprinklesWithManyDependent
-     */
+    #[Depends('testGetSprinklesWithManyDependent')]
     public function testGetSprinklesWithNestedDependent(): void
     {
         $manager = new SprinkleManager(MainNestedStub::class);
@@ -116,9 +111,7 @@ class SprinkleManagerTest extends TestCase
         $this->assertInstanceOf(MainNestedStub::class, array_shift($sprinkles)); // @phpstan-ignore-line
     }
 
-    /**
-     * @depends testGetSprinklesWithNestedDependent
-     */
+    #[Depends('testGetSprinklesWithNestedDependent')]
     public function testGetSprinklesWithDuplicateSprinkles(): void
     {
         $manager = new SprinkleManager(MainDuplicateStub::class);
@@ -148,10 +141,8 @@ class SprinkleManagerTest extends TestCase
         new SprinkleManager(FooBar::class);
     }
 
-    /**
-     * @depends testConstructorWithBadSprinkleClass
-     * @depends testGetSprinklesWithManyDependent
-     */
+    #[Depends('testConstructorWithBadSprinkleClass')]
+    #[Depends('testGetSprinklesWithManyDependent')]
     public function testConstructorWithBadSprinkleClassInDependent(): void
     {
         $this->expectException(BadInstanceOfException::class);
@@ -170,9 +161,7 @@ class SprinkleManagerTest extends TestCase
         $this->assertArrayHasKey('testMessageGenerator', $services[0]);
     }
 
-    /**
-     * @depends testGetServicesDefinitions
-     */
+    #[Depends('testGetServicesDefinitions')]
     public function testGetServicesDefinitionsWithBadInstance(): void
     {
         $manager = new SprinkleManager(BadInstanceOfSprinkleStub::class);
@@ -180,9 +169,7 @@ class SprinkleManagerTest extends TestCase
         $manager->getServicesDefinitions();
     }
 
-    /**
-     * @depends testGetServicesDefinitions
-     */
+    #[Depends('testGetServicesDefinitions')]
     public function testGetServicesDefinitionsWithNotFound(): void
     {
         $manager = new SprinkleManager(NotFoundStub::class);
@@ -190,9 +177,7 @@ class SprinkleManagerTest extends TestCase
         $manager->getServicesDefinitions();
     }
 
-    /**
-     * @depends testGetServicesDefinitions
-     */
+    #[Depends('testGetServicesDefinitions')]
     public function testGetServicesDefinitionsWithObject(): void
     {
         $manager = new SprinkleManager(ServiceSprinkleStub::class);
@@ -202,9 +187,7 @@ class SprinkleManagerTest extends TestCase
         $this->assertArrayHasKey('testMessageGenerator', $services[0]);
     }
 
-    /**
-     * @depends testGetServicesDefinitions
-     */
+    #[Depends('testGetServicesDefinitions')]
     public function testGetServicesDefinitionsWithOverwrite(): void
     {
         $manager = new SprinkleManager(ChildServiceSprinkleStub::class);

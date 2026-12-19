@@ -16,6 +16,7 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\DatabaseManager;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Sprinkle\Core\Bakery\MigrateStatusCommand;
 use UserFrosting\Sprinkle\Core\Database\Migrator\DatabaseMigrationRepository;
@@ -98,9 +99,7 @@ class MigrateStatusCommandTest extends TestCase
         $this->assertStringContainsString('Running migrate:status with `test` database connection', $result->getDisplay());
     }
 
-    /**
-     * @depends testBasicMigrationsCallMigratorWithProperArguments
-     */
+    #[Depends('testBasicMigrationsCallMigratorWithProperArguments')]
     public function testNoMigrations(): void
     {
         // Define dummy data
@@ -133,9 +132,9 @@ class MigrateStatusCommandTest extends TestCase
     }
 
     /**
-     * @depends testBasicMigrationsCallMigratorWithProperArguments
      * Warning: Test doesn't assert output. Only served for coverage check (line is executed)
      */
+    #[Depends('testBasicMigrationsCallMigratorWithProperArguments')]
     public function testUnavailableMigrations(): void
     {
         // Define dummy data

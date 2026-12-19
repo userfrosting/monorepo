@@ -141,7 +141,7 @@ class CsrfGuardTest extends TestCase
         $config->set('csrf.strength', 15);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Minimum strength is 16');
+        $this->expectExceptionMessageIsOrContains('Minimum strength is 16');
 
         new CsrfGuard($config);
     }
@@ -154,7 +154,7 @@ class CsrfGuardTest extends TestCase
         $guard = new CsrfGuard($config);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('CSRF secret is not configured.');
+        $this->expectExceptionMessageIsOrContains('CSRF secret is not configured.');
 
         $guard->generateToken();
     }

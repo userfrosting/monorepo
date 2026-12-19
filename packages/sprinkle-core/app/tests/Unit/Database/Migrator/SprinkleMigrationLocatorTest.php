@@ -89,7 +89,7 @@ class SprinkleMigrationLocatorTest extends TestCase
         $repository = new SprinkleMigrationLocator($sprinkleManager, $ci);
 
         $this->expectException(BadClassNameException::class);
-        $this->expectExceptionMessage('Migration class `/Not/Command` not found.');
+        $this->expectExceptionMessageIsOrContains('Migration class `/Not/Command` not found.');
         $repository->all();
     }
 
@@ -115,7 +115,7 @@ class SprinkleMigrationLocatorTest extends TestCase
         $repository = new SprinkleMigrationLocator($sprinkleManager, $ci);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessage('Migration class `' . $migration::class . "` doesn't implement " . MigrationInterface::class . '.');
+        $this->expectExceptionMessageIsOrContains('Migration class `' . $migration::class . "` doesn't implement " . MigrationInterface::class . '.');
         $repository->all();
     }
 }

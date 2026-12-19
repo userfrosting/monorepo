@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\I18n;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\I18n\Locale;
 use UserFrosting\Support\Exception\FileNotFoundException;
@@ -158,9 +159,8 @@ class LocaleTest extends TestCase
 
     /**
      * @see https://github.com/userfrosting/UserFrosting/issues/1133
-     *
-     * @dataProvider locationProvider
      */
+    #[DataProvider('locationProvider')]
     public function testWithSharedLocation(string $path): void
     {
         $locator = new ResourceLocator(__DIR__);

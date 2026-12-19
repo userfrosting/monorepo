@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Tests\Integration\Bakery;
 
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use UserFrosting\Config\Config;
@@ -81,9 +82,7 @@ class LocaleCompareCommandTest extends TestCase
         $this->assertStringContainsString('Locale `foo_BAR` is not available', $result->getDisplay());
     }
 
-    /**
-     * @depends testCommandWithArguments
-     */
+    #[Depends('testCommandWithArguments')]
     public function testCommandWithNoDifferences(): void
     {
         $result = BakeryTester::runCommand($this->command, [
@@ -100,9 +99,7 @@ class LocaleCompareCommandTest extends TestCase
         $this->assertStringContainsString('No empty values.', $output);
     }
 
-    /**
-     * @depends testCommandWithArguments
-     */
+    #[Depends('testCommandWithArguments')]
     public function testCommandWithInput(): void
     {
         $result = BakeryTester::runCommand(

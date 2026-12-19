@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use UserFrosting\Sprinkle\Core\Database\Builder;
@@ -30,10 +31,9 @@ class DatabaseSyncableTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     /**
-     * @dataProvider syncMethodHasManyListProvider
-     *
      * @param mixed[] $list
      */
+    #[DataProvider('syncMethodHasManyListProvider')]
     public function testSyncMethod(array $list): void
     {
         // Simulate fetching of current relationships (1,2,3)
@@ -76,10 +76,9 @@ class DatabaseSyncableTest extends TestCase
     }
 
     /**
-     * @dataProvider syncMethodHasManyListProvider
-     *
      * @param mixed[] $list
      */
+    #[DataProvider('syncMethodHasManyListProvider')]
     public function testSyncMethodWithForceCreate(array $list): void
     {
         // Simulate fetching of current relationships (1,2,3)

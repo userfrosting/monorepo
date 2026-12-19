@@ -192,16 +192,18 @@ class ActivityTest extends AccountTestCase
         $subject->delete();
 
         $activityTypeRegistry = $this->createMock(ActivityTypeRegistryInterface::class);
-        $activityTypeRegistry->method('getI18nKey')
+        $activityTypeRegistry->expects($this->once())
+            ->method('getI18nKey')
             ->with(AccountActivityTypes::CREATE->value)
             ->willReturn('ACCOUNT.ACTIVITY.CREATE');
 
         $dictionary = $this->createMock(DictionaryInterface::class);
-        $dictionary->method('has')
+        $dictionary->expects($this->once())
+            ->method('has')
             ->with('ACCOUNT.ACTIVITY.CREATE')
             ->willReturn(true);
 
-        $translator = $this->createMock(Translator::class);
+        $translator = $this->createStub(Translator::class);
         $translator->method('getDictionary')->willReturn($dictionary);
 
         $activity->getComposedDescription($activityTypeRegistry, $translator);

@@ -171,7 +171,7 @@ class DotenvEditorTest extends TestCase
         $editor->load($tmp);
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Unable to create temp file for atomic save');
+        $this->expectExceptionMessageIsOrContains('Unable to create temp file for atomic save');
         try {
             $editor->save();
         } finally {
@@ -196,7 +196,7 @@ class DotenvEditorTest extends TestCase
         $editor->load($tmp);
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Unable to create temp file for atomic save');
+        $this->expectExceptionMessageIsOrContains('Unable to create temp file for atomic save');
         try {
             $editor->save();
         } finally {

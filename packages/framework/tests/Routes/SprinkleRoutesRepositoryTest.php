@@ -70,7 +70,7 @@ class SprinkleRoutesRepositoryTest extends TestCase
         $repository = new SprinkleRoutesRepository($sprinkleManager, $ci);
 
         $this->expectException(BadClassNameException::class);
-        $this->expectExceptionMessage('Routes definition class `/Not/RouteDefinitionInterface` not found.');
+        $this->expectExceptionMessageIsOrContains('Routes definition class `/Not/RouteDefinitionInterface` not found.');
         $repository->all();
     }
 
@@ -96,7 +96,7 @@ class SprinkleRoutesRepositoryTest extends TestCase
         $repository = new SprinkleRoutesRepository($sprinkleManager, $ci);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessage('Routes definition class `' . $route::class . "` doesn't implement " . RouteDefinitionInterface::class . '.');
+        $this->expectExceptionMessageIsOrContains('Routes definition class `' . $route::class . "` doesn't implement " . RouteDefinitionInterface::class . '.');
         $repository->all();
     }
 }

@@ -13,11 +13,10 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\Cache;
 
 use Illuminate\Cache\Repository as Cache;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use UserFrosting\Cache\MemcachedStore;
 
-/**
- * @requires extension Memcached
- */
+#[RequiresPhpExtension('Memcached')]
 class MemcachedStoreTest extends StoreTestCase
 {
     private static bool $memcachedAvailabilityChecked = false;

@@ -88,7 +88,7 @@ class SprinkleSeedsRepositoryTest extends TestCase
         $repository = new SprinkleSeedsRepository($sprinkleManager, $ci);
 
         $this->expectException(BadClassNameException::class);
-        $this->expectExceptionMessage('Seed class `/Not/Command` not found.');
+        $this->expectExceptionMessageIsOrContains('Seed class `/Not/Command` not found.');
         $repository->all();
     }
 
@@ -114,7 +114,7 @@ class SprinkleSeedsRepositoryTest extends TestCase
         $repository = new SprinkleSeedsRepository($sprinkleManager, $ci);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessage('Seed class `' . $seed::class . "` doesn't implement " . SeedInterface::class . '.');
+        $this->expectExceptionMessageIsOrContains('Seed class `' . $seed::class . "` doesn't implement " . SeedInterface::class . '.');
         $repository->all();
     }
 }

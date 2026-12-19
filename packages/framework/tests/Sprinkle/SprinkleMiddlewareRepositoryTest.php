@@ -94,7 +94,7 @@ class SprinkleMiddlewareRepositoryTest extends TestCase
         $repository = new SprinkleMiddlewareRepository($sprinkleManager, $ci);
 
         $this->expectException(BadClassNameException::class);
-        $this->expectExceptionMessage('Middleware class `/Not/MiddlewareInterface` not found.');
+        $this->expectExceptionMessageIsOrContains('Middleware class `/Not/MiddlewareInterface` not found.');
         $repository->all();
     }
 
@@ -120,7 +120,7 @@ class SprinkleMiddlewareRepositoryTest extends TestCase
         $repository = new SprinkleMiddlewareRepository($sprinkleManager, $ci);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessage('Middleware class `' . $middleware::class . "` doesn't implement " . MiddlewareInterface::class . '.');
+        $this->expectExceptionMessageIsOrContains('Middleware class `' . $middleware::class . "` doesn't implement " . MiddlewareInterface::class . '.');
         $repository->all();
     }
 }

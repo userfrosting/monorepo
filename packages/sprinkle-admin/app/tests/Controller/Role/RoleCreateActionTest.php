@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Admin\Tests\Controller\Role;
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use UserFrosting\Sprinkle\Account\Database\Models\Group;
 use UserFrosting\Sprinkle\Account\Database\Models\Role;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
@@ -90,9 +91,7 @@ class RoleCreateActionTest extends AdminTestCase
         $this->assertSame('Foo description', $group['description']);
     }
 
-    /**
-     * @depends testPost
-     */
+    #[Depends('testPost')]
     public function testPostForFailedValidation(): void
     {
         /** @var User */
@@ -119,9 +118,7 @@ class RoleCreateActionTest extends AdminTestCase
         ], $response);
     }
 
-    /**
-     * @depends testPost
-     */
+    #[Depends('testPost')]
     public function testPostForDuplicateName(): void
     {
         /** @var User */
@@ -152,9 +149,7 @@ class RoleCreateActionTest extends AdminTestCase
         ], $response);
     }
 
-    /**
-     * @depends testPost
-     */
+    #[Depends('testPost')]
     public function testPostForDuplicateSlug(): void
     {
         /** @var User */

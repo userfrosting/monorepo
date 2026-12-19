@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\Support\Repository;
 
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Support\Repository\Repository;
 
@@ -58,9 +59,7 @@ class RepositoryTest extends TestCase
         ], $defined);
     }
 
-    /**
-     * @depends testGetDefined
-     */
+    #[Depends('testGetDefined')]
     public function testGetDefinedWithString(): void
     {
         $repo = new Repository($this->data);
@@ -70,9 +69,7 @@ class RepositoryTest extends TestCase
         $this->assertEquals(4, $defined);
     }
 
-    /**
-     * @depends testGetDefined
-     */
+    #[Depends('testGetDefined')]
     public function testGetDefinedWithArray(): void
     {
         $repo = new Repository($this->data);
@@ -87,9 +84,7 @@ class RepositoryTest extends TestCase
         ], $defined);
     }
 
-    /**
-     * @depends testGetDefinedWithString
-     */
+    #[Depends('testGetDefinedWithString')]
     public function testMergeItems(): void
     {
         $repo = new Repository($this->data);
@@ -100,9 +95,7 @@ class RepositoryTest extends TestCase
         $this->assertEquals('bar', $defined);
     }
 
-    /**
-     * @depends testGetDefinedWithString
-     */
+    #[Depends('testGetDefinedWithString')]
     public function testMergeItemsWithArray(): void
     {
         $repo = new Repository($this->data);
@@ -118,9 +111,7 @@ class RepositoryTest extends TestCase
         $this->assertEquals($newData, $defined);
     }
 
-    /**
-     * @depends testGetDefinedWithString
-     */
+    #[Depends('testGetDefinedWithString')]
     public function testMergeItemsWithNull(): void
     {
         $repo = new Repository($this->data);
@@ -135,9 +126,7 @@ class RepositoryTest extends TestCase
         $this->assertEquals('bar', $defined);
     }
 
-    /**
-     * @depends testMergeItems
-     */
+    #[Depends('testMergeItems')]
     public function testMergeItemsWithArrayAndNotArrayItems(): void
     {
         $repo = new Repository($this->data);

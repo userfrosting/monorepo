@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Unit\Bakery;
 
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\OutputInterface;
 use UserFrosting\Config\Config;
@@ -87,9 +88,7 @@ class MigrateResetCommandTest extends TestCase
         $this->assertStringContainsString('Reset successful !', $result->getDisplay());
     }
 
-    /**
-     * @depends testReset
-     */
+    #[Depends('testReset')]
     public function testResetWithConfirmation(): void
     {
         $repository = Mockery::mock(MigrationRepositoryInterface::class)
@@ -124,9 +123,7 @@ class MigrateResetCommandTest extends TestCase
         $this->assertStringContainsString('Reset successful !', $display);
     }
 
-    /**
-     * @depends testResetWithConfirmation
-     */
+    #[Depends('testResetWithConfirmation')]
     public function testResetWithDeniedConfirmation(): void
     {
         // Setup migrator mock
@@ -154,9 +151,7 @@ class MigrateResetCommandTest extends TestCase
         $this->assertStringNotContainsString('Reset successful !', $display);
     }
 
-    /**
-     * @depends testReset
-     */
+    #[Depends('testReset')]
     public function testResetWithVerbose(): void
     {
         $repository = Mockery::mock(MigrationRepositoryInterface::class)

@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Unit\Bakery;
 
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\OutputInterface;
 use UserFrosting\Config\Config;
@@ -80,9 +81,7 @@ class MigrateRollbackCommandTest extends TestCase
         $this->assertStringContainsString('Rollback successful !', $result->getDisplay());
     }
 
-    /**
-     * @depends testRollback
-     */
+    #[Depends('testRollback')]
     public function testRollbackWithConfirmation(): void
     {
         // Setup migrator mock
@@ -111,9 +110,7 @@ class MigrateRollbackCommandTest extends TestCase
         $this->assertStringContainsString('Rollback successful !', $display);
     }
 
-    /**
-     * @depends testRollbackWithConfirmation
-     */
+    #[Depends('testRollbackWithConfirmation')]
     public function testRollbackWithDeniedConfirmation(): void
     {
         // Setup migrator mock
@@ -141,9 +138,7 @@ class MigrateRollbackCommandTest extends TestCase
         $this->assertStringNotContainsString('Rollback successful !', $display);
     }
 
-    /**
-     * @depends testRollback
-     */
+    #[Depends('testRollback')]
     public function testRollbackWithVerbose(): void
     {
         // Setup migrator mock

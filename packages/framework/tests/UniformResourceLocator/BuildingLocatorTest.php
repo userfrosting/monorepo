@@ -12,6 +12,8 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\UniformResourceLocator;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\UniformResourceLocator\Normalizer;
 use UserFrosting\UniformResourceLocator\ResourceInterface;
@@ -105,13 +107,12 @@ class BuildingLocatorTest extends TestCase
     }
 
     /**
-     * @dataProvider sharedResourceProvider
-     *
      * @param string      $scheme
      * @param string      $file
      * @param string|null $location
      * @param string[]    $expectedPaths
      */
+    #[DataProvider('sharedResourceProvider')]
     public function testGetResourceForSharedStream(string $scheme, string $file, ?string $location, array $expectedPaths): void
     {
         $locator = self::$locator;
@@ -127,9 +128,7 @@ class BuildingLocatorTest extends TestCase
         $this->assertInstanceOf(ResourceStreamInterface::class, $resource->getStream()); // @phpstan-ignore-line
     }
 
-    /**
-     * @depends testGetResourceForSharedStream
-     */
+    #[Depends('testGetResourceForSharedStream')]
     public function testGetResourceForSharedStreamReturnFalseIfNoResourceFalse(): void
     {
         $locator = self::$locator;
@@ -139,14 +138,13 @@ class BuildingLocatorTest extends TestCase
     }
 
     /**
-     * @dataProvider sharedResourceProvider
-     * @depends testGetResourceForSharedStream
-     *
      * @param string      $scheme
      * @param string      $file
      * @param string|null $location
      * @param string[]    $expectedPaths
      */
+    #[DataProvider('sharedResourceProvider')]
+    #[Depends('testGetResourceForSharedStream')]
     public function testGetResourcesForSharedStream(string $scheme, string $file, ?string $location, array $expectedPaths): void
     {
         $locator = self::$locator;
@@ -159,9 +157,7 @@ class BuildingLocatorTest extends TestCase
         $this->assertSame($uri, $resources[0]->getUri());
     }
 
-    /**
-     * @depends testGetResourcesForSharedStream
-     */
+    #[Depends('testGetResourcesForSharedStream')]
     public function testGetResourcesForSharedStreamReturnFalseIfNoResourceFalse(): void
     {
         $locator = self::$locator;
@@ -171,15 +167,14 @@ class BuildingLocatorTest extends TestCase
     }
 
     /**
-     * @dataProvider sharedResourceProvider
-     * @depends testGetResourceForSharedStream
-     * @depends testGetResourcesForSharedStream
-     *
      * @param string      $scheme
      * @param string      $file
      * @param string|null $location
      * @param string[]    $expectedPaths
      */
+    #[DataProvider('sharedResourceProvider')]
+    #[Depends('testGetResourceForSharedStream')]
+    #[Depends('testGetResourcesForSharedStream')]
     public function testFindResourceForSharedStream(string $scheme, string $file, ?string $location, array $expectedPaths): void
     {
         $locator = self::$locator;
@@ -211,8 +206,6 @@ class BuildingLocatorTest extends TestCase
     }
 
     /**
-     * @dataProvider resourceProvider
-     *
      * @param string      $scheme
      * @param string      $file
      * @param string      $filename
@@ -225,6 +218,7 @@ class BuildingLocatorTest extends TestCase
      * @param string[]    $expectedAllPaths
      * @param bool        $isDir
      */
+    #[DataProvider('resourceProvider')]
     public function testGetResource(
         string $scheme,
         string $file,
@@ -267,9 +261,6 @@ class BuildingLocatorTest extends TestCase
     }
 
     /**
-     * @dataProvider resourceProvider
-     * @depends testGetResource
-     *
      * @param string      $scheme
      * @param string      $file
      * @param string      $filename
@@ -282,6 +273,8 @@ class BuildingLocatorTest extends TestCase
      * @param string[]    $expectedAllPaths
      * @param bool        $isDir
      */
+    #[DataProvider('resourceProvider')]
+    #[Depends('testGetResource')]
     public function testGetResources(
         string $scheme,
         string $file,
@@ -309,9 +302,8 @@ class BuildingLocatorTest extends TestCase
     /**
      * Test when a location is outside the scope of the main locator path.
      * Could cause issue with absolute path parsing.
-     *
-     * @depends testGetResources
      */
+    #[Depends('testGetResources')]
     public function testGetResourcesWithLocationOutsideMain(): void
     {
         $expectedPaths = [
@@ -333,10 +325,6 @@ class BuildingLocatorTest extends TestCase
     }
 
     /**
-     * @dataProvider resourceProvider
-     * @depends testGetResource
-     * @depends testGetResources
-     *
      * @param string      $scheme
      * @param string      $file
      * @param string      $filename
@@ -349,6 +337,9 @@ class BuildingLocatorTest extends TestCase
      * @param string[]    $expectedAllPaths
      * @param bool        $isDir
      */
+    #[DataProvider('resourceProvider')]
+    #[Depends('testGetResource')]
+    #[Depends('testGetResources')]
     public function testFindResource(
         string $scheme,
         string $file,
@@ -384,9 +375,7 @@ class BuildingLocatorTest extends TestCase
         ], array_map('strval', $list));
     }
 
-    /**
-     * @depends testListResourcesForSharedStream
-     */
+    #[Depends('testListResourcesForSharedStream')]
     public function testListResourcesForSharedStreamWithAllArgument(): void
     {
         $list = self::$locator->listResources('cars://', true);
@@ -418,9 +407,8 @@ class BuildingLocatorTest extends TestCase
 
     /**
      * List all resources under listResources.
-     *
-     * @depends testListResourcesForFiles
      */
+    #[Depends('testListResourcesForFiles')]
     public function testListResourcesForFilesWithAllArgument(): void
     {
         $list = self::$locator->listResources('files://', true);
@@ -437,9 +425,8 @@ class BuildingLocatorTest extends TestCase
 
     /**
      * List all resources under listResources and apply global sorting.
-     *
-     * @depends testListResourcesForFilesWithAllArgument
      */
+    #[Depends('testListResourcesForFilesWithAllArgument')]
     public function testListResourcesForFilesWithAllArgumentAndSort(): void
     {
         $list = self::$locator->listResources('files://', true, false);
@@ -490,9 +477,8 @@ class BuildingLocatorTest extends TestCase
 
     /**
      * Test streamWrapper setup by reading a file using it's uri.
-     *
-     * @depends testStreamWrapper
      */
+    #[Depends('testStreamWrapper')]
     public function testStreamWrapperReadFile(): void
     {
         $filename = 'cars://cars.json';
@@ -686,25 +672,19 @@ class BuildingLocatorTest extends TestCase
     public static function sharedResourceProvider(): array
     {
         return [
-            //[$scheme, $file, $location, $expectedPaths, $expectedAllPaths],
+            //[$scheme, $file, $location, $expectedPaths],
             // #0
             ['cars', 'cars.json', null, [
-                'Garage/cars/cars.json',
-            ], [
                 'Garage/cars/cars.json',
             ]],
 
             // #1
             ['cars', '', null, [
                 'Garage/cars',
-            ], [
-                'Garage/cars',
             ]],
 
             // #2
             ['absCars', 'cars.json', null, [
-                'Garage/cars/cars.json',
-            ], [
                 'Garage/cars/cars.json',
             ]],
         ];

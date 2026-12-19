@@ -18,6 +18,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Schema\Grammars\Grammar;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Sprinkle\Core\Database\MigrationInterface;
 use UserFrosting\Sprinkle\Core\Database\Migrator\MigrationLocatorInterface;
@@ -77,10 +78,9 @@ class MigratorTest extends TestCase
     }
 
     /**
-     * @depends testConstructor
-     *
      * @param Migrator $migrator
      */
+    #[Depends('testConstructor')]
     public function testRepositoryMethods(Migrator $migrator): void
     {
         // Assert get repo from the main one
@@ -104,10 +104,9 @@ class MigratorTest extends TestCase
     }
 
     /**
-     * @depends testConstructor
-     *
      * @param Migrator $migrator
      */
+    #[Depends('testConstructor')]
     public function testLocatorMethods(Migrator $migrator): void
     {
         // Assert get locator from the main one
@@ -124,10 +123,9 @@ class MigratorTest extends TestCase
     }
 
     /**
-     * @depends testConstructor
-     *
      * @param Migrator $migrator
      */
+    #[Depends('testConstructor')]
     public function testMigrate(Migrator $migrator): void
     {
         // Mock a migration for locator
@@ -180,11 +178,10 @@ class MigratorTest extends TestCase
     /**
      * N.B.: Transaction is only tested for behavior.
      *
-     * @depends testConstructor
-     * @depends testMigrate
-     *
      * @param Migrator $migrator
      */
+    #[Depends('testConstructor')]
+    #[Depends('testMigrate')]
     public function testMigrateWithStepsAndTransaction(Migrator $migrator): void
     {
         // Mock a migration for locator
@@ -308,10 +305,9 @@ class MigratorTest extends TestCase
     }
 
     /**
-     * @depends testConstructor
-     *
      * @param Migrator $migrator
      */
+    #[Depends('testConstructor')]
     public function testRollback(Migrator $migrator): void
     {
         // Mock a migration for locator
@@ -363,11 +359,10 @@ class MigratorTest extends TestCase
     /**
      * N.B.: Transaction is only tested for behavior.
      *
-     * @depends testConstructor
-     * @depends testMigrate
-     *
      * @param Migrator $migrator
      */
+    #[Depends('testConstructor')]
+    #[Depends('testMigrate')]
     public function testRollbackWithStepsAndTransaction(Migrator $migrator): void
     {
         // Mock a migration for locator
@@ -491,10 +486,9 @@ class MigratorTest extends TestCase
     }
 
     /**
-     * @depends testConstructor
-     *
      * @param Migrator $migrator
      */
+    #[Depends('testConstructor')]
     public function testReset(Migrator $migrator): void
     {
         // Mock a migration for locator

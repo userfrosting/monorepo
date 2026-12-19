@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\UniformResourceLocator\StreamWrapper;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\UniformResourceLocator\ResourceLocator;
 use UserFrosting\UniformResourceLocator\ResourceStream;
@@ -66,22 +67,20 @@ class ReadOnlyStreamTest extends TestCase
 
     public function testReadonly(): void
     {
-        // Catch all `triggerError`
-        set_error_handler(function ($no, $str, $file, $line) { // @phpstan-ignore-line
+        $this->withSuppressedErrors(function (): void {
+            $this->assertFalse(rmdir($this->dir));
+            $this->assertFalse(mkdir($this->dir . '/foorbar'));
+            $this->assertFalse(rename($this->file, $this->file));
+            $this->assertFalse(unlink($this->file));
+            $this->assertFalse(touch($this->file));
+            $this->assertFalse(chmod($this->file, 0755));
+            $this->assertFalse(chown($this->file, 'root'));
+            $this->assertFalse(chgrp($this->file, 'root'));
+            $this->assertFalse(fopen($this->file, 'a'));
+            $this->assertFalse(file_put_contents($this->file, 'bar'));
+            $this->assertFalse(flock(fopen($this->file, 'r'), LOCK_EX)); // @phpstan-ignore-line
+            $this->assertSame(0, fwrite(fopen($this->file, 'r'), 'foo')); // @phpstan-ignore-line
         });
-
-        $this->assertFalse(rmdir($this->dir));
-        $this->assertFalse(mkdir($this->dir . '/foorbar'));
-        $this->assertFalse(rename($this->file, $this->file));
-        $this->assertFalse(unlink($this->file));
-        $this->assertFalse(touch($this->file));
-        $this->assertFalse(chmod($this->file, 0755));
-        $this->assertFalse(chown($this->file, 'root'));
-        $this->assertFalse(chgrp($this->file, 'root'));
-        $this->assertFalse(fopen($this->file, 'a'));
-        $this->assertFalse(file_put_contents($this->file, 'bar'));
-        $this->assertFalse(flock(fopen($this->file, 'r'), LOCK_EX)); // @phpstan-ignore-line
-        $this->assertSame(0, fwrite(fopen($this->file, 'r'), 'foo')); // @phpstan-ignore-line
     }
 
     public function testFileCanBeRead(): void
@@ -122,8 +121,8 @@ class ReadOnlyStreamTest extends TestCase
 
     /**
      * include() will throw error if `stream_set_option` is not implemented.
-     * @runInSeparateProcess
      */
+    #[RunInSeparateProcess]
     public function testInclude(): void
     {
         $locator = new ResourceLocator(__DIR__);
@@ -134,5 +133,21 @@ class ReadOnlyStreamTest extends TestCase
             'able',
             'above',
         ], $array);
+    }
+
+    /**
+     * Suppress errors for the duration of the callback.
+     */
+    private function withSuppressedErrors(callable $callback): void
+    {
+        set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+            return false;
+        });
+
+        try {
+            $callback();
+        } finally {
+            restore_error_handler();
+        }
     }
 }

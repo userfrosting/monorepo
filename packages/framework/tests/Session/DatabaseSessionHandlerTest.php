@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Integration\Session;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
+use PHPUnit\Framework\Attributes\Depends;
 use UserFrosting\Config\Config;
 use UserFrosting\Session\DatabaseSessionHandler;
 use UserFrosting\Session\Session;
@@ -78,9 +79,7 @@ class DatabaseSessionHandlerTest extends TestCase
         $this->assertSame(base64_encode('data'), SessionTable::find('missing-session')->payload);
     }
 
-    /**
-     * @depends testSessionTable
-     */
+    #[Depends('testSessionTable')]
     public function testSessionWrite(): void
     {
         // Define random session ID
@@ -125,9 +124,8 @@ class DatabaseSessionHandlerTest extends TestCase
 
     /**
      * Simulate session service with database handler.
-     *
-     * @depends testSessionWrite
      */
+    #[Depends('testSessionWrite')]
     public function testUsingSessionDouble(): void
     {
         // Destroy any active session from previous test

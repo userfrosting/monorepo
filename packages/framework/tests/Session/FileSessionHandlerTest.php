@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\Session;
 
 use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Session\FileSessionHandler;
 use UserFrosting\Session\Session;
@@ -81,9 +82,8 @@ class FileSessionHandlerTest extends TestCase
 
     /**
      * Test that the session handler correctly writes and reads session data.
-     *
-     * @depends testSessionWrite
      */
+    #[Depends('testSessionWrite')]
     public function testValidateIdReturnsFalseForMissingSession(): void
     {
         $handler = new FileSessionHandler(new Filesystem(), $this->testSessionDir, 120);
@@ -93,9 +93,8 @@ class FileSessionHandlerTest extends TestCase
 
     /**
      * Test that updateTimestamp writes a missing session.
-     *
-     * @depends testSessionWrite
      */
+    #[Depends('testSessionWrite')]
     public function testUpdateTimestampWritesMissingSession(): void
     {
         $fs = new Filesystem();
@@ -167,9 +166,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertSame('updated|s:7:"updated";', $stored);
     }
 
-    /**
-     * @depends testSessionWrite
-     */
+    #[Depends('testSessionWrite')]
     public function testUsingSessionDouble(): void
     {
         // Destroy any active session from previous test

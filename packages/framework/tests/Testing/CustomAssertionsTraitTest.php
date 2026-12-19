@@ -15,6 +15,7 @@ namespace UserFrosting\Tests\Unit\Testing;
 use InvalidArgumentException;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
@@ -58,7 +59,7 @@ class CustomAssertionsTraitTest extends TestCase
         $this->assertResponseStatus(123, $response);
     }
 
-    /** @depends testAssertJsonEquals */
+    #[Depends('testAssertJsonEquals')]
     public function testAssertJsonResponse(): void
     {
         /** @var Mockery\MockInterface&StreamInterface $stream */
@@ -76,7 +77,7 @@ class CustomAssertionsTraitTest extends TestCase
         $this->assertJsonResponse(['foo', 'bar'], $response, 'result.list');
     }
 
-    /** @depends testAssertJsonNotEquals */
+    #[Depends('testAssertJsonNotEquals')]
     public function testAssertNotJsonResponse(): void
     {
         /** @var Mockery\MockInterface&StreamInterface $stream */

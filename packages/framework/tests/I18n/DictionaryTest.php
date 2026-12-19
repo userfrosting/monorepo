@@ -15,6 +15,7 @@ namespace UserFrosting\Tests\I18n;
 use LogicException;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\I18n\Dictionary;
 use UserFrosting\I18n\Locale;
@@ -76,9 +77,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals([], $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withNoDependentLocaleNoData
-     */
+    #[Depends('testGetDictionary_withNoDependentLocaleNoData')]
     public function testSetUri(): void
     {
         // Prepare mocked locale - aa_bb
@@ -108,9 +107,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals([], $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withNoDependentLocaleNoData
-     */
+    #[Depends('testGetDictionary_withNoDependentLocaleNoData')]
     public function testGetDictionary_withNoDependentLocaleWithData(): void
     {
         // Set expectations
@@ -149,9 +146,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals($expectedResult, $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withNoDependentLocaleWithData
-     */
+    #[Depends('testGetDictionary_withNoDependentLocaleWithData')]
     public function testGetDictionary_withNoDependentLocaleWithManyFiles(): void
     {
         // Set expectations
@@ -205,9 +200,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals($expectedResult, $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withNoDependentLocaleNoData
-     */
+    #[Depends('testGetDictionary_withNoDependentLocaleNoData')]
     public function testGetDictionary_withDependentLocaleNoDataOnBoth(): void
     {
         // Prepare dependent mocked locale - ff_FF
@@ -242,9 +235,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals([], $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withDependentLocaleNoDataOnBoth
-     */
+    #[Depends('testGetDictionary_withDependentLocaleNoDataOnBoth')]
     public function testGetDictionary_withDependentLocaleAndDataOnAA(): void
     {
         // Set expectations
@@ -294,9 +285,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals($expectedResult, $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withDependentLocaleAndDataOnAA
-     */
+    #[Depends('testGetDictionary_withDependentLocaleAndDataOnAA')]
     public function testGetDictionary_withDependentLocaleAndDataOnFF(): void
     {
         // Set expectations
@@ -345,9 +334,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals($expectedResult, $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withDependentLocaleAndDataOnFF
-     */
+    #[Depends('testGetDictionary_withDependentLocaleAndDataOnFF')]
     public function testGetDictionary_withDependentLocaleDataOnBoth(): void
     {
         // Set expectations
@@ -427,9 +414,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals($expectedResult, $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withDependentLocaleNoDataOnBoth
-     */
+    #[Depends('testGetDictionary_withDependentLocaleNoDataOnBoth')]
     public function testGetDictionary_withManyDependentLocale(): void
     {
         // Prepare dependent mocked locale - ee_EE
@@ -471,9 +456,7 @@ class DictionaryTest extends TestCase
         $this->assertEquals([], $dictionary->getDictionary());
     }
 
-    /**
-     * @depends testGetDictionary_withManyDependentLocale
-     */
+    #[Depends('testGetDictionary_withManyDependentLocale')]
     public function testGetDictionary_withRecursiveDependentLocale(): void
     {
         // Set expectations

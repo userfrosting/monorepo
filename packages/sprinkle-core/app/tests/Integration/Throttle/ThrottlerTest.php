@@ -15,6 +15,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Integration\Throttle;
 use Carbon\Carbon;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Database\Models\Throttle;
 use UserFrosting\Sprinkle\Core\Testing\RefreshDatabase;
@@ -129,10 +130,9 @@ class ThrottlerTest extends CoreTestCase
     }
 
     /**
-     * @dataProvider invalidConfigurationProvider
-     *
      * @param mixed $data
      */
+    #[DataProvider('invalidConfigurationProvider')]
     public function testServiceRejectsInvalidConfiguration(mixed $data): void
     {
         $config = Mockery::mock(Config::class)

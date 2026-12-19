@@ -14,6 +14,7 @@ namespace UserFrosting\Sprinkle\Core\Tests\Integration\Bakery;
 
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use UserFrosting\Config\Config;
@@ -85,9 +86,8 @@ class SetupMailCommandTest extends CoreTestCase
      * "On Windows systems Symfony uses a special binary to implement hidden
      * questions. This means that those questions don't use the default Input
      * console object and therefore you can't test them on Windows."
-     *
-     * @group windows-skip
      */
+    #[Group('windows-skip')]
     public function testCommand(): void
     {
         /** @var SetupMailCommand */
@@ -187,9 +187,8 @@ class SetupMailCommandTest extends CoreTestCase
      * "On Windows systems Symfony uses a special binary to implement hidden
      * questions. This means that those questions don't use the default Input
      * console object and therefore you can't test them on Windows."
-     *
-     * @group windows-skip
      */
+    #[Group('windows-skip')]
     public function testCommandForGmailMethod(): void
     {
         /** @var SetupMailCommand */

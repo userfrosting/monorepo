@@ -57,9 +57,8 @@ class LoggersServiceTest extends TestCase
      *
      * @param class-string $interface
      * @param class-string $class
-     *
-     * @dataProvider loggerProvider
      */
+    #[DataProvider('loggerProvider')]
     public function testLoggerCreation(string $interface, string $class): void
     {
         // Set mock Config
@@ -80,9 +79,8 @@ class LoggersServiceTest extends TestCase
      *
      * @param class-string $interface
      * @param class-string $class
-     *
-     * @dataProvider loggerProvider
      */
+    #[DataProvider('loggerProvider')]
     public function testLogger(string $interface, string $class): void
     {
         // Use test handler instead of StreamHandler

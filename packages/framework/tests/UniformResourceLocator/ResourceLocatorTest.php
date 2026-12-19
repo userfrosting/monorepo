@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Tests\UniformResourceLocator;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\UniformResourceLocator\Exception\LocationNotFoundException;
 use UserFrosting\UniformResourceLocator\Exception\StreamNotFoundException;
@@ -81,9 +82,9 @@ class ResourceLocatorTest extends TestCase
     }
 
     /**
-     * @depends testRegisterStream
      * @deprecated
      */
+    #[Depends('testRegisterStream')]
     public function testRegisterSharedStream(): void
     {
         $locator = new ResourceLocator();
@@ -101,9 +102,9 @@ class ResourceLocatorTest extends TestCase
     }
 
     /**
-     * @depends testRegisterSharedStream
      * @deprecated
      */
+    #[Depends('testRegisterSharedStream')]
     public function testRegisterSharedStreamShort(): void
     {
         $locator = new ResourceLocator();
@@ -120,9 +121,7 @@ class ResourceLocatorTest extends TestCase
         $this->assertTrue($barStream[0]->isShared());
     }
 
-    /**
-     * @depends testRegisterStream
-     */
+    #[Depends('testRegisterStream')]
     public function testRegisterStreamWithOutPath(): void
     {
         $locator = new ResourceLocator();
@@ -138,9 +137,7 @@ class ResourceLocatorTest extends TestCase
         $this->assertEquals('bar/', $barStream[0]->getPath());
     }
 
-    /**
-     * @depends testRegisterStream
-     */
+    #[Depends('testRegisterStream')]
     public function testStreamNotFoundException(): void
     {
         $locator = new ResourceLocator();
@@ -148,9 +145,7 @@ class ResourceLocatorTest extends TestCase
         $locator->getStream('etc');
     }
 
-    /**
-     * @depends testRegisterStream
-     */
+    #[Depends('testRegisterStream')]
     public function testAddStreamThrowExceptionOnRestrictedScheme(): void
     {
         $locator = new ResourceLocator();
@@ -158,9 +153,7 @@ class ResourceLocatorTest extends TestCase
         $locator->addStream(new ResourceStream('file'));
     }
 
-    /**
-     * @depends testRegisterStream
-     */
+    #[Depends('testRegisterStream')]
     public function testRemoveStream(): void
     {
         $locator = new ResourceLocator();
@@ -201,9 +194,7 @@ class ResourceLocatorTest extends TestCase
         $this->assertTrue($locator->isStream('foo://cars'));
     }
 
-    /**
-     * @depends testIsStream
-     */
+    #[Depends('testIsStream')]
     public function testIsStreamReturnFalseOnBadUri(): void
     {
         $locator = new ResourceLocator();
@@ -222,9 +213,9 @@ class ResourceLocatorTest extends TestCase
     }
 
     /**
-     * @depends testAddLocation
      * @deprecated
      */
+    #[Depends('testAddLocation')]
     public function testRegisterLocation(): void
     {
         $locator = new ResourceLocator();
@@ -236,9 +227,9 @@ class ResourceLocatorTest extends TestCase
     }
 
     /**
-     * @depends testAddLocation
      * @deprecated
      */
+    #[Depends('testAddLocation')]
     public function testRegisterLocationWithNoPath(): void
     {
         $locator = new ResourceLocator();
@@ -249,9 +240,7 @@ class ResourceLocatorTest extends TestCase
         $this->assertEquals('blah/', $barLocation->getPath());
     }
 
-    /**
-     * @depends testAddLocation
-     */
+    #[Depends('testAddLocation')]
     public function testGetLocationThrowExceptionIfNotFound(): void
     {
         $locator = new ResourceLocator();
@@ -259,9 +248,7 @@ class ResourceLocatorTest extends TestCase
         $locator->getLocation('etc');
     }
 
-    /**
-     * @depends testRegisterLocation
-     */
+    #[Depends('testRegisterLocation')]
     public function testGetLocation(): void
     {
         $locator = new ResourceLocator();
@@ -278,9 +265,7 @@ class ResourceLocatorTest extends TestCase
         $locator->getLocation('foobar');
     }
 
-    /**
-     * @depends testRegisterLocation
-     */
+    #[Depends('testRegisterLocation')]
     public function testGetLocations(): void
     {
         $locator = new ResourceLocator();
@@ -294,9 +279,9 @@ class ResourceLocatorTest extends TestCase
     }
 
     /**
-     * @depends testRegisterLocation
      * @see https://github.com/userfrosting/UserFrosting/issues/1243
      */
+    #[Depends('testRegisterLocation')]
     public function testGetLocationsForSameName(): void
     {
         $locator = new ResourceLocator();
@@ -305,9 +290,7 @@ class ResourceLocatorTest extends TestCase
         $locator->addLocation(new ResourceLocation('My Name', '/bar'));
     }
 
-    /**
-     * @depends testRegisterLocation
-     */
+    #[Depends('testRegisterLocation')]
     public function testListLocations(): void
     {
         $locator = new ResourceLocator();
@@ -318,9 +301,7 @@ class ResourceLocatorTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $locator->listLocations());
     }
 
-    /**
-     * @depends testRegisterLocation
-     */
+    #[Depends('testRegisterLocation')]
     public function testRemoveLocation(): void
     {
         $locator = new ResourceLocator();
@@ -338,10 +319,8 @@ class ResourceLocatorTest extends TestCase
         $this->assertCount(0, $locator->getLocations());
     }
 
-    /**
-     * @depends testGetLocations
-     * @depends testGetStreams
-     */
+    #[Depends('testGetLocations')]
+    #[Depends('testGetStreams')]
     public function testResourceLocatorReset(): void
     {
         $locator = new ResourceLocator();

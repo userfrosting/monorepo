@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Admin\Tests\Log;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Sprinkle\Admin\Log\AdminAccountActivityTypes;
 use UserFrosting\Sprinkle\Admin\Log\AdminActivityTypes;
@@ -21,10 +22,9 @@ use UserFrosting\Sprinkle\Admin\Log\RoleActivityTypes;
 class ActivityTypesTest extends TestCase
 {
     /**
-     * @dataProvider activityTypesProvider
-     *
      * @param class-string $activityType
      */
+    #[DataProvider('activityTypesProvider')]
     public function testActivityTypeTranslations(string $activityType, string $prefix): void
     {
         foreach ($activityType::cases() as $case) {
