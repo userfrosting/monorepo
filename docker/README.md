@@ -155,7 +155,7 @@ After changing `.env`, apply the settings with `docker compose up -d`. An existi
 
 ### Selecting the PHP version
 
-Set `DOCKER_PHP_VERSION` in the project-root `.env` to `8.3`, `8.4`, or `8.5`. It defaults to `8.5`. Rebuild the app image after changing the value:
+Set `DOCKER_PHP_VERSION` in the project-root `.env` to `8.4`, `8.5`, or `8.6`. It defaults to `8.5`. Rebuild the app image after changing the value:
 
 ```dotenv
 DOCKER_PHP_VERSION=8.4

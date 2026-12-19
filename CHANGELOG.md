@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- **PHP 8.4 minimum.** The framework, Core, Account, Admin, and Skeleton now require PHP 8.4 or later; PHP 8.3 is no longer supported.
+
 
 ## [6.1.0](https://github.com/userfrosting/monorepo/compare/6.0.6...6.1.0) - 2026-12-19
 

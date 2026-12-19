@@ -46,7 +46,7 @@
         "mober/rememberme": "^5.1",
         "monolog/monolog": "^3.5",
         "nikic/php-parser": "^4.2.2",
-        "php": "^8.3",
+        "php": "^8.4",
         "php-di/php-di": "^7.0",
         "php-di/slim-bridge": "^3.2",
         "phpmailer/phpmailer": "^7.4",
@@ -111,11 +111,11 @@
         }
     },
     "replace": {
-        "userfrosting/framework": "6.1.0",
-        "userfrosting/sprinkle-account": "6.1.0",
-        "userfrosting/sprinkle-admin": "6.1.0",
-        "userfrosting/sprinkle-core": "6.1.0",
-        "userfrosting/userfrosting": "6.1.0"
+        "userfrosting/framework": "6.2.0",
+        "userfrosting/sprinkle-account": "6.2.0",
+        "userfrosting/sprinkle-admin": "6.2.0",
+        "userfrosting/sprinkle-core": "6.2.0",
+        "userfrosting/userfrosting": "6.2.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true

@@ -31,7 +31,7 @@
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "composer/semver": "^3.2.4",
         "doctrine/dbal": "^3.5",
         "donatj/phpuseragentparser": "^1.10",
@@ -49,7 +49,7 @@
         "slim/csrf": "^1.3",
         "slim/twig-view": "^3.0",
         "vlucas/phpdotenv": "^5.3",
-        "userfrosting/framework": "^6.1",
+        "userfrosting/framework": "^6.2",
         "userfrosting/vite-php-twig": "^1.2.0"
     },
     "require-dev": {
