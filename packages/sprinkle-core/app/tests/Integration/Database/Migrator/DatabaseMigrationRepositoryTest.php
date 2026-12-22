@@ -104,7 +104,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
         $this->assertTrue($repository->has('foobar')); // @phpstan-ignore-line
         $migration = $repository->get('foobar'); // @phpstan-ignore-line
         $this->assertSame('foobar', $migration['migration']); // @phpstan-ignore-line
-        $this->assertSame(3, (int) $migration['batch']);
+        $this->assertSame(3, $migration['batch']);
 
         // Delete Migration
         $repository->remove('foobar'); // @phpstan-ignore-line
