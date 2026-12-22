@@ -12,61 +12,65 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
 use Illuminate\Database\Capsule\Manager as Capsule;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * migrate:reset:hard Bakery Command
  * Reset the database to a clean state by dropping all table instead of
  * rollback migrations.
  */
-class MigrateResetHardCommand extends Command
+#[AsCommand(
+    name: 'migrate:reset:hard',
+    description: 'Force reset the whole database to an empty state, by dropping all tables.'
+)]
+class MigrateResetHardCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected Capsule $db;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param Capsule $db
      */
-    protected function configure(): void
+    public function __construct(protected Capsule $db)
     {
-        $this->setName('migrate:reset:hard')
-             ->setDescription('Force reset the whole database to an empty state, by dropping all tables.')
-             ->addOption('pretend', 'p', InputOption::VALUE_NONE, 'Run in "dry run" mode.')
-             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Force the operation to run without confirmation.')
-             ->addOption('database', 'd', InputOption::VALUE_REQUIRED, 'The database connection to use.');
     }
 
     /**
-     * {@inheritdoc}
+     * The `migrate:reset:hard` command.
+     * Force reset the whole database to an empty state, by dropping all tables.
+     *
+     * @param SymfonyStyle $io       SymfonyStyle helper for command input and output.
+     * @param bool         $pretend  Option: Run in "dry run" mode; Optional; default is false.
+     * @param bool         $force    Option: Force the operation to run without confirmation; Optional; default is false.
+     * @param ?string      $database Option: The database connection to use; Optional; If not provided, will use the default connection.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('Database Migration Hard Reset');
-
-        // Get options
-        $pretend = (bool) $input->getOption('pretend');
-        $force = (bool) $input->getOption('force');
-        $database = strval($input->getOption('database'));
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(shortcut: 'p', description: 'Run in "dry run" mode.')]
+        bool $pretend = false,
+        #[Option(shortcut: 'f', description: 'Force the operation to run without confirmation.')]
+        bool $force = false,
+        #[Option(shortcut: 'd', description: 'The database connection to use.')]
+        ?string $database = null,
+    ): int {
+        $io->title('Database Migration Hard Reset');
 
         // Set connection to the selected database
-        if ($database !== '') {
-            $this->io->info("Running {$this->getName()} with `$database` database connection");
+        if ($database !== null && $database !== '') {
+            $io->info("Running migrate:reset:hard with `$database` database connection");
             $this->db->getDatabaseManager()->setDefaultConnection($database);
         }
 
         // Check if the hard option is used
         if ($pretend) {
-            return $this->pretendHardReset();
+            return $this->pretendHardReset($io);
         } else {
-            return $this->performHardReset($force);
+            return $this->performHardReset($io, $force);
         }
     }
 
@@ -77,7 +81,7 @@ class MigrateResetHardCommand extends Command
      *
      * @return int Exit code
      */
-    protected function performHardReset(bool $force): int
+    protected function performHardReset(SymfonyStyle $io, bool $force): int
     {
         // Get schema Builder
         $connection = $this->db->getConnection();
@@ -88,19 +92,19 @@ class MigrateResetHardCommand extends Command
 
         // Stop if nothing to drop
         if (count($tables) === 0) {
-            $this->io->success('No tables found');
+            $io->success('No tables found');
 
-            return self::SUCCESS;
+            return Command::SUCCESS;
         }
 
-        $this->io->section('Tables to drop');
-        $this->io->listing($tables);
+        $io->section('Tables to drop');
+        $io->listing($tables);
 
         // Confirm action
         if (!$force) {
-            $this->io->warning("This will drop all existing tables from the `{$connection->getName()}` database, including some tables that might not be managed by this application. All database data will be lost! You have been warned!");
-            if (!$this->io->confirm('Do you really wish to continue ?', false)) {
-                return self::SUCCESS;
+            $io->warning("This will drop all existing tables from the `{$connection->getName()}` database, including some tables that might not be managed by this application. All database data will be lost! You have been warned!");
+            if (!$io->confirm('Do you really wish to continue ?', false)) {
+                return Command::SUCCESS;
             }
         }
 
@@ -109,7 +113,7 @@ class MigrateResetHardCommand extends Command
 
         // Drop all tables
         foreach ($tables as $table) {
-            $this->io->writeln("Dropping table `$table`...");
+            $io->writeln("Dropping table `$table`...");
 
             // Perform drop
             $builder->drop($table);
@@ -118,9 +122,9 @@ class MigrateResetHardCommand extends Command
         // Re-enable foreign key constraints
         $builder->enableForeignKeyConstraints();
 
-        $this->io->success('Hard reset successful !');
+        $io->success('Hard reset successful !');
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**
@@ -128,9 +132,9 @@ class MigrateResetHardCommand extends Command
      *
      * @return int Exit code
      */
-    protected function pretendHardReset(): int
+    protected function pretendHardReset(SymfonyStyle $io): int
     {
-        $this->io->note("Running {$this->getName()} in pretend mode");
+        $io->note('Running migrate:reset:hard in pretend mode');
 
         // Get schema Builder
         $connection = $this->db->getConnection();
@@ -141,18 +145,18 @@ class MigrateResetHardCommand extends Command
 
         // Stop if nothing to drop
         if (count($tables) === 0) {
-            $this->io->success('No tables found');
+            $io->success('No tables found');
 
-            return self::SUCCESS;
+            return Command::SUCCESS;
         }
 
         // List tables
-        $this->io->section('Tables to drop');
-        $this->io->listing($tables);
+        $io->section('Tables to drop');
+        $io->listing($tables);
 
         // Pretend drop on normal schema. Doctrine schema doesn't like pretend
         foreach ($tables as $table) {
-            $this->io->section("Dropping table `$table`...");
+            $io->section("Dropping table `$table`...");
 
             // Perform drop
             $queries = $connection->pretend(function () use ($builder, $table) {
@@ -160,9 +164,9 @@ class MigrateResetHardCommand extends Command
             });
 
             // Display information
-            $this->io->listing(array_column($queries, 'query'));
+            $io->listing(array_column($queries, 'query'));
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

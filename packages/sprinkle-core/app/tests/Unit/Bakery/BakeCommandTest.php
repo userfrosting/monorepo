@@ -41,19 +41,37 @@ class BakeCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var BakeCommand */
         $command = $ci->get(BakeCommand::class);
 
         // Run command
-        $app = new Application();
-        $app->add($command);
-        $app->add(new StubCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'bake']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new StubCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         // Assert some output
         $this->assertSame(0, $commandTester->getStatusCode());
+    }
+
+    public function testHelpIncludesAggregatedCommands(): void
+    {
+        /** @var Mockery\MockInterface&ListenerProviderInterface */
+        $listener = Mockery::mock(ListenerProviderInterface::class)
+            ->shouldReceive('getListenersForEvent')->andReturn([new BakeCommandListenerStub()])
+            ->getMock();
+        $ci = ContainerStub::create();
+        $ci->set(EventDispatcherInterface::class, new EventDispatcher($listener));
+        $ci->set(Application::class, new Application());
+
+        /** @var BakeCommand */
+        $command = $ci->get(BakeCommand::class);
+
+        $this->assertSame('This command combine the following commands : stub', $command->getHelp());
     }
 
     public function testOneCommandFails(): void
@@ -66,16 +84,18 @@ class BakeCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var BakeCommand */
         $command = $ci->get(BakeCommand::class);
 
         // Run command
-        $app = new Application();
-        $app->add($command);
-        $app->add(new StubFailCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'bake']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new StubFailCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         // Assert some output
         $this->assertSame(1, $commandTester->getStatusCode());
@@ -91,15 +111,17 @@ class BakeCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($provider);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var BakeCommand */
         $command = $ci->get(BakeCommand::class);
 
-        $app = new Application();
-        $app->add($command);
-        $app->add(new StubCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'bake']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new StubCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         $this->assertSame(0, $commandTester->getStatusCode());
         $this->assertSame(['setup:db', 'setup:mail', 'setup:csrf-secret', 'setup:uri'], array_slice($listener->commands, 0, 4));

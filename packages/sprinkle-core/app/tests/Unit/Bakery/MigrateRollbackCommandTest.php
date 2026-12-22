@@ -16,6 +16,7 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Console\Output\OutputInterface;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Bakery\MigrateRollbackCommand;
@@ -198,28 +199,12 @@ class MigrateRollbackCommandTest extends TestCase
      */
     public function testRollbackWithStepString(): void
     {
-        // Setup migrator mock
-        $migrator = Mockery::mock(Migrator::class)
-            ->shouldReceive('getMigrationsForRollback')->with(0)->once()->andReturn([])
-            ->shouldNotReceive('rollback')
-            ->getMock();
-
-        // Setup config mock
-        $config = Mockery::mock(Config::class)
-            ->shouldNotReceive('get')
-            ->getMock();
-
-        // Set mock in CI and run command
+        $this->expectException(InvalidOptionException::class);
         $ci = ContainerStub::create();
-        $ci->set(Migrator::class, $migrator);
-        $ci->set(Config::class, $config);
+        $ci->set(Migrator::class, Mockery::mock(Migrator::class));
+        $ci->set(Config::class, Mockery::mock(Config::class));
         $command = $ci->get(MigrateRollbackCommand::class);
-        $result = BakeryTester::runCommand($command, input: ['--steps' => 'two'], verbosity: OutputInterface::VERBOSITY_VERBOSE);
-
-        // Assert some output
-        $this->assertSame(0, $result->getStatusCode());
-        $this->assertStringContainsString('Rolling back 0 step(s)', $result->getDisplay());
-        $this->assertStringContainsString('Nothing to rollback', $result->getDisplay());
+        BakeryTester::runCommand($command, input: ['--steps' => 'two']);
     }
 
     public function testRollbackWithDatabase(): void

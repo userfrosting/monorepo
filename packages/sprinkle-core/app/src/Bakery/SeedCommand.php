@@ -12,58 +12,58 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
 use Illuminate\Database\Capsule\Manager as Capsule;
+use Symfony\Component\Console\Attribute\Argument;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputArgument;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Seeder\SeedRepositoryInterface;
 
-/**
- * seed Bakery Command
- * Runs SeedInterface.
- */
-class SeedCommand extends Command
+#[AsCommand(
+    name: 'seed',
+    description: 'Seed the database with records',
+    help: 'Run seeders to populate the app with default, random and/or test data.',
+)]
+class SeedCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected SeedRepositoryInterface $seeds;
-
-    #[Inject]
-    protected Config $config;
-
-    #[Inject]
-    protected Capsule $db;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param SeedRepositoryInterface $seeds
+     * @param Config                  $config
+     * @param Capsule                 $db
      */
-    protected function configure()
-    {
-        $this->setName('seed')
-             ->setDescription('Seed the database with records')
-             ->setHelp('This command runs a seed to populate the app with default, random and/or test data.')
-             ->addArgument('class', InputArgument::IS_ARRAY, 'The class name of the seeder. Separate multiple seeder with a space.')
-             ->addOption('database', 'd', InputOption::VALUE_REQUIRED, 'The database connection to use.')
-             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Force the operation to run without confirmation.');
+    public function __construct(
+        protected SeedRepositoryInterface $seeds,
+        protected Config $config,
+        protected Capsule $db,
+    ) {
     }
 
     /**
-     * {@inheritdoc}
+     * The `seed` command.
+     * Seed the database with records.
+     *
+     * @param SymfonyStyle   $io       SymfonyStyle helper for command input and output.
+     * @param class-string[] $class    The class name of the seeder. Separate multiple seeder with a space.
+     * @param ?string        $database The database connection to use.
+     * @param bool           $force    Force the operation to run without confirmation.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        return $this->seed(
-            $input->getArgument('class'),
-            $input->getOption('force'),
-            $input->getOption('database'),
-        );
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Argument(description: 'The class name of the seeder. Separate multiple seeder with a space.')]
+        array $class = [],
+        #[Option(shortcut: 'd', description: 'The database connection to use.')]
+        ?string $database = null,
+        #[Option(shortcut: 'f', description: 'Force the operation to run without confirmation.')]
+        bool $force = false,
+    ): int {
+        return $this->seed($io, $class, $force, $database);
     }
 
     /**
@@ -75,13 +75,17 @@ class SeedCommand extends Command
      *
      * @return int
      */
-    protected function seed(array $classes = [], bool $force = false, ?string $database = ''): int
-    {
-        $this->io->title('Seeder');
+    protected function seed(
+        SymfonyStyle $io,
+        array $classes = [],
+        bool $force = false,
+        ?string $database = '',
+    ): int {
+        $io->title('Seeder');
 
         // Set connection to the selected database
         if (is_string($database) && $database !== '') {
-            $this->io->info("Running {$this->getName()} with `$database` database connection");
+            $io->info("Running seed with `$database` database connection");
             $this->db->getDatabaseManager()->setDefaultConnection($database);
         }
 
@@ -91,34 +95,34 @@ class SeedCommand extends Command
 
             // Abort if no registered seeds
             if (count($list) === 0) {
-                $this->io->warning('No available seeds founds');
+                $io->warning('No available seeds founds');
 
-                return self::SUCCESS;
+                return Command::SUCCESS;
             }
 
             // Ask user to select seeds
-            $classes = $this->selectSeeds($list);
+            $classes = $this->selectSeeds($io, $list);
         }
 
         // Validate each classes
         foreach ($classes as $className) {
             if (!$this->seeds->has($className)) {
-                $this->io->error('Class is not a valid seed : ' . $className);
+                $io->error('Class is not a valid seed : ' . $className);
 
-                return self::FAILURE;
+                return Command::FAILURE;
             }
         }
 
         // Display what's about to be run
-        if ($this->config->getBool('bakery.confirm_sensitive_command', true) || $this->io->isVerbose()) {
-            $this->io->section('Seed(s) to apply');
-            $this->io->listing($classes);
+        if ($this->config->getBool('bakery.confirm_sensitive_command', true) || $io->isVerbose()) {
+            $io->section('Seed(s) to apply');
+            $io->listing($classes);
         }
 
         // Confirm action if required (for example in production mode).
         if ($this->config->getBool('bakery.confirm_sensitive_command', true) && !$force) {
-            if (!$this->io->confirm('Do you really wish to continue ?', false)) {
-                return self::SUCCESS;
+            if (!$io->confirm('Do you really wish to continue ?', false)) {
+                return Command::SUCCESS;
             }
         }
 
@@ -127,16 +131,16 @@ class SeedCommand extends Command
             try {
                 $this->seeds->get($seed)->run();
             } catch (\Exception $e) {
-                $this->io->error($e->getMessage());
+                $io->error($e->getMessage());
 
-                return self::FAILURE;
+                return Command::FAILURE;
             }
         }
 
         // Success
-        $this->io->success('Seed successful !');
+        $io->success('Seed successful !');
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**
@@ -146,11 +150,11 @@ class SeedCommand extends Command
      *
      * @return class-string[] Selected seeds
      */
-    protected function selectSeeds(array $list): array
+    protected function selectSeeds(SymfonyStyle $io, array $list): array
     {
         $question = new ChoiceQuestion('Select seed(s) to run. Multiple seeds can be selected using comma separated values', $list);
         $question->setMultiselect(true);
 
-        return $this->io->askQuestion($question);
+        return $io->askQuestion($question);
     }
 }

@@ -120,7 +120,7 @@ class SprinkleCommandsRepositoryTest extends TestCase
         $repository = new SprinkleCommandsRepository($sprinkleManager, $ci);
 
         $this->expectException(BadInstanceOfException::class);
-        $this->expectExceptionMessageIsOrContains('Bakery command class `' . $command::class . "` doesn't implement Symfony\Component\Console\Command\Command.");
+        $this->expectExceptionMessageIsOrContains('Bakery command class `' . $command::class . "` must be a callable or extend Symfony\Component\Console\Command\Command.");
         $repository->all();
     }
 }

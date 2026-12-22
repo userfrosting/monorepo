@@ -45,6 +45,18 @@ class SetupEnvCommandTest extends CoreTestCase
         $this->getContainer()->set(ResourceLocatorInterface::class, $locator);
     }
 
+    public function testHelpIncludesResolvedEnvPath(): void
+    {
+        /** @var SetupEnvCommand */
+        $command = $this->getService(SetupEnvCommand::class);
+
+        $this->assertSame(
+            'Helper command to setup environment mode. This can also be done manually by editing the <comment>' . __DIR__ . '/data/env/.env</comment> file or using global server environment variables.',
+            $command->getHelp()
+        );
+        $this->assertSame('The environment to use', $command->getDefinition()->getOption('mode')->getDescription());
+    }
+
     public function testEnvNotFound(): void
     {
         // Force locator return with Mockery

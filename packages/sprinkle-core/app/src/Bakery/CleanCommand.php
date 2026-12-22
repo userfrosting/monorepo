@@ -13,19 +13,22 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
 use UserFrosting\Sprinkle\Core\Bakery\Event\CleanCommandEvent;
 
 /**
  * Umbrella command for cache and database cleanup.
  */
+#[AsCommand(
+    name: 'clean',
+    description: 'Cleans application cache and prunes expired database records',
+)]
 final class CleanCommand extends Command
 {
-    use WithSymfonyStyle;
-
     /**
      * Commands to run during cleanup.
      *
@@ -37,7 +40,9 @@ final class CleanCommand extends Command
     ];
 
     /**
-     * @param \UserFrosting\Event\EventDispatcher $eventDispatcher
+     * Dependency injection.
+     *
+     * @param EventDispatcherInterface $eventDispatcher
      */
     public function __construct(
         protected EventDispatcherInterface $eventDispatcher
@@ -45,16 +50,25 @@ final class CleanCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     protected function configure(): void
     {
         $list = implode(', ', $this->aggregateCommands());
 
-        $this->setName('clean')
-             ->setDescription('Cleans application cache and prunes expired database records')
-             ->setHelp('This command combines the following commands: ' . $list);
+        $this->setHelp('This command combines the following commands: ' . $list);
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    /**
+     * Cleans application cache and prunes expired database records.
+     *
+     * @param InputInterface  $input  Command input.
+     * @param OutputInterface $output Command output.
+     *
+     * @return int The command exit status code.
+     */
+    public function __invoke(InputInterface $input, OutputInterface $output): int
     {
         /** @var \Symfony\Component\Console\Application */
         $application = $this->getApplication();
@@ -62,12 +76,12 @@ final class CleanCommand extends Command
         foreach ($this->aggregateCommands() as $commandName) {
             $command = $application->find($commandName);
             $result = $command->run($input, $output);
-            if ($result !== self::SUCCESS) {
+            if ($result !== Command::SUCCESS) {
                 return $result;
             }
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**
@@ -78,7 +92,7 @@ final class CleanCommand extends Command
     protected function aggregateCommands(): array
     {
         $event = new CleanCommandEvent($this->commands);
-        $event = $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event);
 
         return $event->getCommands();
     }

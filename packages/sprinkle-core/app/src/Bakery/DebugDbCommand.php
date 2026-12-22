@@ -12,48 +12,56 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
+use Illuminate\Database\Capsule\Manager as Capsule;
 use PDOException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\Bakery\Helper\DatabaseTest;
 
 /**
  * debug:db CLI tool.
  */
-class DebugDbCommand extends Command
+#[AsCommand(
+    name: 'debug:db',
+    description: 'Test the UserFrosting database connection',
+    help: 'This command provide the necessary tools to test the setup of the database credentials',
+)]
+class DebugDbCommand
 {
     use DatabaseTest;
-    use WithSymfonyStyle;
 
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param Capsule $capsule
      */
-    protected function configure(): void
+    public function __construct(protected Capsule $capsule)
     {
-        $this->setName('debug:db')
-             ->setDescription('Test the UserFrosting database connection')
-             ->setHelp('This command provide the necessary tools to test the setup of the database credentials');
     }
 
     /**
-     * {@inheritdoc}
+     * The `debug:db` command.
+     * Test the UserFrosting database connection.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Testing database connection...');
+        $io->title('Testing database connection...');
 
         try {
-            $this->testDB();
-            $this->io->success('Database connection successful');
+            $this->testDB($this->capsule);
+            $io->success('Database connection successful');
         } catch (PDOException $e) {
             $error = $e->getMessage();
-            $this->io->error($error);
+            $io->error($error);
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

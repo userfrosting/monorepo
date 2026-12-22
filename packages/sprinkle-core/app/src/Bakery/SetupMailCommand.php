@@ -13,11 +13,10 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Exception;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
 use UserFrosting\Support\DotenvEditor\DotenvEditor;
 use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
@@ -25,10 +24,14 @@ use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
 /**
  * Helper command to setup mail config in .env file.
  */
-class SetupMailCommand extends Command
+#[AsCommand(
+    name: 'setup:mail',
+    aliases: ['setup:smtp'],
+    description: 'UserFrosting Mail Configuration Wizard',
+    help: 'Helper command to setup outgoing email configuration. This can also be done manually by editing the <comment>app/.env</comment> file or using global server environment variables.',
+)]
+class SetupMailCommand
 {
-    use WithSymfonyStyle;
-
     /**
      * @var string Path to the .env file
      */
@@ -55,49 +58,61 @@ class SetupMailCommand extends Command
     private const Setup_None = 'No email support';
 
     /**
-     * Inject services.
+     * Dependency injection.
+     *
+     * @param ResourceLocatorInterface $locator
+     * @param Config                   $config
+     * @param DotenvEditor             $dotenvEditor
      */
     public function __construct(
         protected ResourceLocatorInterface $locator,
         protected Config $config,
         protected DotenvEditor $dotenvEditor,
     ) {
-        parent::__construct();
     }
 
     /**
-     * {@inheritdoc}
+     * The `setup:mail` command.
+     * UserFrosting Mail Configuration Wizard.
+     *
+     * @param SymfonyStyle $io           SymfonyStyle helper for command input and output.
+     * @param bool         $force        Option: Force setup if SMTP appears to be already configured; default is false.
+     * @param string|bool  $smtpHost     Option: The SMTP server hostname; pass false to prompt interactively.
+     * @param string|bool  $smtpUser     Option: The SMTP server user; pass false to prompt interactively.
+     * @param string|bool  $smtpPassword Option: The SMTP server password; pass false to prompt interactively.
+     * @param string|bool  $smtpPort     Option: The SMTP server port; pass false to prompt interactively.
+     * @param string|bool  $smtpAuth     Option: The SMTP server authentication; pass false to prompt interactively.
+     * @param string|bool  $smtpSecure   Option: The SMTP server security type; pass false to prompt interactively.
+     *
+     * @return int The command exit status code.
      */
-    protected function configure(): void
-    {
-        $this->setName('setup:mail')
-             ->setAliases(['setup:smtp'])
-             ->setDescription('UserFrosting Mail Configuration Wizard')
-             ->setHelp('Helper command to setup outgoing email configuration. This can also be done manually by editing the <comment>app/.env</comment> file or using global server environment variables.')
-             ->addOption('force', null, InputOption::VALUE_NONE, 'Force setup if SMTP appears to be already configured')
-             ->addOption('smtp_host', null, InputOption::VALUE_OPTIONAL, 'The SMTP server hostname')
-             ->addOption('smtp_user', null, InputOption::VALUE_OPTIONAL, 'The SMTP server user')
-             ->addOption('smtp_password', null, InputOption::VALUE_OPTIONAL, 'The SMTP server password')
-             ->addOption('smtp_port', null, InputOption::VALUE_OPTIONAL, 'The SMTP server port')
-             ->addOption('smtp_auth', null, InputOption::VALUE_OPTIONAL, 'The SMTP server authentication')
-             ->addOption('smtp_secure', null, InputOption::VALUE_OPTIONAL, 'The SMTP server security type');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(description: 'Force setup if SMTP appears to be already configured')]
+        bool $force = false,
+        #[Option(name: 'smtp_host', description: 'The SMTP server hostname')]
+        string|bool $smtpHost = false,
+        #[Option(name: 'smtp_user', description: 'The SMTP server user')]
+        string|bool $smtpUser = false,
+        #[Option(name: 'smtp_password', description: 'The SMTP server password')]
+        string|bool $smtpPassword = false,
+        #[Option(name: 'smtp_port', description: 'The SMTP server port')]
+        string|bool $smtpPort = false,
+        #[Option(name: 'smtp_auth', description: 'The SMTP server authentication')]
+        string|bool $smtpAuth = false,
+        #[Option(name: 'smtp_secure', description: 'The SMTP server security type')]
+        string|bool $smtpSecure = false,
+    ): int {
         // Display header,
-        $this->io->title("UserFrosting's Mail Setup Wizard");
+        $io->title("UserFrosting's Mail Setup Wizard");
 
         // Get env file path
         try {
             $envPath = $this->getEnvPath();
         } catch (Exception $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Get an instance of the DotenvEditor, then save to make sure empty
@@ -106,76 +121,78 @@ class SetupMailCommand extends Command
         $this->dotenvEditor->save();
 
         // Display config in verbose mode
-        if ($this->io->isVerbose()) {
-            $this->displayConfig();
+        if ($io->isVerbose()) {
+            $this->displayConfig($io);
         }
 
         // Get command options
-        $force = (bool) $input->getOption('force');
-
         // Check if db is already setup
         if ($force === false && $this->isSmtpConfigured()) {
-            $this->io->note('Mail appears to be already setup in .env file. Use the `php bakery setup:mail --force` command to run setup again.');
+            $io->note('Mail appears to be already setup in .env file. Use the `php bakery setup:mail --force` command to run setup again.');
 
-            return self::SUCCESS;
+            return Command::SUCCESS;
         }
 
         // There may be some custom config or global env values defined on the server.
         // We'll check for that and ask for confirmation in this case.
         if ($this->compareEnvToConfig()) {
-            $this->io->warning("Current mail configuration from config service differ from the configuration defined in `$envPath`. Configuration might not use environment variables, or a global system environment variables might be defined. It might not be required to setup mail again.");
+            $io->warning("Current mail configuration from config service differ from the configuration defined in `$envPath`. Configuration might not use environment variables, or a global system environment variables might be defined. It might not be required to setup mail again.");
 
-            if (!$this->io->confirm('Continue with mail setup?', false)) {
-                return self::SUCCESS;
+            if (!$io->confirm('Continue with mail setup?', false)) {
+                return Command::SUCCESS;
             }
         }
 
         // Display debug data in verbose mode.
-        if ($this->io->isVerbose()) {
-            $this->io->note("Mail configuration and SMTP credentials will be saved in `{$envPath}`");
+        if ($io->isVerbose()) {
+            $io->note("Mail configuration and SMTP credentials will be saved in `{$envPath}`");
         }
 
         // Ask for SMTP info
-        $params = $this->askForMailMethod($input);
+        $options = [
+            'smtp_host'     => $smtpHost,
+            'smtp_user'     => $smtpUser,
+            'smtp_password' => $smtpPassword,
+            'smtp_port'     => $smtpPort,
+            'smtp_auth'     => $smtpAuth,
+            'smtp_secure'   => $smtpSecure,
+        ];
+        $params = $this->askForMailMethod($io, $options);
 
         // Time to save
-        $this->io->section('Saving data');
+        $io->section('Saving data');
         foreach ($params as $key => $value) {
             $this->dotenvEditor->setKey($key, $value);
         }
         $this->dotenvEditor->save();
 
         // Success
-        $this->io->success("Mail configuration saved to `$envPath`.\nYou can test outgoing mail using `test:mail` command.");
+        $io->success("Mail configuration saved to `$envPath`.\nYou can test outgoing mail using `test:mail` command.");
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**
      * Ask with setup method to use.
      *
-     * @param InputInterface $input
+     * @param array<string, string|bool> $options
      *
      * @return array<string, string> The SMTP connection info
      */
-    protected function askForMailMethod(InputInterface $input): array
+    protected function askForMailMethod(SymfonyStyle $io, array $options): array
     {
         // If the user defined any of the command argument, skip right to SMTP method
-        if (($input->getOption('smtp_host') !== null && $input->getOption('smtp_host') !== '') ||
-            ($input->getOption('smtp_user') !== null && $input->getOption('smtp_user') !== '') ||
-            ($input->getOption('smtp_password') !== null && $input->getOption('smtp_password') !== '') ||
-            ($input->getOption('smtp_port') !== null && $input->getOption('smtp_port') !== '') ||
-            ($input->getOption('smtp_auth') !== null && $input->getOption('smtp_auth') !== '') ||
-            ($input->getOption('smtp_secure') !== null && $input->getOption('smtp_secure') !== '')
-        ) {
-            return $this->askForSmtp($input);
+        foreach ($options as $option) {
+            if (is_string($option) && $option !== '') {
+                return $this->askForSmtp($io, $options);
+            }
         }
 
         // Display nice explanation and ask which method to use
-        $this->io->write("In order to send registration emails, UserFrosting requires an outgoing mail server. When using UserFrosting in a production environment, a SMTP server should be used. A Gmail account or native mail command can be used when on a local dev environment. You can also choose to not setup an outgoing mail server at the moment, but account registration won't work. You can always re-run this command using the `--force` option or edit the configuration if you have problems sending email later.");
+        $io->write("In order to send registration emails, UserFrosting requires an outgoing mail server. When using UserFrosting in a production environment, a SMTP server should be used. A Gmail account or native mail command can be used when on a local dev environment. You can also choose to not setup an outgoing mail server at the moment, but account registration won't work. You can always re-run this command using the `--force` option or edit the configuration if you have problems sending email later.");
 
         // Ask which method to use
-        $choice = $this->io->choice('Select setup method', [
+        $choice = $io->choice('Select setup method', [
             self::Setup_SMTP,
             self::Setup_Gmail,
             self::Setup_Native,
@@ -184,44 +201,44 @@ class SetupMailCommand extends Command
 
         // @phpstan-ignore-next-line : $choice can only be one of the choices above, no need for default.
         return match ($choice) {
-            self::Setup_SMTP   => $this->askForSmtp($input),
-            self::Setup_Gmail  => $this->askForGmail($input),
-            self::Setup_Native => $this->askForNative($input),
-            self::Setup_None   => $this->askForNone($input),
+            self::Setup_SMTP   => $this->askForSmtp($io, $options),
+            self::Setup_Gmail  => $this->askForGmail($io, $options),
+            self::Setup_Native => $this->askForNative($io, $options),
+            self::Setup_None   => $this->askForNone($io, $options),
         };
     }
 
     /**
      * Ask for SMTP credential.
      *
-     * @param InputInterface $input Command arguments
+     * @param array<string, string|bool> $options Command options
      *
      * @return array<string, string> The SMTP connection info
      */
-    protected function askForSmtp(InputInterface $input): array
+    protected function askForSmtp(SymfonyStyle $io, array $options): array
     {
         // Get options
-        $host = $input->getOption('smtp_host');
-        $user = $input->getOption('smtp_user');
-        $password = $input->getOption('smtp_password');
-        $port = $input->getOption('smtp_port');
-        $auth = $input->getOption('smtp_auth');
-        $secure = $input->getOption('smtp_secure');
+        $host = is_string($options['smtp_host']) ? $options['smtp_host'] : '';
+        $user = is_string($options['smtp_user']) ? $options['smtp_user'] : '';
+        $password = is_string($options['smtp_password']) ? $options['smtp_password'] : '';
+        $port = is_string($options['smtp_port']) ? $options['smtp_port'] : '';
+        $auth = is_string($options['smtp_auth']) ? $options['smtp_auth'] : '';
+        $secure = is_string($options['smtp_secure']) ? $options['smtp_secure'] : '';
 
         // Validate options, if not set, ask for them// Ask for the smtp values now
-        $host = ($host !== null && $host !== '') ? $host : $this->io->ask('SMTP Server Host', 'host.example.com');
-        $user = ($user !== null && $user !== '') ? $user : $this->io->ask('SMTP Server User', 'relay@example.com');
-        $password = ($password !== null && $password !== '') ? $password : $this->io->askHidden('SMTP Server Password', function ($password) {
+        $host = ($host !== '') ? $host : $io->ask('SMTP Server Host', 'host.example.com');
+        $user = ($user !== '') ? $user : $io->ask('SMTP Server User', 'relay@example.com');
+        $password = ($password !== '') ? $password : $io->askHidden('SMTP Server Password', function ($password) {
             // Use custom validator to accept empty password
             return $password;
         });
-        $port = ($port !== null && $port !== '') ? $port : $this->io->ask('SMTP Server Port', '587');
-        $auth = ($auth !== null && $auth !== '') ? $auth : $this->io->confirm('SMTP Server Authentication', true);
-        $secure = ($secure !== null && $secure !== '') ? $secure : $this->io->choice('SMTP Server Security type', ['tls', 'ssl', 'Other...'], 'tls');
+        $port = ($port !== '') ? $port : $io->ask('SMTP Server Port', '587');
+        $auth = ($auth !== '') ? $auth : $io->confirm('SMTP Server Authentication', true);
+        $secure = ($secure !== '') ? $secure : $io->choice('SMTP Server Security type', ['tls', 'ssl', 'Other...'], 'tls');
 
         // Ask for custom input if 'other' was chosen
         if ($secure === 'Other...') {
-            $secure = $this->io->ask('Enter custom SMTP Server Security type');
+            $secure = $io->ask('Enter custom SMTP Server Security type');
         }
 
         return [
@@ -238,19 +255,19 @@ class SetupMailCommand extends Command
     /**
      * Ask for Gmail.
      *
-     * @param InputInterface $input Command arguments
+     * @param array<string, string|bool> $options Command options
      *
      * @return array<string, string> The SMTP connection info
      */
-    protected function askForGmail(InputInterface $input): array
+    protected function askForGmail(SymfonyStyle $io, array $options): array
     {
         // Get options
-        $user = $input->getOption('smtp_user');
-        $password = $input->getOption('smtp_password');
+        $user = is_string($options['smtp_user']) ? $options['smtp_user'] : '';
+        $password = is_string($options['smtp_password']) ? $options['smtp_password'] : '';
 
         // Validate options, if not set, ask for them
-        $user = (is_string($user)) ? $user : $this->io->ask('Your full Gmail (e.g. example@gmail.com)');
-        $password = (is_string($password)) ? $password : $this->io->askHidden('Your Gmail password', function ($password) {
+        $user = ($user !== '') ? $user : $io->ask('Your full Gmail (e.g. example@gmail.com)');
+        $password = ($password !== '') ? $password : $io->askHidden('Your Gmail password', function ($password) {
             // Use custom validator to accept empty password
             return $password;
         });
@@ -266,16 +283,16 @@ class SetupMailCommand extends Command
     /**
      * Process the "native mail" setup option.
      *
-     * @param InputInterface $input
+     * @param array<string, string|bool> $options
      *
      * @return array<string, string> The SMTP connection info
      */
-    protected function askForNative(InputInterface $input): array
+    protected function askForNative(SymfonyStyle $io, array $options): array
     {
         // Display big warning and confirmation
-        $this->io->warning('Native mail function should only be used locally, inside containers or for development purposes.');
+        $io->warning('Native mail function should only be used locally, inside containers or for development purposes.');
 
-        if ($this->io->confirm('Continue ?', false)) {
+        if ($io->confirm('Continue ?', false)) {
             return [
                 'MAIL_MAILER'   => 'mail',
                 'SMTP_HOST'     => '',
@@ -286,23 +303,23 @@ class SetupMailCommand extends Command
                 'SMTP_SECURE'   => '',
             ];
         } else {
-            return $this->askForMailMethod($input);
+            return $this->askForMailMethod($io, $options);
         }
     }
 
     /**
      * Process the "no email support" setup option.
      *
-     * @param InputInterface $input
+     * @param array<string, string|bool> $options
      *
      * @return array<string, string> The SMTP connection info
      */
-    protected function askForNone(InputInterface $input): array
+    protected function askForNone(SymfonyStyle $io, array $options): array
     {
         // Display big warning and confirmation
-        $this->io->warning("By not setting up any outgoing mail server, public account registration won't work.");
+        $io->warning("By not setting up any outgoing mail server, public account registration won't work.");
 
-        if ($this->io->confirm('Continue ?', false)) {
+        if ($io->confirm('Continue ?', false)) {
             return [
                 'MAIL_MAILER'   => 'smtp',
                 'SMTP_HOST'     => '',
@@ -313,7 +330,7 @@ class SetupMailCommand extends Command
                 'SMTP_SECURE'   => '',
             ];
         } else {
-            return $this->askForMailMethod($input);
+            return $this->askForMailMethod($io, $options);
         }
     }
 
@@ -385,9 +402,9 @@ class SetupMailCommand extends Command
     /**
      * Display current mail config, comparing the config file to the .env file.
      */
-    protected function displayConfig(): void
+    protected function displayConfig(SymfonyStyle $io): void
     {
-        $this->io->section('Current Configuration');
+        $io->section('Current Configuration');
 
         // Get keys
         $env = [
@@ -403,7 +420,7 @@ class SetupMailCommand extends Command
         // Format Password from env & config for display
         $password = (is_string($this->config->get('mail.password')) && $this->config->get('mail.password') !== '') ? '*********' : '';
 
-        $this->io->table(['Param', 'Config', 'Env'], [
+        $io->table(['Param', 'Config', 'Env'], [
             ['MAILER', $this->config->get('mail.mailer'), $env['MAIL_MAILER']],
             ['HOST', $this->config->get('mail.host'), $env['SMTP_HOST']],
             ['USERNAME', $this->config->get('mail.username'), $env['SMTP_USER']],

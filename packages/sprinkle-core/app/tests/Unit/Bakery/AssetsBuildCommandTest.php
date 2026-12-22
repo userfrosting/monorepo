@@ -23,7 +23,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
-use UserFrosting\Bakery\WithSymfonyStyle;
 use UserFrosting\Event\EventDispatcher;
 use UserFrosting\Sprinkle\Core\Bakery\AssetsBuildCommand;
 use UserFrosting\Sprinkle\Core\Bakery\Event\AssetsBuildCommandEvent;
@@ -47,16 +46,18 @@ class AssetsBuildCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var AssetsBuildCommand */
         $command = $ci->get(AssetsBuildCommand::class);
 
         // Run command
-        $app = new Application();
-        $app->add($command);
-        $app->add(new AssetsStubCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'assets:build']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new AssetsStubCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         // Assert some output
         $this->assertSame(0, $commandTester->getStatusCode());
@@ -73,16 +74,18 @@ class AssetsBuildCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var AssetsBuildCommand */
         $command = $ci->get(AssetsBuildCommand::class);
 
         // Run command
-        $app = new Application();
-        $app->add($command);
-        $app->add(new AssetsStubFailCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'assets:build']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new AssetsStubFailCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         // Assert some output
         $this->assertSame(1, $commandTester->getStatusCode());
@@ -99,22 +102,24 @@ class AssetsBuildCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var AssetsBuildCommand */
-        $command = $ci->get(AssetsAcceptParamStubCommand::class);
+        $command = $ci->get(AssetsBuildCommand::class);
 
         // Run command
-        $app = new Application();
-        $app->add($command);
-        $app->add(new AssetsStubCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'assets:build']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new AssetsAcceptParamStubCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         // Assert some output
         $this->assertSame(1, $commandTester->getStatusCode());
 
-        // Start again, with the param
-        $commandTester->execute(['command' => 'assets:build', '--watch' => true, '--production' => true]);
+        // Start again, with the production option
+        $commandTester->execute(['--production' => true]);
         $this->assertSame(0, $commandTester->getStatusCode());
     }
 }
@@ -145,8 +150,6 @@ class AssetsBuildCommandListenerStubParam
 
 class AssetsStubCommand extends Command
 {
-    use WithSymfonyStyle;
-
     protected function configure(): void
     {
         $this->setName('stub');
@@ -154,7 +157,8 @@ class AssetsStubCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->io->write('SUCCESS');
+        $io = new \Symfony\Component\Console\Style\SymfonyStyle($input, $output);
+        $io->write('SUCCESS');
 
         return self::SUCCESS;
     }
@@ -172,9 +176,8 @@ class AssetsAcceptParamStubCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $production = (bool) $input->getOption('production');
-        $watch = (bool) $input->getOption('watch');
 
-        if ($production && $watch) {
+        if ($production) {
             return self::SUCCESS;
         } else {
             return self::FAILURE;
@@ -184,8 +187,6 @@ class AssetsAcceptParamStubCommand extends Command
 
 class AssetsStubFailCommand extends Command
 {
-    use WithSymfonyStyle;
-
     protected function configure(): void
     {
         $this->setName('fail');
@@ -193,7 +194,8 @@ class AssetsStubFailCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->io->write('FAILURE');
+        $io = new \Symfony\Component\Console\Style\SymfonyStyle($input, $output);
+        $io->write('FAILURE');
 
         return self::FAILURE;
     }

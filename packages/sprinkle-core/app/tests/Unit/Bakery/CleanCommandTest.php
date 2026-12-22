@@ -40,17 +40,35 @@ class CleanCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var CleanCommand */
         $command = $ci->get(CleanCommand::class);
 
-        $app = new Application();
-        $app->add($command);
-        $app->add(new StubCleanCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'clean']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new StubCleanCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         $this->assertSame(0, $commandTester->getStatusCode());
+    }
+
+    public function testHelpIncludesAggregatedCommands(): void
+    {
+        /** @var Mockery\MockInterface&ListenerProviderInterface */
+        $listener = Mockery::mock(ListenerProviderInterface::class)
+            ->shouldReceive('getListenersForEvent')->andReturn([new CleanCommandListenerStub()])
+            ->getMock();
+        $ci = ContainerStub::create();
+        $ci->set(EventDispatcherInterface::class, new EventDispatcher($listener));
+        $ci->set(Application::class, new Application());
+
+        /** @var CleanCommand */
+        $command = $ci->get(CleanCommand::class);
+
+        $this->assertSame('This command combines the following commands: stub', $command->getHelp());
     }
 
     public function testSubcommandFailureStopsCleanup(): void
@@ -62,15 +80,17 @@ class CleanCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
         /** @var CleanCommand */
         $command = $ci->get(CleanCommand::class);
 
-        $app = new Application();
-        $app->add($command);
-        $app->add(new StubFailCleanCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'clean']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new StubFailCleanCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         $this->assertSame(1, $commandTester->getStatusCode());
     }

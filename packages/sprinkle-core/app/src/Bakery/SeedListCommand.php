@@ -12,47 +12,49 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\Seeder\SeedRepositoryInterface;
 
 /**
  * seed Bakery Command
  * Perform a database seed.
  */
-class SeedListCommand extends Command
+#[AsCommand(
+    name: 'seed:list',
+    description: 'List all seeds available',
+    help: 'This command returns a list of seeds that can be called using the `seed` command.',
+)]
+class SeedListCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected SeedRepositoryInterface $seeds;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param SeedRepositoryInterface $seeds
      */
-    protected function configure()
+    public function __construct(protected SeedRepositoryInterface $seeds)
     {
-        $this->setName('seed:list')
-             ->setDescription('List all seeds available')
-             ->setHelp('This command returns a list of seeds that can be called using the `seed` command.');
     }
 
     /**
-     * {@inheritdoc}
+     * The `seed:list` command.
+     * List all seeds available.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Seeds List');
+        $io->title('Seeds List');
         $seeds = $this->seeds->list();
         if (count($seeds) === 0) {
-            $this->io->note('No seeds founds');
+            $io->note('No seeds founds');
         } else {
-            $this->io->listing($seeds);
+            $io->listing($seeds);
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

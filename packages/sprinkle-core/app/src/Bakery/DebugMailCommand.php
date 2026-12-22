@@ -12,48 +12,47 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\TableSeparator;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
 
 /**
- * debug:mail CLI tool.
+ * The `debug:mail` command.
+ * CLI tool to display Mail Configuration.
  */
-class DebugMailCommand extends Command
+#[AsCommand(
+    name: 'debug:mail',
+    aliases: ['debug:smtp'],
+    description: 'Display Mail Configuration'
+)]
+class DebugMailCommand
 {
-    use WithSymfonyStyle;
-
     /**
-     * Inject services.
+     * Dependency injection.
+     *
+     * @param Config $config
      */
     public function __construct(
         protected Config $config,
     ) {
-        parent::__construct();
     }
 
     /**
-     * {@inheritdoc}
+     * The `debug:mail` command.
+     * Display Mail Configuration.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function configure(): void
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->setName('debug:mail')
-             ->setAliases(['debug:smtp'])
-             ->setDescription('Display Mail Configuration');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('Mail Configuration');
+        $io->title('Mail Configuration');
 
         // Display database info
-        $this->io->definitionList(
+        $io->definitionList(
             ['From Email'   => $this->config->get('address_book.admin.email')],
             ['From Name'    => $this->config->get('address_book.admin.name')],
             new TableSeparator(),
@@ -66,8 +65,8 @@ class DebugMailCommand extends Command
             ['SECURE'       => $this->config->get('mail.secure')],
         );
 
-        $this->io->info('This command does not test the mail connection. It only display the current configuration. Use the `mail:test` command to test the connection.');
+        $io->info('This command does not test the mail connection. It only display the current configuration. Use the `mail:test` command to test the connection.');
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

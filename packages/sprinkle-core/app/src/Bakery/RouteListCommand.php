@@ -12,72 +12,83 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\Util\RouteList;
 
-/**
- * route:list Bakery Command
- * Generate a list all registered routes.
- */
-class RouteListCommand extends Command
+#[AsCommand(
+    name: 'route:list',
+    description: 'Generate a list of all registered routes'
+)]
+class RouteListCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected RouteList $routeList;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param RouteList $routeList
      */
-    protected function configure(): void
+    public function __construct(protected RouteList $routeList)
     {
-        $this->setName('route:list')
-             ->setDescription('Generate a list all registered routes')
-             ->addOption('method', null, InputOption::VALUE_REQUIRED, 'Filter the routes by method.')
-             ->addOption('name', null, InputOption::VALUE_REQUIRED, 'Filter the routes by name.')
-             ->addOption('uri', null, InputOption::VALUE_REQUIRED, 'Filter the routes by uri.')
-             ->addOption('action', null, InputOption::VALUE_REQUIRED, 'Filter the routes by action.')
-             ->addOption('reverse', 'r', InputOption::VALUE_NONE, 'Reverse the ordering of the routes.')
-             ->addOption('sort', null, InputOption::VALUE_REQUIRED, 'The column (method, uri, name, action) to sort by.', 'uri');
     }
 
     /**
-     * {@inheritdoc}
+     * The `route:list` command.
+     * Generate a list of all registered routes.
+     *
+     * @param SymfonyStyle $io      SymfonyStyle helper for command input and output.      SymfonyStyle helper for command input and output.
+     * @param ?string      $method  Option: Filter the routes by method.
+     * @param ?string      $name    Option: Filter the routes by name.
+     * @param ?string      $uri     Option: Filter the routes by uri.
+     * @param ?string      $action  Option: Filter the routes by action.
+     * @param bool         $reverse Option: Reverse the ordering of the routes.
+     * @param string       $sort    Option: The column (method, uri, name, action) to sort by.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('Registered Routes');
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(description: 'Filter the routes by method.')]
+        ?string $method = null,
+        #[Option(description: 'Filter the routes by name.')]
+        ?string $name = null,
+        #[Option(description: 'Filter the routes by uri.')]
+        ?string $uri = null,
+        #[Option(description: 'Filter the routes by action.')]
+        ?string $action = null,
+        #[Option(shortcut: 'r', description: 'Reverse the ordering of the routes.')]
+        bool $reverse = false,
+        #[Option(description: 'The column (method, uri, name, action) to sort by.')]
+        string $sort = 'uri',
+    ): int {
+        $io->title('Registered Routes');
 
         try {
             $routes = $this->routeList->get(
-                $input->getOption('method'),
-                $input->getOption('name'),
-                $input->getOption('uri'),
-                $input->getOption('action'),
-                $input->getOption('reverse'),
-                $input->getOption('sort'),
+                $method,
+                $name,
+                $uri,
+                $action,
+                $reverse,
+                $sort,
             );
         } catch (\Exception $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Display error if no routes
         if (count($routes) === 0) {
-            $this->io->warning('No routes found.');
+            $io->warning('No routes found.');
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Display routes
-        $this->io->table(['Method', 'URI', 'Name', 'Action'], $routes);
+        $io->table(['Method', 'URI', 'Name', 'Action'], $routes);
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

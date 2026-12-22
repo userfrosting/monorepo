@@ -12,11 +12,17 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Account\Bakery;
 
-use DI\Attribute\Inject;
-use Symfony\Component\Console\Command\Command;
+use Illuminate\Database\Capsule\Manager as Capsule;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
+use UserFrosting\Fortress\Transformer\RequestDataTransformer;
+use UserFrosting\Fortress\Validator\ServerSideValidator;
+use UserFrosting\I18n\Translator;
 use UserFrosting\Sprinkle\Account\Bakery\Exception\BakeryNote;
 use UserFrosting\Sprinkle\Account\Database\Models\Group;
+use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Permission;
 use UserFrosting\Sprinkle\Account\Database\Models\Role;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
@@ -24,37 +30,77 @@ use UserFrosting\Sprinkle\Account\Database\Seeds\DefaultGroups;
 use UserFrosting\Sprinkle\Account\Database\Seeds\DefaultPermissions;
 use UserFrosting\Sprinkle\Account\Database\Seeds\DefaultRoles;
 use UserFrosting\Sprinkle\Account\Database\Seeds\UpdatePermissions;
+use UserFrosting\Sprinkle\Account\Log\ActivityRecorderInterface;
+use UserFrosting\Sprinkle\Account\Validators\UserValidation;
+use UserFrosting\Sprinkle\Core\Database\Migrator\MigrationRepositoryInterface;
 
 /**
  * Create root user CLI command. Same as CreateUser, but will abort if the root user already exists.
  * This allows to add this command to the bake command.
  */
+#[AsCommand(
+    name: 'create:admin-user',
+    description: 'Create a new admin (root) user.'
+)]
 class CreateAdminUser extends CreateUser
 {
     /** @var string The command name */
-    protected string $commandName = 'create:admin-user';
-
-    /** @var string The command name */
     protected string $commandTitle = 'Creating new admin (root) user';
 
-    #[Inject]
-    protected DefaultGroups $defaultGroups;
-
-    #[Inject]
-    protected DefaultPermissions $defaultPermissions;
-
-    #[Inject]
-    protected UpdatePermissions $updatePermissions;
-
-    #[Inject]
-    protected DefaultRoles $defaultRoles;
+    /**
+     * Dependency injection.
+     *
+     * @param MigrationRepositoryInterface $repository
+     * @param UserValidation               $userValidation
+     * @param UserInterface                $userModel
+     * @param EventDispatcherInterface     $eventDispatcher
+     * @param ActivityRecorderInterface    $logger
+     * @param Capsule                      $capsule
+     * @param Config                       $config
+     * @param Translator                   $translator
+     * @param RequestDataTransformer       $transformer
+     * @param ServerSideValidator          $validator
+     * @param DefaultGroups                $defaultGroups
+     * @param DefaultPermissions           $defaultPermissions
+     * @param UpdatePermissions            $updatePermissions
+     * @param DefaultRoles                 $defaultRoles
+     */
+    public function __construct(
+        MigrationRepositoryInterface $repository,
+        UserValidation $userValidation,
+        UserInterface $userModel,
+        EventDispatcherInterface $eventDispatcher,
+        ActivityRecorderInterface $logger,
+        Capsule $capsule,
+        Config $config,
+        Translator $translator,
+        RequestDataTransformer $transformer,
+        ServerSideValidator $validator,
+        protected DefaultGroups $defaultGroups,
+        protected DefaultPermissions $defaultPermissions,
+        protected UpdatePermissions $updatePermissions,
+        protected DefaultRoles $defaultRoles,
+    ) {
+        parent::__construct(
+            $repository,
+            $userValidation,
+            $userModel,
+            $eventDispatcher,
+            $logger,
+            $capsule,
+            $config,
+            $translator,
+            $transformer,
+            $validator,
+        );
+    }
 
     /**
      * {@inheritdoc}
      */
-    protected function validateRequirements(): void
+    protected function validateRequirements(SymfonyStyle $io): void
     {
-        parent::validateRequirements();
+        parent::validateRequirements($io);
 
         // Make sure that there are no users currently in the user table
         // We setup the root account here so it can be done independent of the version check
@@ -65,15 +111,15 @@ class CreateAdminUser extends CreateUser
 
         // Run seeds if needed
         if (Group::count() === 0) {
-            $this->io->note('Running default groups seed...');
+            $io->note('Running default groups seed...');
             $this->defaultGroups->run();
         }
         if (Role::count() === 0) {
-            $this->io->note('Running default roles seed...');
+            $io->note('Running default roles seed...');
             $this->defaultRoles->run();
         }
         if (Permission::count() === 0) {
-            $this->io->note('Running default permissions seed...');
+            $io->note('Running default permissions seed...');
             $this->defaultPermissions->run();
             $this->updatePermissions->run();
         }

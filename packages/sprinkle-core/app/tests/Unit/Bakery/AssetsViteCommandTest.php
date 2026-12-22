@@ -36,6 +36,20 @@ class AssetsViteCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
+    public function testHelp(): void
+    {
+        $command = new AssetsViteCommand(
+            Mockery::mock(NodeVersionValidator::class),
+            Mockery::mock(NpmVersionValidator::class),
+            Mockery::mock(Config::class),
+        );
+
+        $this->assertStringContainsString(
+            'This command run <info>Vite</info>, using the config defined in <info>vite.config.js</info>.',
+            $command->getHelp()
+        );
+    }
+
     public function testCommand(): void
     {
         // Mock built-in function from main class

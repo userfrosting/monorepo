@@ -13,22 +13,26 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
 use UserFrosting\Sprinkle\Core\Bakery\Event\SetupCommandEvent;
 
 /**
  * Setup wizard CLI Tools.
  * Umbrella command used to run multiple setup sub-commands at once.
  */
+#[AsCommand(
+    name: 'setup',
+    description: 'UserFrosting Configuration Wizard',
+)]
 final class SetupCommand extends Command
 {
-    use WithSymfonyStyle;
-
     /**
-     * @param \UserFrosting\Event\EventDispatcher $eventDispatcher
+     * Dependency injection.
+     *
+     * @param EventDispatcherInterface $eventDispatcher
      */
     public function __construct(
         protected EventDispatcherInterface $eventDispatcher
@@ -37,15 +41,13 @@ final class SetupCommand extends Command
     }
 
     /**
-     * {@inheritdoc}
+     * {@inheritDoc}
      */
     protected function configure(): void
     {
         $list = implode(', ', $this->aggregateCommands());
 
-        $this->setName('setup')
-             ->setDescription('UserFrosting Configuration Wizard')
-             ->setHelp('This command combine the following commands : ' . $list);
+        $this->setHelp('This command combine the following commands : ' . $list);
     }
 
     /**
@@ -59,9 +61,15 @@ final class SetupCommand extends Command
     ];
 
     /**
-     * {@inheritdoc}
+     * The `setup` command.
+     * UserFrosting Configuration Wizard.
+     *
+     * @param InputInterface  $input  Command input.
+     * @param OutputInterface $output Command output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(InputInterface $input, OutputInterface $output): int
     {
         /** @var \Symfony\Component\Console\Application */
         $application = $this->getApplication();
@@ -71,7 +79,7 @@ final class SetupCommand extends Command
             $command->run($input, $output);
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**
@@ -82,7 +90,7 @@ final class SetupCommand extends Command
     protected function aggregateCommands(): array
     {
         $event = new SetupCommandEvent($this->commands);
-        $event = $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event);
 
         return $event->getCommands();
     }

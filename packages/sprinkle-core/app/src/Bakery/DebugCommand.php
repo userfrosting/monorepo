@@ -13,20 +13,23 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
 use UserFrosting\Sprinkle\Core\Bakery\Event\DebugCommandEvent;
 use UserFrosting\Sprinkle\Core\Bakery\Event\DebugVerboseCommandEvent;
 
 /**
  * Debug CLI tool.
  */
+#[AsCommand(
+    name: 'debug',
+    description: 'Test the UserFrosting installation and database setup',
+    help: 'This command is used to check if the various dependencies of UserFrosting are met and display useful debugging information. \nIf any error occurs, check out the online documentation for more info about that error. \nThis command also provide the necessary tools to test the setup of the database credentials',
+)]
 class DebugCommand extends Command
 {
-    use WithSymfonyStyle;
-
     /**
      * @var string[] Commands to run
      */
@@ -48,9 +51,9 @@ class DebugCommand extends Command
     ];
 
     /**
-     * Inject dependencies.
+     * Dependency injection.
      *
-     * @param \UserFrosting\Event\EventDispatcher $eventDispatcher
+     * @param EventDispatcherInterface $eventDispatcher
      */
     public function __construct(
         protected EventDispatcherInterface $eventDispatcher,
@@ -59,19 +62,15 @@ class DebugCommand extends Command
     }
 
     /**
-     * {@inheritdoc}
+     * The `debug` command.
+     * Test the UserFrosting installation and database setup.
+     *
+     * @param InputInterface  $input  Command input.
+     * @param OutputInterface $output Command output.
+     *
+     * @return int The command exit status code.
      */
-    protected function configure(): void
-    {
-        $this->setName('debug')
-             ->setDescription('Test the UserFrosting installation and database setup')
-             ->setHelp("This command is used to check if the various dependencies of UserFrosting are met and display useful debugging information. \nIf any error occurs, check out the online documentation for more info about that error. \nThis command also provide the necessary tools to test the setup of the database credentials");
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(InputInterface $input, OutputInterface $output): int
     {
         /** @var \Symfony\Component\Console\Application */
         $application = $this->getApplication();
@@ -82,14 +81,14 @@ class DebugCommand extends Command
             $command = $application->find($commandName);
             $result = $command->run($input, $output);
 
-            if ($result !== self::SUCCESS) {
+            if ($result !== Command::SUCCESS) {
                 return $result;
             }
         }
 
         // Show child debug commands on verbose mode
         // Failed verbose command won't fail the main command
-        if ($this->io->isVerbose()) {
+        if ($output->isVerbose()) {
             // Run the associated commands
             foreach ($this->aggregateVerboseCommands() as $commandName) {
                 $command = $application->find($commandName);
@@ -98,7 +97,7 @@ class DebugCommand extends Command
         }
 
         // Command return success
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**
@@ -109,7 +108,7 @@ class DebugCommand extends Command
     protected function aggregateCommands(): array
     {
         $event = new DebugCommandEvent($this->commands);
-        $event = $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event);
 
         return $event->getCommands();
     }
@@ -122,7 +121,7 @@ class DebugCommand extends Command
     protected function aggregateVerboseCommands(): array
     {
         $event = new DebugVerboseCommandEvent($this->verboseCommands);
-        $event = $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event);
 
         return $event->getCommands();
     }

@@ -35,6 +35,19 @@ class AssetsInstallCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
+    public function testHelp(): void
+    {
+        $command = new AssetsInstallCommand(
+            Mockery::mock(NodeVersionValidator::class),
+            Mockery::mock(NpmVersionValidator::class),
+        );
+
+        $this->assertStringContainsString(
+            'This command will <info>install</info> npm dependencies defined in <info>package.json</info>.',
+            $command->getHelp()
+        );
+    }
+
     public function testCommand(): void
     {
         // Mock built-in function from main class

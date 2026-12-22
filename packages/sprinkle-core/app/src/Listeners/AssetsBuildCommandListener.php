@@ -48,8 +48,8 @@ class AssetsBuildCommandListener
      */
     protected function getViteCommands(): array
     {
-        // Enable the vite:build command if we are in production mode.
-        // The "Build" should not run the Vite dev server.
+        // Add `assets:vite` command if we are not in development mode.
+        // This ensures that the Vite productions build is only added when we are in production mode.
         if ($this->config->getBool('assets.vite.dev', true) !== true) {
             if (!in_array('assets:vite', $this->viteCommands, true)) {
                 $this->viteCommands[] = 'assets:vite';

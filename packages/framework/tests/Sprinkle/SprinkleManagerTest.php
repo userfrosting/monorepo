@@ -344,8 +344,7 @@ class ChildServiceSprinkleStub extends TestSprinkle
 
 class CommandStub extends Command
 {
-    // @phpstan-ignore-next-line
-    protected function configure()
+    protected function configure(): void
     {
         $this->setName('stub');
     }

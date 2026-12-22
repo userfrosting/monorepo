@@ -119,7 +119,11 @@ final class FrameworkService implements ServicesProviderInterface
     protected function loadCommands(ConsoleApp $app, SprinkleCommandsRepository $commandsRepository): void
     {
         foreach ($commandsRepository as $command) {
-            $app->add($command);
+            if (!$command instanceof \Symfony\Component\Console\Command\Command && !is_callable($command)) {
+                throw new \LogicException('Bakery commands must be callable or extend Symfony Console Command.');
+            }
+
+            $app->addCommand($command);
         }
     }
 }

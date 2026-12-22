@@ -10,10 +10,9 @@
 
 namespace UserFrosting\App\Bakery;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * Sample Bakery command.
@@ -21,27 +20,25 @@ use UserFrosting\Bakery\WithSymfonyStyle;
  * N.B.: This file is sage to edit or delete. If you delete this class, don't
  *       forget to delete the corresponding entry in the Sprinkle Recipe!
  */
-class HelloCommand extends Command
+#[AsCommand(
+    name: 'hello',
+    description: 'Show hello world message'
+)]
+class HelloCommand
 {
-    use WithSymfonyStyle;
-
     /**
-     * {@inheritdoc}
+     * The `hello` command.
+     * Shows hello world message.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function configure(): void
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->setName('hello')
-             ->setDescription('Show hello world message');
-    }
+        $io->title('Hello !');
+        $io->success('Hello world');
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('Hello !');
-        $this->io->success('Hello world');
-
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

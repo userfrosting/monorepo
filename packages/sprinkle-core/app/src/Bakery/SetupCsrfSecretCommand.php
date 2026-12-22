@@ -13,22 +13,25 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Exception;
+use Symfony\Component\Console\Attribute\Argument;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Support\DotenvEditor\DotenvEditor;
 use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
 
 /**
  * Initialize or rotate the CSRF signing secret in the application environment.
  */
-class SetupCsrfSecretCommand extends Command
+#[AsCommand(
+    name: 'setup:csrf-secret',
+    description: 'Initialize the CSRF signing secret',
+    help: 'Creates CSRF_SECRET in the application .env file. Existing secrets are preserved unless --force is used.',
+)]
+class SetupCsrfSecretCommand
 {
-    use WithSymfonyStyle;
-
     /**
      * @var string The path to the environment file
      */
@@ -44,53 +47,64 @@ class SetupCsrfSecretCommand extends Command
      */
     protected int $minimumSecretLength = 32;
 
+    /**
+     * Dependency injection.
+     *
+     * @param ResourceLocatorInterface $locator
+     * @param DotenvEditor             $dotenvEditor
+     */
     public function __construct(
         protected ResourceLocatorInterface $locator,
         protected DotenvEditor $dotenvEditor,
     ) {
-        parent::__construct();
     }
 
-    protected function configure(): void
-    {
-        $this->setName('setup:csrf-secret')
-             ->setDescription('Initialize the CSRF signing secret')
-             ->setHelp('Creates CSRF_SECRET in the application .env file. Existing secrets are preserved unless --force is used.')
-             ->addArgument('secret', InputArgument::OPTIONAL, 'The CSRF secret; omit it to generate one or pass an empty value to prompt')
-             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Replace an existing CSRF secret');
-    }
-
-    protected function execute(InputInterface $input, OutputInterface $output): int
-    {
-        $this->io->title('CSRF Secret Setup');
+    /**
+     * The `setup:csrf-secret` command.
+     * Initialize the CSRF signing secret.
+     *
+     * @param SymfonyStyle   $io     SymfonyStyle helper for command input and output.
+     * @param InputInterface $input  Command input.
+     * @param ?string        $secret Argument: The CSRF secret; Optional; omit it to generate one or pass an empty value to prompt.
+     * @param bool           $force  Option: Replace an existing CSRF secret; defaults to false.
+     *
+     * @return int The command exit status code.
+     */
+    public function __invoke(
+        SymfonyStyle $io,
+        InputInterface $input,
+        #[Argument(description: 'The CSRF secret; omit it to generate one or pass an empty value to prompt')]
+        ?string $secret = null,
+        #[Option(shortcut: 'f', description: 'Replace an existing CSRF secret')]
+        bool $force = false,
+    ): int {
+        $io->title('CSRF Secret Setup');
 
         try {
             $envPath = $this->getEnvPath();
         } catch (Exception $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         $this->dotenvEditor->load($envPath);
         $existingSecret = $this->dotenvEditor->getValue($this->secretKey);
-        $force = $input->getOption('force') === true;
-
         if (is_string($existingSecret) && $existingSecret !== '' && !$force) {
-            $this->io->success("CSRF secret is already configured in `$envPath`.");
+            $io->success("CSRF secret is already configured in `$envPath`.");
 
-            return self::SUCCESS;
+            return Command::SUCCESS;
         }
 
-        $secret = $this->askForSecret($input);
+        $secret = $this->askForSecret($io, $input, $secret);
         if ($secret === '') {
             $secret = bin2hex(random_bytes(32));
             $source = 'generated';
         } else {
             if (strlen($secret) < $this->minimumSecretLength) {
-                $this->io->error("The CSRF secret must be at least {$this->minimumSecretLength} characters long.");
+                $io->error("The CSRF secret must be at least {$this->minimumSecretLength} characters long.");
 
-                return self::FAILURE;
+                return Command::FAILURE;
             }
             $source = 'provided';
         }
@@ -99,20 +113,19 @@ class SetupCsrfSecretCommand extends Command
             $this->dotenvEditor->setKey($this->secretKey, $secret);
             $this->dotenvEditor->save();
         } catch (Exception $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         $action = $force && $existingSecret !== null && $existingSecret !== '' ? 'rotated' : 'configured';
-        $this->io->success("CSRF secret $action ($source) in `$envPath`.");
+        $io->success("CSRF secret $action ($source) in `$envPath`.");
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
-    protected function askForSecret(InputInterface $input): string
+    protected function askForSecret(SymfonyStyle $io, InputInterface $input, ?string $secret): string
     {
-        $secret = $input->getArgument('secret');
         if (is_string($secret) && $secret !== '') {
             return trim($secret);
         }
@@ -121,7 +134,7 @@ class SetupCsrfSecretCommand extends Command
             return '';
         }
 
-        $secret = $this->io->askHidden("Enter CSRF secret (minimum {$this->minimumSecretLength} characters; leave empty to generate)");
+        $secret = $io->askHidden("Enter CSRF secret (minimum {$this->minimumSecretLength} characters; leave empty to generate)");
 
         return is_string($secret) ? trim($secret) : '';
     }

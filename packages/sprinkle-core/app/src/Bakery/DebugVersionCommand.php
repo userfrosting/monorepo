@@ -13,10 +13,9 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\Exceptions\VersionCompareException;
 use UserFrosting\Sprinkle\Core\Validators\NodeVersionValidator;
 use UserFrosting\Sprinkle\Core\Validators\NpmVersionValidator;
@@ -28,12 +27,15 @@ use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
 /**
  * debug:version CLI tool.
  */
-class DebugVersionCommand extends Command
+#[AsCommand(
+    name: 'debug:version',
+    description: 'Test the UserFrosting version dependencies',
+    help: 'This command is used to check if the various dependencies of UserFrosting are met',
+)]
+class DebugVersionCommand
 {
-    use WithSymfonyStyle;
-
     /**
-     * Inject dependencies.
+     * Dependency injection.
      *
      * @param EventDispatcherInterface $eventDispatcher
      * @param SprinkleManager          $sprinkleManager
@@ -52,26 +54,20 @@ class DebugVersionCommand extends Command
         protected NpmVersionValidator $npmVersionValidator,
         protected ResourceLocatorInterface $locator,
     ) {
-        parent::__construct();
     }
 
     /**
-     * {@inheritdoc}
+     * The `debug:version` command.
+     * Test the UserFrosting version dependencies.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function configure(): void
-    {
-        $this->setName('debug:version')
-             ->setDescription('Test the UserFrosting version dependencies')
-             ->setHelp('This command is used to check if the various dependencies of UserFrosting are met');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
         // Display header,
-        $this->io->title('UserFrosting Environnement Information');
+        $io->title('UserFrosting Environnement Information');
 
         // Validate PHP, Node and npm version
         try {
@@ -79,29 +75,29 @@ class DebugVersionCommand extends Command
             $this->nodeVersionValidator->validate();
             $this->npmVersionValidator->validate();
         } catch (VersionCompareException $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Validate deprecated versions
         try {
             $this->phpDeprecationValidator->validate();
         } catch (VersionCompareException $e) {
-            $this->io->warning($e->getMessage());
+            $io->warning($e->getMessage());
         }
 
         // Warn if .env file exists but cannot be read (e.g. wrong file permissions)
         $envPath = $this->locator->getBasePath() . '/.env';
         if (file_exists($envPath) && !$this->isEnvFileReadable($envPath)) {
-            $this->io->warning(sprintf(
+            $io->warning(sprintf(
                 'The .env file at "%s" exists but cannot be read. Check file permissions to ensure the web server process can read it.',
                 $envPath
             ));
         }
 
         // Display environment information
-        $this->io->definitionList(
+        $io->definitionList(
             ['Framework version'  => \Composer\InstalledVersions::getPrettyVersion('userfrosting/framework')],
             ['OS Name'            => php_uname('s')],
             ['Main Sprinkle'      => $this->sprinkleManager->getMainSprinkle()->getName()],
@@ -112,7 +108,7 @@ class DebugVersionCommand extends Command
             ['NPM Version'        => $this->npmVersionValidator->getInstalled()]
         );
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     protected function isEnvFileReadable(string $path): bool

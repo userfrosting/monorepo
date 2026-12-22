@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
+- Migrated Bakery commands to Symfony Console 8.2 invokable syntax with constructor-based dependency injection, retaining dynamic help for aggregated and configuration-dependent commands.
 
 ### Fixed
 - Use `spl_object_id()` instead of deprecated `spl_object_hash()` for unique relation scopes.

@@ -12,13 +12,12 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
 use Illuminate\Cache\Repository as Cache;
 use Illuminate\Filesystem\Filesystem;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Twig\CacheHelper;
 use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
@@ -26,67 +25,68 @@ use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
 /**
  * ClearCache CLI Command.
  */
-class ClearCacheCommand extends Command
+#[AsCommand(
+    name: 'clean:cache',
+    aliases: ['clear-cache'],
+    description: 'Clears the application cache. Includes cache service, Twig and Router cached data',
+    help: 'The `clear-cache` alias is deprecated. Use `clean:cache` instead.',
+)]
+class ClearCacheCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected Cache $cache;
-
-    #[Inject]
-    protected Config $config;
-
-    #[Inject]
-    protected ResourceLocatorInterface $locator;
-
-    #[Inject]
-    protected CacheHelper $cacheHelper;
-
-    #[Inject]
-    protected Filesystem $filesystem;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param Cache                    $cache
+     * @param Config                   $config
+     * @param ResourceLocatorInterface $locator
+     * @param CacheHelper              $cacheHelper
+     * @param Filesystem               $filesystem
      */
-    protected function configure(): void
-    {
-        $this->setName('clean:cache')
-             ->setAliases(['clear-cache'])
-             ->setDescription('Clears the application cache. Includes cache service, Twig and Router cached data')
-             ->setHelp('The `clear-cache` alias is deprecated. Use `clean:cache` instead.');
+    public function __construct(
+        protected Cache $cache,
+        protected Config $config,
+        protected ResourceLocatorInterface $locator,
+        protected CacheHelper $cacheHelper,
+        protected Filesystem $filesystem,
+    ) {
     }
 
     /**
-     * {@inheritdoc}
+     * The `clean:cache` command.
+     * Clears the application cache. Includes cache service, Twig and Router cached data.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Clearing cache');
+        $io->title('Clearing cache');
 
         // Clear normal cache
-        $this->io->writeln('<info> > Clearing Cache Instance</info>', OutputInterface::VERBOSITY_VERBOSE);
+        $io->writeln('<info> > Clearing Cache Instance</info>', OutputInterface::VERBOSITY_VERBOSE);
         $this->clearIlluminateCache();
 
         // Clear Twig cache
-        $this->io->writeln('<info> > Clearing Twig Cached Data</info>', OutputInterface::VERBOSITY_VERBOSE);
+        $io->writeln('<info> > Clearing Twig Cached Data</info>', OutputInterface::VERBOSITY_VERBOSE);
         if (!$this->clearTwigCache()) {
-            $this->io->error('Failed to clear Twig cached data. Make sure you have write access to the `app/cache/twig` directory.');
+            $io->error('Failed to clear Twig cached data. Make sure you have write access to the `app/cache/twig` directory.');
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Clear router cache
-        $this->io->writeln('<info> > Clearing Router cache file</info>', OutputInterface::VERBOSITY_VERBOSE);
+        $io->writeln('<info> > Clearing Router cache file</info>', OutputInterface::VERBOSITY_VERBOSE);
         if (!$this->clearRouterCache()) {
             $file = $this->getRouteCacheFile();
-            $this->io->error("Failed to delete Router cache file. Make sure you have write access to the `$file` file.");
+            $io->error("Failed to delete Router cache file. Make sure you have write access to the `$file` file.");
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
-        $this->io->success('Cache cleared !');
+        $io->success('Cache cleared !');
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**

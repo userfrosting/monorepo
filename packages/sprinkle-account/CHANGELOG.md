@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
+- Migrated Bakery commands to Symfony Console 8.2 invokable syntax and constructor-based dependency injection.
 
 ### Removed
 - The deprecated `UserActivityLogger` and `UserActivityLoggerInterface` have been removed.

@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery\Helper;
 
-use DI\Attribute\Inject;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use PDOException;
 
@@ -25,20 +24,17 @@ use PDOException;
  */
 trait DatabaseTest
 {
-    #[Inject]
-    protected Capsule $capsule;
-
     /**
      * Test database connection directly using PDO.
      *
      * @throws PDOException
      * @return bool         True if success
      */
-    protected function testDB(): bool
+    protected function testDB(Capsule $capsule): bool
     {
         try {
-            $connectionName = $this->capsule->getDatabaseManager()->getDefaultConnection();
-            $connection = $this->capsule->getConnection($connectionName);
+            $connectionName = $capsule->getDatabaseManager()->getDefaultConnection();
+            $connection = $capsule->getConnection($connectionName);
             $connection->getPdo();
         } catch (PDOException $e) {
             $message = 'Could not connect to the database connection' . PHP_EOL;

@@ -12,48 +12,49 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
-use Slim\Views\Twig;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Twig\Loader\FilesystemLoader;
-use UserFrosting\Bakery\WithSymfonyStyle;
 
 /**
  * debug:twig CLI tool.
  *
  * Command that list all twig namespaces and their paths, including main paths
  */
-class DebugTwigCommand extends Command
+#[AsCommand(
+    name: 'debug:twig',
+    description: 'List all twig namespaces to help debugging.'
+)]
+class DebugTwigCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected FilesystemLoader $loader;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param FilesystemLoader $loader
      */
-    protected function configure(): void
+    public function __construct(protected FilesystemLoader $loader)
     {
-        $this->setName('debug:twig')
-             ->setDescription('List all twig namespaces to help debugging.');
     }
 
     /**
-     * {@inheritdoc}
+     * The `debug:twig` command.
+     * List all twig namespaces to help debugging.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Twig Namespaces');
+        $io->title('Twig Namespaces');
 
         foreach ($this->loader->getNamespaces() as $namespace) {
             $slug = ($namespace === '__main__') ? '<comment>Main paths</comment>' : "<info>@$namespace</info>";
-            $this->io->writeln($slug);
-            $this->io->listing($this->loader->getPaths($namespace));
+            $io->writeln($slug);
+            $io->listing($this->loader->getPaths($namespace));
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

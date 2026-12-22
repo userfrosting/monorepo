@@ -14,7 +14,6 @@ namespace UserFrosting\Sprinkle\Core\Tests\Integration\Bakery;
 
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Command\Command;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Bakery\LocaleCompareCommand;
 use UserFrosting\Testing\BakeryTester;
@@ -28,7 +27,7 @@ use UserFrosting\UniformResourceLocator\ResourceStream;
  */
 class LocaleCompareCommandTest extends TestCase
 {
-    protected Command $command;
+    protected LocaleCompareCommand $command;
 
     /**
      * {@inheritdoc}

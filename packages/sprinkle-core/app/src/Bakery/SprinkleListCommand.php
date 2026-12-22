@@ -12,53 +12,55 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\SprinkleManager;
 use UserFrosting\Sprinkle\SprinkleRecipe;
 
 /**
  * Sprinkle:list CLI tool.
  */
-class SprinkleListCommand extends Command
+#[AsCommand(
+    name: 'sprinkle:list',
+    description: 'List all available sprinkles and their params'
+)]
+class SprinkleListCommand
 {
-    use WithSymfonyStyle;
-
     /**
      * @var string[] The table header
      */
     protected $headers = ['Sprinkle', 'Namespace', 'Path'];
 
-    #[Inject]
-    protected SprinkleManager $sprinkleManager;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param SprinkleManager $sprinkleManager
      */
-    protected function configure()
+    public function __construct(protected SprinkleManager $sprinkleManager)
     {
-        $this->setName('sprinkle:list')
-             ->setDescription('List all available sprinkles and their params');
     }
 
     /**
-     * {@inheritdoc}
+     * The `sprinkle:list` command.
+     * List all available sprinkles and their params.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Loaded Sprinkles');
+        $io->title('Loaded Sprinkles');
 
         // Get sprinkle list and Compile the routes into a displayable format.
         $sprinkles = $this->sprinkleManager->getSprinkles();
         $sprinklesTable = array_map([$this, 'mapSprinkle'], $sprinkles);
 
         // Display table
-        $this->io->table($this->headers, $sprinklesTable);
+        $io->table($this->headers, $sprinklesTable);
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**

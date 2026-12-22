@@ -12,51 +12,55 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
 use Illuminate\Database\Capsule\Manager as Capsule;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\Database\Migrator\Migrator;
 
 /**
  * migrate:status Bakery Command
  * Show the list of installed and pending migration.
  */
-class MigrateStatusCommand extends Command
+#[AsCommand(
+    name: 'migrate:status',
+    description: 'Show the list of installed and pending migrations.',
+    help: 'Show installed and pending migrations, including whether installed migrations are available in the filesystem.',
+)]
+class MigrateStatusCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected Migrator $migrator;
-
-    #[Inject]
-    protected Capsule $db;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param Migrator $migrator
+     * @param Capsule  $db
      */
-    protected function configure()
-    {
-        $this->setName('migrate:status')
-             ->setDescription('Show the list of installed and pending migration.')
-             ->setHelp('Show the list of installed and pending migration. This command also show if an installed migration is available in the Filesystem, so it can be run down by the rollback command')
-             ->addOption('database', 'd', InputOption::VALUE_REQUIRED, 'The database connection to use.');
+    public function __construct(
+        protected Migrator $migrator,
+        protected Capsule $db,
+    ) {
     }
 
     /**
-     * {@inheritdoc}
+     * The `migrate:status` command.
+     * Show the list of installed and pending migrations.
+     *
+     * @param SymfonyStyle $io       SymfonyStyle helper for command input and output.
+     * @param string       $database Option: The database connection to use; Optional; If not provided, will use the default connection.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('Migration status');
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(shortcut: 'd', description: 'The database connection to use')]
+        string $database = '',
+    ): int {
+        $io->title('Migration status');
 
         // Set connection to the selected database
-        $database = $input->getOption('database');
         if ($database !== '') {
-            $this->io->note("Running {$this->getName()} with `$database` database connection");
+            $io->note("Running migrate:status with `$database` database connection");
             $this->db->getDatabaseManager()->setDefaultConnection($database);
         }
 
@@ -66,24 +70,24 @@ class MigrateStatusCommand extends Command
         $pending = $this->migrator->getPending();
 
         // Display ran migrations
-        $this->io->section('Installed migrations');
+        $io->section('Installed migrations');
         if (count($installed) > 0) {
             $headers = ['Migration', 'Available?', 'Batch'];
             $rows = $this->getRows($installed, $available);
-            $this->io->table($headers, $rows);
+            $io->table($headers, $rows);
         } else {
-            $this->io->note('No installed migrations');
+            $io->note('No installed migrations');
         }
 
         // Display pending migrations
-        $this->io->section('Pending migrations');
+        $io->section('Pending migrations');
         if (count($pending) > 0) {
-            $this->io->listing($pending);
+            $io->listing($pending);
         } else {
-            $this->io->note('No pending migrations');
+            $io->note('No pending migrations');
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**

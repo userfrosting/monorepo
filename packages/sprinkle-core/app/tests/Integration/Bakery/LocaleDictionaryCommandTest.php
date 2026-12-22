@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Tests\Integration\Bakery;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Command\Command;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Bakery\LocaleDictionaryCommand;
 use UserFrosting\Testing\BakeryTester;
@@ -27,7 +26,7 @@ use UserFrosting\UniformResourceLocator\ResourceStream;
  */
 class LocaleDictionaryCommandTest extends TestCase
 {
-    protected Command $command;
+    protected LocaleDictionaryCommand $command;
 
     /**
      * {@inheritdoc}

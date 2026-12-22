@@ -25,6 +25,16 @@ class ServeCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
+    public function testHelp(): void
+    {
+        $command = new ServeCommand();
+
+        $this->assertStringContainsString(
+            'Run the php built-in web server to test your application.',
+            $command->getHelp()
+        );
+    }
+
     public function testCommand(): void
     {
         // Mock passthru, from ShellCommandHelper

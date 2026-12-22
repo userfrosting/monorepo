@@ -12,11 +12,9 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\Bakery\Helper\ShellCommandHelper;
 use UserFrosting\Sprinkle\Core\Exceptions\VersionCompareException;
 use UserFrosting\Sprinkle\Core\Validators\NodeVersionValidator;
@@ -25,19 +23,29 @@ use UserFrosting\Sprinkle\Core\Validators\NpmVersionValidator;
 /**
  * Alias for `npm install` command.
  */
+#[AsCommand(
+    name: 'assets:install',
+    description: 'Alias for `npm install` command',
+)]
 final class AssetsInstallCommand extends Command
 {
-    use WithSymfonyStyle;
     use ShellCommandHelper;
 
-    #[Inject]
-    protected NodeVersionValidator $nodeVersionValidator;
-
-    #[Inject]
-    protected NpmVersionValidator $npmVersionValidator;
+    /**
+     * Dependency injection.
+     *
+     * @param NodeVersionValidator $nodeVersionValidator
+     * @param NpmVersionValidator  $npmVersionValidator
+     */
+    public function __construct(
+        protected NodeVersionValidator $nodeVersionValidator,
+        protected NpmVersionValidator $npmVersionValidator,
+    ) {
+        parent::__construct();
+    }
 
     /**
-     * {@inheritdoc}
+     * {@inheritDoc}
      */
     protected function configure(): void
     {
@@ -46,63 +54,66 @@ final class AssetsInstallCommand extends Command
             'It will automatically download and install the frontend dependencies in the <info>node_modules</info> directory.',
             'This command doesn\'t update any dependencies. It will install the version locked in the <info>package-lock.json</info> file.',
             'Everything will be executed in the same dir the bakery command is executed.',
-            'For more info, see <comment>https://learn.userfrosting.com/asset-management</comment>',
+            'For more info, see <comment>https://learn.userfrosting.com/assets-vite</comment>',
         ];
 
-        $this->setName('assets:install')
-             ->setDescription('Alias for `npm install` command')
-             ->setHelp(implode(' ', $help));
+        $this->setHelp(implode(' ', $help));
     }
 
     /**
-     * {@inheritdoc}
+     * The `assets:install` command.
+     * Alias for `npm install` command.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Installing npm Dependencies');
+        $io->title('Installing npm Dependencies');
 
         // Validate dependencies
         try {
             $this->nodeVersionValidator->validate();
             $this->npmVersionValidator->validate();
         } catch (VersionCompareException $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Get path
         $path = getcwd();
         if ($path === false) {
-            $this->io->error('Error getting working directory');
+            $io->error('Error getting working directory');
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Install NPM
         $file = $path . '/package.json';
         if (!file_exists($file)) {
-            $this->io->warning("$file not found. Skipping.");
+            $io->warning("$file not found. Skipping.");
 
-            return self::SUCCESS;
+            return Command::SUCCESS;
         }
 
         // Check if package-lock.json exists
         $lockFile = $path . '/package-lock.json';
         if (!file_exists($lockFile)) {
-            $this->io->note("Lock file `$lockFile` not found. Will install latest versions.");
+            $io->note("Lock file `$lockFile` not found. Will install latest versions.");
         }
 
         // Execute command
-        if ($this->executeCommand('npm install') !== 0) {
-            $this->io->error('npm dependency installation has failed');
+        if ($this->executeCommand($io, 'npm install') !== 0) {
+            $io->error('npm dependency installation has failed');
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // If all went well and there's no fatal errors, we are successful
-        $this->io->success('Dependencies Installed');
+        $io->success('Dependencies Installed');
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

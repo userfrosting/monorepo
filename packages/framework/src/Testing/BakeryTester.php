@@ -10,7 +10,6 @@
 
 namespace UserFrosting\Testing;
 
-use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -24,27 +23,18 @@ class BakeryTester
     /**
      * Execute Bakery command.
      *
-     * @param Command $command   Commands to test.
-     * @param mixed[] $input     An array of command arguments and options
-     * @param mixed[] $userInput An Array of strings representing each input passed to the command input stream
+     * @param callable|Command $command   Commands to test.
+     * @param mixed[]          $input     An array of command arguments and options
+     * @param list<string>     $userInput An array of strings representing each input passed to the command input stream
      *
      * @return CommandTester
      */
     public static function runCommand(
-        Command $command,
+        callable|Command $command,
         array $input = [],
         array $userInput = [],
         int $verbosity = OutputInterface::VERBOSITY_NORMAL,
     ): CommandTester {
-        // Create app and add command to it
-        $app = new Application();
-        $app->add($command);
-
-        // Add the command to the input to create the execute argument
-        $executeDefinition = array_merge([
-            'command' => $command->getName(),
-        ], $input);
-
         // Create command tester
         $commandTester = new CommandTester($command);
 
@@ -54,7 +44,7 @@ class BakeryTester
         }
 
         // Execute command
-        $commandTester->execute($executeDefinition, ['verbosity' => $verbosity]);
+        $commandTester->execute($input, ['verbosity' => $verbosity]);
 
         return $commandTester;
     }

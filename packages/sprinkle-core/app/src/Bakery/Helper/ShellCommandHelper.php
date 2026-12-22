@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery\Helper;
 
-use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 trait ShellCommandHelper
 {
@@ -23,9 +23,9 @@ trait ShellCommandHelper
      *
      * @return int Return code from passthru
      */
-    protected function executeCommand(string $command): int
+    protected function executeCommand(SymfonyStyle $io, string $command): int
     {
-        $this->io->writeln("> <comment>$command</comment>");
+        $io->writeln("> <comment>$command</comment>");
         $exitCode = 0;
         passthru($command, $exitCode);
 

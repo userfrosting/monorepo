@@ -63,6 +63,21 @@ class SetupDbCommandTest extends CoreTestCase
         @unlink($this->dbFile);
     }
 
+    public function testHelpIncludesResolvedEnvPath(): void
+    {
+        /** @var SetupDbCommand */
+        $command = $this->getService(SetupDbCommand::class);
+
+        $this->assertStringContainsString(
+            'Helper command to setup the database configuration. This can also be done manually by editing the <comment>' . __DIR__ . '/data/env/.env</comment> file or using global server environment variables.',
+            $command->getHelp()
+        );
+        $this->assertStringContainsString(
+            'The available database connections are: <comment>mysql, mariadb, pgsql, sqlsrv, sqlite</comment>',
+            $command->getHelp()
+        );
+    }
+
     public function testEnvNotFound(): void
     {
         // Force locator return with Mockery
@@ -88,7 +103,7 @@ class SetupDbCommandTest extends CoreTestCase
 
         // Assertions
         $this->assertSame(1, $result->getStatusCode());
-        $this->assertStringContainsString('Aborted.', $result->getDisplay());
+        $this->assertStringContainsString('Aborted', $result->getDisplay());
     }
 
     public function testCommandWithExistingDb(): void
@@ -336,7 +351,7 @@ class SetupDbCommandTest extends CoreTestCase
         $result = BakeryTester::runCommand($command, input: ['--force' => true], userInput: [
             '0',
             'localhost',
-            3306,
+            '3306',
             'userfrosting',
             'userfrosting',
             'password',

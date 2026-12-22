@@ -16,6 +16,7 @@ use Illuminate\Cache\Repository as Cache;
 use Illuminate\Filesystem\Filesystem;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Symfony\Component\Console\Application;
 use UserFrosting\Sprinkle\Core\Bakery\ClearCacheCommand;
 use UserFrosting\Sprinkle\Core\Tests\CoreTestCase;
 use UserFrosting\Sprinkle\Core\Twig\CacheHelper;
@@ -56,9 +57,11 @@ class ClearCacheCommandTest extends CoreTestCase
 
         /** @var ClearCacheCommand */
         $command = $this->getService(ClearCacheCommand::class);
-        $this->assertSame('clean:cache', $command->getName());
-        $this->assertContains('clear-cache', $command->getAliases());
-        $result = BakeryTester::runCommand($command);
+        $registeredCommand = (new Application())->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $this->assertSame('clean:cache', $registeredCommand->getName());
+        $this->assertContains('clear-cache', $registeredCommand->getAliases());
+        $result = BakeryTester::runCommand($registeredCommand);
 
         // Assert some output
         $this->assertSame(0, $result->getStatusCode());

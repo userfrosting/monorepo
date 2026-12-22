@@ -99,6 +99,7 @@ class DebugCommandTest extends CoreTestCase
         // N.B.: We can't use the BakeryTester here because we need to manually
         //       add the sub-command to the app
         $app = new Application();
+        $this->getContainer()->set(Application::class, $app);
 
         // Add all required commands
         $commands = [
@@ -114,18 +115,15 @@ class DebugCommandTest extends CoreTestCase
             DebugTwigCommand::class,
         ];
         foreach ($commands as $command) {
-            $app->add($command = $this->getContainer()->get($command));
+            $app->addCommand($this->getContainer()->get($command));
         }
 
         // Get command to test
-        /** @var DebugCommand */
-        $debugCommand = $this->getService(DebugCommand::class);
+        $debugCommand = $app->get('debug');
 
         // Create command tester & execute command
         $commandTester = new CommandTester($debugCommand);
-        $commandTester->execute([
-            'command' => $debugCommand->getName(),
-        ], ['verbosity' => OutputInterface::VERBOSITY_VERY_VERBOSE]);
+        $commandTester->execute([], ['verbosity' => OutputInterface::VERBOSITY_VERY_VERBOSE]);
 
         return $commandTester;
     }

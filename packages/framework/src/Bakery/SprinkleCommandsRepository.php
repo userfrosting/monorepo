@@ -23,7 +23,7 @@ use UserFrosting\Support\Exception\BadInstanceOfException;
 /**
  * Repository of all Bakery Command declared for all registered sprinkles.
  *
- * @extends ClassRepository<Command>
+ * @extends ClassRepository<object>
  */
 class SprinkleCommandsRepository extends ClassRepository
 {
@@ -49,8 +49,8 @@ class SprinkleCommandsRepository extends ClassRepository
                     throw new BadClassNameException("Bakery command class `$commandsClass` not found.");
                 }
                 $instance = $this->ci->get($commandsClass);
-                if (!is_object($instance) || !is_subclass_of($instance, Command::class)) {
-                    throw new BadInstanceOfException("Bakery command class `$commandsClass` doesn't implement " . Command::class . '.');
+                if (!is_object($instance) || (!$instance instanceof Command && !is_callable($instance))) {
+                    throw new BadInstanceOfException("Bakery command class `$commandsClass` must be a callable or extend " . Command::class . '.');
                 }
                 $instances[] = $instance;
             }

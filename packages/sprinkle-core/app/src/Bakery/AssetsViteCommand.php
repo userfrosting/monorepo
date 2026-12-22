@@ -12,12 +12,10 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Bakery\Helper\ShellCommandHelper;
 use UserFrosting\Sprinkle\Core\Exceptions\VersionCompareException;
@@ -27,19 +25,28 @@ use UserFrosting\Sprinkle\Core\Validators\NpmVersionValidator;
 /**
  * Alias for `npm run vite:dev` and `npm run vite:build` commands.
  */
+#[AsCommand(
+    name: 'assets:vite',
+    description: 'Alias for `npm run vite:dev` or `npm run vite:build` commands.',
+)]
 final class AssetsViteCommand extends Command
 {
-    use WithSymfonyStyle;
     use ShellCommandHelper;
 
-    #[Inject]
-    protected NodeVersionValidator $nodeVersionValidator;
-
-    #[Inject]
-    protected NpmVersionValidator $npmVersionValidator;
-
-    #[Inject]
-    protected Config $config;
+    /**
+     * Dependency injection.
+     *
+     * @param NodeVersionValidator $nodeVersionValidator
+     * @param NpmVersionValidator  $npmVersionValidator
+     * @param Config               $config
+     */
+    public function __construct(
+        protected NodeVersionValidator $nodeVersionValidator,
+        protected NpmVersionValidator $npmVersionValidator,
+        protected Config $config,
+    ) {
+        parent::__construct();
+    }
 
     /**
      * {@inheritdoc}
@@ -50,24 +57,29 @@ final class AssetsViteCommand extends Command
             'This command run <info>Vite</info>, using the config defined in <info>vite.config.js</info>.',
             'It will automatically compile the frontend dependencies in the <info>public/assets/</info> directory, or use the Vite development server',
             'Everything will be executed in the same dir the bakery command is executed.',
-            'For more info, see <comment>https://learn.userfrosting.com/asset-management</comment>',
+            'For more info, see <comment>https://learn.userfrosting.com/assets-vite</comment>',
         ];
 
-        $this->setName('assets:vite')
-             ->setDescription('Alias for `npm run vite:dev` or `npm run vite:build` commands.')
-             ->addOption('production', 'p', InputOption::VALUE_NONE, 'Force the creation of a production build using `vite:build`')
-             ->setHelp(implode(' ', $help));
+        $this->setHelp(implode(' ', $help));
     }
 
     /**
-     * {@inheritdoc}
+     * The `assets:vite` command.
+     * Alias for `npm run vite:dev` or `npm run vite:build` commands.
+     *
+     * @param SymfonyStyle $io         SymfonyStyle helper for command input and output.
+     * @param bool         $production Force the creation of a production build using `vite:build`; Default to false.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('Running Vite');
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(shortcut: 'p', description: 'Force the creation of a production build using `vite:build`')]
+        bool $production = false,
+    ): int {
+        $io->title('Running Vite');
 
         // Get options
-        $forceProduction = (bool) $input->getOption('production');
         $devEnabled = $this->config->getBool('assets.vite.dev', true);
 
         // Validate dependencies
@@ -75,42 +87,42 @@ final class AssetsViteCommand extends Command
             $this->nodeVersionValidator->validate();
             $this->npmVersionValidator->validate();
         } catch (VersionCompareException $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Get path
         $path = getcwd();
         if ($path === false) {
-            $this->io->error('Error getting working directory');
+            $io->error('Error getting working directory');
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Execute Vite
         if (!file_exists($path . '/vite.config.js') && !file_exists($path . '/vite.config.ts')) {
-            $this->io->warning('Vite config not found. Skipping.');
+            $io->warning('Vite config not found. Skipping.');
 
-            return self::SUCCESS;
+            return Command::SUCCESS;
         }
 
         // Select command based on command arguments
         $command = match (true) {
-            $forceProduction, !$devEnabled => 'npm run vite:build',
-            default                        => 'npm run vite:dev',
+            $production, !$devEnabled => 'npm run vite:build',
+            default                   => 'npm run vite:dev',
         };
 
-        $this->io->info("Running command: $command");
-        if ($this->executeCommand($command) !== 0) {
-            $this->io->error('Vite command has failed');
+        $io->info("Running command: $command");
+        if ($this->executeCommand($io, $command) !== 0) {
+            $io->error('Vite command has failed');
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // If all went well and there's no fatal errors, we are successful
-        $this->io->success('Vite command completed');
+        $io->success('Vite command completed');
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

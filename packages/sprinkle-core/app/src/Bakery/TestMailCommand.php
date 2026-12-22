@@ -13,13 +13,11 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Carbon\Carbon;
-use DI\Attribute\Inject;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Mail\EmailRecipient;
 use UserFrosting\Sprinkle\Core\Mail\Mailer;
@@ -28,42 +26,46 @@ use UserFrosting\Sprinkle\Core\Mail\StaticMailMessage;
 /**
  * Command to test email setup.
  */
-final class TestMailCommand extends Command
+#[AsCommand(
+    name: 'test:mail',
+    description: 'Test mail settings',
+    help: 'This command let you test the email sending capability of your UserFrosting setup.',
+)]
+final class TestMailCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected Config $config;
-
-    #[Inject]
-    protected Mailer $mailer;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param Config $config
+     * @param Mailer $mailer
      */
-    protected function configure(): void
-    {
-        $this->setName('test:mail')
-             ->setDescription('Test mail settings')
-             ->setHelp('This command let you test the email sending capability of your UserFrosting setup.')
-             ->addOption('to', null, InputOption::VALUE_REQUIRED, 'Email address to send test email to. Use admin contact if omitted.');
+    public function __construct(
+        protected Config $config,
+        protected Mailer $mailer,
+    ) {
     }
 
     /**
-     * {@inheritdoc}
+     * The `test:mail` command.
+     * Test mail settings.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     * @param ?string      $to Option: Email address to send test email to. Use admin contact if omitted.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('Testing Email Configuration');
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(description: 'Email address to send test email to. Use admin contact if omitted.')]
+        ?string $to = null,
+    ): int {
+        $io->title('Testing Email Configuration');
 
-        // Get options
-        if (is_string($input->getOption('to'))) {
-            $to = $input->getOption('to');
-        } else {
+        if ($to === null) {
             $to = $this->config->getString('address_book.admin.email', '');
         }
 
-        $this->io->writeln("Sending test email to : $to");
+        $io->writeln("Sending test email to : $to");
 
         // Create and send email
         $title = $this->config->getString('site.title') . ' - Test email';
@@ -75,13 +77,13 @@ final class TestMailCommand extends Command
         try {
             $this->mailer->send($message);
         } catch (PHPMailerException $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
-        $this->io->success("Test email sent to $to !");
+        $io->success("Test email sent to $to !");
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

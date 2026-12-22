@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Tests\Unit\Bakery;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use UserFrosting\Config\Config;
 use UserFrosting\Sprinkle\Core\Bakery\DebugConfigCommand;
@@ -75,10 +74,8 @@ class DebugConfigCommandTest extends TestCase
 
         /** @var DebugConfigCommand */
         $command = $container->get(DebugConfigCommand::class);
-        $application = new Application();
-        $application->add($command);
         $tester = new CommandTester($command);
-        $tester->execute(['command' => 'debug:config']);
+        $tester->execute([]);
 
         return $tester;
     }

@@ -13,20 +13,22 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
 use UserFrosting\Sprinkle\Core\Bakery\Event\BakeCommandEvent;
 
 /**
  * Bake command.
  * Umbrella command used to run multiple sub-commands at once.
  */
+#[AsCommand(
+    name: 'bake',
+    description: 'UserFrosting installation command',
+)]
 final class BakeCommand extends Command
 {
-    use WithSymfonyStyle;
-
     /**
      * @var string[] Commands to run
      */
@@ -55,7 +57,9 @@ final class BakeCommand extends Command
                                                    |___/         ";
 
     /**
-     * @param \UserFrosting\Event\EventDispatcher $eventDispatcher
+     * Dependency injection.
+     *
+     * @param EventDispatcherInterface $eventDispatcher
      */
     public function __construct(
         protected EventDispatcherInterface $eventDispatcher
@@ -70,17 +74,21 @@ final class BakeCommand extends Command
     {
         $list = implode(', ', $this->aggregateCommands());
 
-        $this->setName('bake')
-             ->setDescription('UserFrosting installation command')
-             ->setHelp('This command combine the following commands : ' . $list);
+        $this->setHelp('This command combine the following commands : ' . $list);
     }
 
     /**
-     * {@inheritdoc}
+     * The `bake` command.
+     * UserFrosting installation command.
+     *
+     * @param InputInterface  $input  Command input.
+     * @param OutputInterface $output Command output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function __invoke(InputInterface $input, OutputInterface $output): int
     {
-        $this->io->writeln("<info>{$this->title}</info>");
+        $output->writeln("<info>{$this->title}</info>");
 
         /** @var \Symfony\Component\Console\Application */
         $application = $this->getApplication();
@@ -89,12 +97,12 @@ final class BakeCommand extends Command
             $result = $command->run($input, $output);
 
             // If the previous command fails, stop the process
-            if ($result === self::FAILURE) {
+            if ($result === Command::FAILURE) {
                 return $result;
             }
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**
@@ -105,7 +113,7 @@ final class BakeCommand extends Command
     protected function aggregateCommands(): array
     {
         $event = new BakeCommandEvent($this->commands);
-        $event = $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event);
 
         return $event->getCommands();
     }

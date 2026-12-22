@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Dependencies
 - **PHP 8.4 minimum.** The framework, Core, Account, Admin, and Skeleton now require PHP 8.4 or later; PHP 8.3 is no longer supported.
 - **phpunit/phpunit 13.x.** Upgraded from version 10 to 13;
+- **symfony/console 8.2.** Upgraded from 6.4; Bakery commands now support the Symfony Console 8.2 invokable command syntax.
 - **nikic/php-parser 5.x.** The Account sprinkle now requires `nikic/php-parser` version 5.10 or later. // TODO : Remove this once the new permission system is fully implemented, and `AccessConditionEvaluator` is removed.
 
 ### Changed

@@ -12,23 +12,25 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\Bakery\Helper\ShellCommandHelper;
 
 /**
  * Alias for `php serve` command.
  */
+#[AsCommand(
+    name: 'serve',
+    description: 'Alias for `php -S` command',
+)]
 final class ServeCommand extends Command
 {
-    use WithSymfonyStyle;
     use ShellCommandHelper;
 
     /**
-     * {@inheritdoc}
+     * {@inheritDoc}
      */
     protected function configure(): void
     {
@@ -37,25 +39,30 @@ final class ServeCommand extends Command
             'This is a simple way to test your application without having to configure a full web server.',
             'Hit `<info>ctrl+c</info>` to quit.',
         ];
-        $envPort = env('SERVE_PORT', 8080);
 
-        $this->setName('serve')
-             ->addOption('port', 'p', InputOption::VALUE_REQUIRED, 'The port to serve the application on', $envPort)
-             ->setDescription('Alias for `php -S` command')
-             ->setHelp(implode(' ', $help));
+        $this->setHelp(implode(' ', $help));
     }
 
     /**
-     * {@inheritdoc}
+     * The `serve` command.
+     * Alias for `php -S` command.
+     *
+     * @param SymfonyStyle $io   SymfonyStyle helper for command input and output.   SymfonyStyle helper for command input and output.
+     * @param ?string      $port Option: The port to serve the application on; defaults to the value of the `SERVE_PORT` environment variable or `8080` if not set.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
-        $this->io->title('PHP built-in web server');
-        $this->io->info('Press `ctrl+c` to quit');
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(name: 'port', shortcut: 'p', description: 'The port to serve the application on')]
+        ?string $port = null,
+    ): int {
+        $io->title('PHP built-in web server');
+        $io->info('Press `ctrl+c` to quit');
 
-        $port = $input->getOption('port');
-        $this->executeCommand("php -S localhost:$port -t public");
+        $port ??= (string) env('SERVE_PORT', 8080);
+        $this->executeCommand($io, "php -S localhost:$port -t public");
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

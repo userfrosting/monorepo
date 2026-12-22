@@ -12,43 +12,45 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
-use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Sprinkle\Core\I18n\SiteLocale;
 
 /**
  * locale:info command.
  * List all available locales.
- *
- * @author Louis Charette
  */
-class LocaleInfoCommand extends Command
+#[AsCommand(
+    name: 'locale:info',
+    description: 'Information about available locales',
+    help: 'This command list all available locale as well as the default locale.',
+)]
+class LocaleInfoCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected SiteLocale $locale;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param SiteLocale $locale
      */
-    protected function configure()
+    public function __construct(protected SiteLocale $locale)
     {
-        $this->setName('locale:info')
-             ->setHelp('This command list all available locale as well as the default locale.')
-             ->setDescription('Information about available locales');
     }
 
     /**
-     * {@inheritdoc}
+     * The `locale:info` command.
+     * Information about available locales.
+     *
+     * @param SymfonyStyle    $io     SymfonyStyle helper for command input and output.
+     * @param OutputInterface $output Command output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io, OutputInterface $output): int
     {
-        $this->io->title('Available locales');
+        $io->title('Available locales');
 
         // Get available locales
         /** @var \UserFrosting\I18n\Locale[] $available */
@@ -71,6 +73,6 @@ class LocaleInfoCommand extends Command
         $table->render();
 
         // Everything went fine, return 0 exit code
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

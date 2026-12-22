@@ -12,11 +12,9 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\UniformResourceLocator\ResourceLocationInterface;
 use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
 use UserFrosting\UniformResourceLocator\ResourceStreamInterface;
@@ -27,53 +25,57 @@ use UserFrosting\UniformResourceLocator\ResourceStreamInterface;
  * Command that list all locations and streams, with their respective path, to
  * help debugging.
  */
-class DebugLocatorCommand extends Command
+#[AsCommand(
+    name: 'debug:locator',
+    description: 'List all locations and streams, with their respective path, to help debugging.'
+)]
+class DebugLocatorCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected ResourceLocatorInterface $locator;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param ResourceLocatorInterface $locator
      */
-    protected function configure(): void
+    public function __construct(protected ResourceLocatorInterface $locator)
     {
-        $this->setName('debug:locator')
-             ->setDescription('List all locations and streams, with their respective path, to help debugging.');
     }
 
     /**
-     * {@inheritdoc}
+     * The `debug:locator` command.
+     * List all locations and streams, with their respective path, to help debugging.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Resources Locator');
+        $io->title('Resources Locator');
 
         // Display base path
-        $this->io->section('Root path');
-        $this->io->writeln($this->locator->getBasePath());
+        $io->section('Root path');
+        $io->writeln($this->locator->getBasePath());
 
         // Display locations
-        $this->io->section('Registered Locations');
+        $io->section('Registered Locations');
         $locations = $this->locator->getLocations();
         $locationsTable = array_map([$this, 'mapLocation'], $locations);
-        $this->io->table(['Name', 'Path'], $locationsTable);
+        $io->table(['Name', 'Path'], $locationsTable);
 
         // Display Streams
-        $this->io->section('Registered Streams');
+        $io->section('Registered Streams');
         $streamsTable = $this->mapStreams($this->locator->getStreams());
-        $this->io->table(['Scheme', 'Path', 'Shared'], $streamsTable);
+        $io->table(['Scheme', 'Path', 'Shared'], $streamsTable);
 
         // Display all possibilities for each streams
-        $this->io->section('Schemes Paths');
+        $io->section('Schemes Paths');
         $schemes = $this->locator->listSchemes();
         foreach ($schemes as $scheme) {
-            $this->io->writeln("<info>> $scheme://</info>");
-            $this->io->listing($this->getSchemePaths($scheme));
+            $io->writeln("<info>> $scheme://</info>");
+            $io->listing($this->getSchemePaths($scheme));
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
     /**

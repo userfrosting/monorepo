@@ -23,7 +23,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use UserFrosting\Event\EventDispatcher;
-use UserFrosting\Sprinkle\Core\Bakery\BakeCommand;
 use UserFrosting\Sprinkle\Core\Bakery\Event\SetupCommandEvent;
 use UserFrosting\Sprinkle\Core\Bakery\SetupCommand;
 use UserFrosting\Testing\ContainerStub;
@@ -42,19 +41,37 @@ class SetupCommandTest extends TestCase
         $eventDispatcher = new EventDispatcher($listener);
         $ci = ContainerStub::create();
         $ci->set(EventDispatcherInterface::class, $eventDispatcher);
+        $app = new Application();
+        $ci->set(Application::class, $app);
 
-        /** @var BakeCommand */
+        /** @var SetupCommand */
         $command = $ci->get(SetupCommand::class);
 
         // Run command
-        $app = new Application();
-        $app->add($command);
-        $app->add(new StubSetupCommand());
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(['command' => 'setup']);
+        $registeredCommand = $app->addCommand($command);
+        $this->assertNotNull($registeredCommand);
+        $app->addCommand(new StubSetupCommand());
+        $commandTester = new CommandTester($registeredCommand);
+        $commandTester->execute([]);
 
         // Assert some output
         $this->assertSame(0, $commandTester->getStatusCode());
+    }
+
+    public function testHelpIncludesAggregatedCommands(): void
+    {
+        /** @var Mockery\MockInterface&ListenerProviderInterface */
+        $listener = Mockery::mock(ListenerProviderInterface::class)
+            ->shouldReceive('getListenersForEvent')->andReturn([new SetupCommandListenerStub()])
+            ->getMock();
+        $ci = ContainerStub::create();
+        $ci->set(EventDispatcherInterface::class, new EventDispatcher($listener));
+        $ci->set(Application::class, new Application());
+
+        /** @var SetupCommand */
+        $command = $ci->get(SetupCommand::class);
+
+        $this->assertSame('This command combine the following commands : stub', $command->getHelp());
     }
 }
 

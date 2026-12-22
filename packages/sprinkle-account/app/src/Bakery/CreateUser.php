@@ -12,15 +12,14 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Account\Bakery;
 
-use DI\Attribute\Inject;
 use Exception;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Config\Config;
 use UserFrosting\Fortress\RequestSchema;
 use UserFrosting\Fortress\RequestSchema\RequestSchemaInterface;
@@ -43,49 +42,18 @@ use UserFrosting\Sprinkle\Core\Bakery\Helper\DatabaseTest;
 use UserFrosting\Sprinkle\Core\Database\Migrator\MigrationRepositoryInterface;
 use UserFrosting\Support\Message\UserMessage;
 
-/**
- * Create user CLI command.
- */
-class CreateUser extends Command
+#[AsCommand(
+    name: 'create:user',
+    description: 'Create a new user account.'
+)]
+class CreateUser
 {
     use DatabaseTest;
-    use WithSymfonyStyle;
-
-    // Request schema to use to validate data.
-    protected string $schema = 'schema://requests/register.yaml';
-
-    #[Inject]
-    protected MigrationRepositoryInterface $repository;
-
-    #[Inject]
-    protected UserValidation $userValidation;
-
-    #[Inject]
-    protected UserInterface $userModel;
 
     /**
-     * @var \UserFrosting\Event\EventDispatcher
+     * @var string Request schema to use to validate data.
      */
-    #[Inject]
-    protected EventDispatcherInterface $eventDispatcher;
-
-    #[Inject]
-    protected ActivityRecorderInterface $logger;
-
-    #[Inject]
-    protected Capsule $capsule;
-
-    #[Inject]
-    protected Config $config;
-
-    #[Inject]
-    protected Translator $translator;
-
-    #[Inject]
-    protected RequestDataTransformer $transformer;
-
-    #[Inject]
-    protected ServerSideValidator $validator;
+    protected string $schema = 'schema://requests/register.yaml';
 
     /**
      * @var class-string[] Migration dependencies for this command to work
@@ -96,56 +64,94 @@ class CreateUser extends Command
         RoleUsersTable::class,
     ];
 
-    /** @var string The command name */
-    protected string $commandName = 'create:user';
-
-    /** @var string The command name */
+    /**
+     * @var string The command name; as property so class can be reused.
+     */
     protected string $commandTitle = 'Creating new user account';
 
     /**
-     * {@inheritdoc}
+     * Dependency injection.
      *
-     * @phpstan-ignore-next-line
+     * @param MigrationRepositoryInterface $repository
+     * @param UserValidation               $userValidation
+     * @param UserInterface                $userModel
+     * @param EventDispatcherInterface     $eventDispatcher
+     * @param ActivityRecorderInterface    $logger
+     * @param Capsule                      $capsule
+     * @param Config                       $config
+     * @param Translator                   $translator
+     * @param RequestDataTransformer       $transformer
+     * @param ServerSideValidator          $validator
      */
-    protected function configure()
-    {
-        $this->setName($this->commandName)
-             ->setDescription('Create a new user account.')
-             ->addOption('username', null, InputOption::VALUE_OPTIONAL, 'The user username')
-             ->addOption('email', null, InputOption::VALUE_OPTIONAL, 'The user email')
-             ->addOption('password', null, InputOption::VALUE_OPTIONAL, 'The user password')
-             ->addOption('firstName', null, InputOption::VALUE_OPTIONAL, 'The user first name')
-             ->addOption('lastName', null, InputOption::VALUE_OPTIONAL, 'The user last name');
+    public function __construct(
+        protected MigrationRepositoryInterface $repository,
+        protected UserValidation $userValidation,
+        protected UserInterface $userModel,
+        protected EventDispatcherInterface $eventDispatcher,
+        protected ActivityRecorderInterface $logger,
+        protected Capsule $capsule,
+        protected Config $config,
+        protected Translator $translator,
+        protected RequestDataTransformer $transformer,
+        protected ServerSideValidator $validator,
+    ) {
     }
 
     /**
-     * {@inheritdoc}
+     * The `create:user` command.
+     * Create a new user account.
+     *
+     * @param SymfonyStyle $io        SymfonyStyle helper for command input and output.
+     * @param string|bool  $username  The user username; pass false to prompt interactively.
+     * @param string|bool  $email     The user email; pass false to prompt interactively.
+     * @param string|bool  $password  The user password; pass false to prompt interactively.
+     * @param string|bool  $firstName The user first name; pass false to prompt interactively.
+     * @param string|bool  $lastName  The user last name; pass false to prompt interactively.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
-    {
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(description: 'The user username')]
+        string|bool $username = false,
+        #[Option(description: 'The user email')]
+        string|bool $email = false,
+        #[Option(description: 'The user password')]
+        string|bool $password = false,
+        #[Option(name: 'firstName', description: 'The user first name')]
+        string|bool $firstName = false,
+        #[Option(name: 'lastName', description: 'The user last name')]
+        string|bool $lastName = false,
+    ): int {
         // Display header,
-        $this->io->title($this->commandTitle);
+        $io->title($this->commandTitle);
 
         // Validate requirements before running command.
         try {
-            $this->validateRequirements();
+            $this->validateRequirements($io);
         } catch (BakeryError $e) {
-            $this->io->error($e->getMessage());
+            $io->error($e->getMessage());
 
-            return self::FAILURE;
+            return Command::FAILURE;
         } catch (BakeryNote $e) {
-            $this->io->note($e->getMessage());
+            $io->note($e->getMessage());
 
-            return self::SUCCESS;
+            return Command::SUCCESS;
         }
 
         // Compile all the data.
-        $this->io->writeln("Please answer the following questions to create the user:\n");
+        $io->writeln("Please answer the following questions to create the user:\n");
         $schema = $this->getSchema();
         $ignoreInputOptions = false;
 
         while (true) {
-            $data = $this->getUserData($input, $ignoreInputOptions);
+            $data = $this->getUserData($io, [
+                'username'  => $username,
+                'email'     => $email,
+                'password'  => $password,
+                'firstName' => $firstName,
+                'lastName'  => $lastName,
+            ], $ignoreInputOptions);
 
             // Load the request schema, data transformer and validate data
             $data = $this->transformer->transform($schema, $data);
@@ -155,10 +161,10 @@ class CreateUser extends Command
             }
 
             foreach ($errors as $error) {
-                $this->io->error($error);
+                $io->error($error);
             }
 
-            $this->io->note('Validation failed. Please try again.');
+            $io->note('Validation failed. Please try again.');
 
             // If invalid data came from CLI options, prompt the user instead of
             // looping forever with the same invalid values.
@@ -174,20 +180,21 @@ class CreateUser extends Command
         } catch (AccountException $e) {
             $title = $this->translateExceptionPart($e->getTitle());
             $description = $this->translateExceptionPart($e->getDescription());
-            $this->io->error("$title: $description");
+            $io->error("$title: $description");
 
-            return self::FAILURE;
+            return Command::FAILURE;
         }
 
         // Ok, now we've got the info and we can create the new user.
-        $this->io->write("\n<info>Saving the user data...</info>");
+        $io->write("\n<info>Saving the user data...</info>");
 
         $user = $this->capsule->getConnection()->transaction(function () use ($user) {
             $user->save();
 
             // Dispatch UserCreatedEvent
             $event = new UserCreatedEvent($user);
-            $user = $this->eventDispatcher->dispatch($event)->user;
+            $this->eventDispatcher->dispatch($event);
+            $user = $event->user;
 
             // Create activity record
             $this->logger->record(
@@ -199,19 +206,27 @@ class CreateUser extends Command
             return $user;
         });
 
-        $this->io->success('User creation successful!');
+        $io->success('User creation successful!');
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 
-    protected function validateRequirements(): void
+    /**
+     * Validate the requirements for creating a user.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @throws BakeryError if requirements are not met
+     * @throws BakeryNote  if command execution should be skipped without failure
+     */
+    protected function validateRequirements(SymfonyStyle $io): void
     {
         // Check the database and migration status. testDB will throw an exception if it fails.
         // We then rethrow as an Bakery Error.
         try {
-            $this->io->writeln('<info>Testing database connection</info>', OutputInterface::VERBOSITY_VERBOSE);
-            $this->testDB();
-            $this->io->writeln('Ok', OutputInterface::VERBOSITY_VERBOSE);
+            $io->writeln('<info>Testing database connection</info>', OutputInterface::VERBOSITY_VERBOSE);
+            $this->testDB($this->capsule);
+            $io->writeln('Ok', OutputInterface::VERBOSITY_VERBOSE);
         } catch (Exception $e) {
             throw new BakeryError($e->getMessage());
         }
@@ -232,31 +247,33 @@ class CreateUser extends Command
     /**
      * Get field from input options, or ask user to enter it otherwise.
      *
-     * @param InputInterface $input
-     * @param string         $field
-     * @param string         $question
-     * @param bool           $hidden
-     * @param bool           $ignoreInputOptions
+     * @param SymfonyStyle $io                 SymfonyStyle helper for command input and output.
+     * @param string|bool  $inputOption
+     * @param string       $field
+     * @param string       $question
+     * @param bool         $hidden
+     * @param bool         $ignoreInputOptions
      *
      * @return string
      */
     protected function getField(
-        InputInterface $input,
+        SymfonyStyle $io,
+        string|bool $inputOption,
         string $field,
         string $question,
         bool $hidden = false,
         bool $ignoreInputOptions = false,
     ): string {
-        if (!$ignoreInputOptions && is_string($input->getOption($field)) && $input->getOption($field) !== '') {
-            return $input->getOption($field);
+        if (!$ignoreInputOptions && is_string($inputOption) && $inputOption !== '') {
+            return $inputOption;
         }
 
-        $value = ($hidden) ? $this->io->askHidden($question) : $this->io->ask($question);
+        $value = ($hidden) ? $io->askHidden($question) : $io->ask($question);
 
         if (!is_string($value) || $value === '') {
-            $this->io->error("You must enter a string value for $field");
+            $io->error("You must enter a string value for $field");
 
-            return $this->getField($input, $field, $question, $hidden, $ignoreInputOptions);
+            return $this->getField($io, $inputOption, $field, $question, $hidden, $ignoreInputOptions);
         }
 
         return $value;
@@ -281,20 +298,20 @@ class CreateUser extends Command
     /**
      * Get the user data from the input.
      *
-     * @param InputInterface $input
-     * @param bool           $ignoreInputOptions
+     * @param array{username: string|bool, email: string|bool, password: string|bool, firstName: string|bool, lastName: string|bool} $options
+     * @param bool                                                                                                                   $ignoreInputOptions
      *
      * @return array<string, string|bool>
      */
-    protected function getUserData(InputInterface $input, bool $ignoreInputOptions = false): array
+    protected function getUserData(SymfonyStyle $io, array $options, bool $ignoreInputOptions = false): array
     {
         return [
-            'user_name'     => $this->getField($input, 'username', 'Enter username', false, $ignoreInputOptions),
-            'password'      => $this->getField($input, 'password', 'Enter password', true, $ignoreInputOptions),
-            'passwordc'     => $this->getField($input, 'password', 'Confirm password', true, $ignoreInputOptions),
-            'email'         => $this->getField($input, 'email', 'Enter a valid email address', false, $ignoreInputOptions),
-            'first_name'    => $this->getField($input, 'firstName', 'Enter first name', false, $ignoreInputOptions),
-            'last_name'     => $this->getField($input, 'lastName', 'Enter last name', false, $ignoreInputOptions),
+            'user_name'     => $this->getField($io, $options['username'], 'username', 'Enter username', false, $ignoreInputOptions),
+            'password'      => $this->getField($io, $options['password'], 'password', 'Enter password', true, $ignoreInputOptions),
+            'passwordc'     => $this->getField($io, $options['password'], 'password', 'Confirm password', true, $ignoreInputOptions),
+            'email'         => $this->getField($io, $options['email'], 'email', 'Enter a valid email address', false, $ignoreInputOptions),
+            'first_name'    => $this->getField($io, $options['firstName'], 'firstName', 'Enter first name', false, $ignoreInputOptions),
+            'last_name'     => $this->getField($io, $options['lastName'], 'lastName', 'Enter last name', false, $ignoreInputOptions),
             'locale'        => $this->config->getString('site.registration.user_defaults.locale', 'en_US'),
             'flag_verified' => true,
             'flag_enabled'  => true,

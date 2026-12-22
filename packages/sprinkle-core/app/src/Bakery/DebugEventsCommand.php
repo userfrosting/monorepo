@@ -12,11 +12,9 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Bakery;
 
-use DI\Attribute\Inject;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use UserFrosting\Bakery\WithSymfonyStyle;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use UserFrosting\Event\SprinkleListenerProvider;
 
 /**
@@ -24,35 +22,39 @@ use UserFrosting\Event\SprinkleListenerProvider;
  *
  * Command that list all registered event listener for each events.
  */
-final class DebugEventsCommand extends Command
+#[AsCommand(
+    name: 'debug:events',
+    description: 'List all currently registered events listener for each events.'
+)]
+final class DebugEventsCommand
 {
-    use WithSymfonyStyle;
-
-    #[Inject]
-    protected SprinkleListenerProvider $provider;
-
     /**
-     * {@inheritdoc}
+     * Dependency injection.
+     *
+     * @param SprinkleListenerProvider $provider
      */
-    protected function configure(): void
+    public function __construct(protected SprinkleListenerProvider $provider)
     {
-        $this->setName('debug:events')
-             ->setDescription('List all currently registered events listener for each events.');
     }
 
     /**
-     * {@inheritdoc}
+     * The `debug:events` command.
+     * List all currently registered events listener for each events.
+     *
+     * @param SymfonyStyle $io SymfonyStyle helper for command input and output.
+     *
+     * @return int The command exit status code.
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    public function __invoke(SymfonyStyle $io): int
     {
-        $this->io->title('Registered Event Listeners');
+        $io->title('Registered Event Listeners');
 
         $allListeners = $this->provider->getRegisteredListeners();
         foreach ($allListeners as $event => $listeners) {
-            $this->io->writeln("<info>> $event</info>");
-            $this->io->listing($listeners);
+            $io->writeln("<info>> $event</info>");
+            $io->listing($listeners);
         }
 
-        return self::SUCCESS;
+        return Command::SUCCESS;
     }
 }

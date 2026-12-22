@@ -20,7 +20,7 @@ interface BakeryRecipe
     /**
      * Return an array of all registered Bakery Commands.
      *
-     * @return class-string<\Symfony\Component\Console\Command\Command>[]
+     * @return class-string[] Class names of callable commands or Symfony Command subclasses.
      */
     public function getBakeryCommands(): array;
 }

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 - Removed Webpack Encore and dependencies; Vite remains the only frontend build tool.
+- Updated the sample `hello` Bakery command to Symfony Console 8.2 invokable syntax.
 
 ## [6.1.0](https://github.com/userfrosting/UserFrosting/compare/6.0.6...6.1.0) - 2026-12-19
 
