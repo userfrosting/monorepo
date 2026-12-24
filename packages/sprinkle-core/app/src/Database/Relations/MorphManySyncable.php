@@ -24,6 +24,7 @@ use UserFrosting\Sprinkle\Core\Database\Relations\Concerns\Syncable;
  *
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ *
  * @extends MorphMany<TRelatedModel, TDeclaringModel>
  */
 class MorphManySyncable extends MorphMany

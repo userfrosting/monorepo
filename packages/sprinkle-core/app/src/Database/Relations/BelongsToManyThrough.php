@@ -29,7 +29,9 @@ use UserFrosting\Sprinkle\Core\Database\Relations\Concerns\Unique;
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
  * @template TPivotModel of \Illuminate\Database\Eloquent\Relations\Pivot = \Illuminate\Database\Eloquent\Relations\Pivot
  * @template TAccessor of string = 'pivot'
+ *
  * @extends BelongsToMany<TRelatedModel, TDeclaringModel, TPivotModel, TAccessor>
+ *
  * @mixin \Illuminate\Database\Eloquent\Builder<TRelatedModel>
  */
 class BelongsToManyThrough extends BelongsToMany

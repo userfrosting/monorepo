@@ -22,6 +22,7 @@ use UserFrosting\Sprinkle\Core\Database\Relations\Concerns\Syncable;
  *
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ *
  * @extends HasMany<TRelatedModel, TDeclaringModel>
  */
 class HasManySyncable extends HasMany

@@ -138,6 +138,7 @@ trait Unique
      * Add a query to load the nested tertiary models for this relationship.
      *
      * @template TTertiaryModel of Model
+     *
      * @param class-string<TTertiaryModel> $tertiaryRelated
      * @param string|null                  $tertiaryRelationName
      * @param string|null                  $tertiaryKey
