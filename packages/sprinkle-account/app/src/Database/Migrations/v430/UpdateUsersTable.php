@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Account\Database\Migrations\v430;
 
 use Illuminate\Database\Schema\Blueprint;
-use RuntimeException;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v400\GroupsTable;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v400\UsersTable;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v420\AddingForeignKeys;
@@ -57,20 +56,21 @@ class UpdateUsersTable extends Migration
         // Get the ID of the first available group.
         $groupId = $connection->table('groups')->orderBy('id')->value('id');
 
+        // Create a fallback group if no group is available.
+        if ($groupId === null) {
+            $groupId = $connection->table('groups')->insertGetId([
+                'slug' => 'default',
+                'name' => 'Default',
+            ]);
+        }
+
         // Get all users without a group.
         $usersWithoutGroup = $connection->table('users')->whereNull('group_id');
 
         // If there are users without a group, assign them to the first available group.
         if ($usersWithoutGroup->exists()) {
-            if ($groupId === null) {
-                throw new RuntimeException('Cannot restore non-null user group IDs without at least one group.');
-            }
-
             $usersWithoutGroup->update(['group_id' => $groupId]);
         }
-
-        // If no group ID was found, default to 1 for new users.
-        $groupId ??= 1;
 
         $this->schema->table('users', function (Blueprint $table) use ($groupId) {
             $table->unsignedInteger('group_id')->default($groupId)->comment('The id of the user group.')->nullable(false)->change();

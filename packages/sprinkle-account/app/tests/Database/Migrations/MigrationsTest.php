@@ -99,6 +99,35 @@ class MigrationsTest extends AccountTestCase
         $migrator->reset();
     }
 
+    public function testUpdateUsersTableDowngradeCreatesGroupWhenNoneExists(): void
+    {
+        /** @var Builder */
+        $builder = $this->getService(Builder::class);
+
+        /** @var Migrator */
+        $migrator = $this->getService(Migrator::class);
+        $migrator->reset();
+        $migrator->migrate();
+
+        $db = $builder->getConnection();
+        $db->table('users')->insert([
+            'user_name'  => 'ungrouped',
+            'email'      => 'ungrouped@example.com',
+            'first_name' => 'Ungrouped',
+            'last_name'  => 'User',
+            'password'   => 'x',
+            'group_id'   => null,
+        ]);
+
+        (new UpdateUsersTable($builder))->down();
+
+        $groupId = (int) $db->table('groups')->value('id');
+        self::assertGreaterThan(0, $groupId);
+        self::assertSame($groupId, (int) $db->table('users')->where('user_name', 'ungrouped')->value('group_id'));
+
+        $migrator->reset();
+    }
+
     public function testAnonymizeSoftDeletedRecords(): void
     {
         /** @var Builder */
