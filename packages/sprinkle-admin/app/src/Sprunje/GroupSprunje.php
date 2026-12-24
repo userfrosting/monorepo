@@ -47,7 +47,6 @@ class GroupSprunje extends Sprunje
      */
     protected function baseQuery()
     {
-
         return $this->model->withCount('users');
     }
 }
