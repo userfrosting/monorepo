@@ -77,7 +77,7 @@ class ActivitySprunjeTest extends AdminTestCase
         $this->assertContains([
             'value' => AccountActivityTypes::CREATE->value,
             'text'  => 'Account created',
-        ], $data['listable']['label']); // @phpstan-ignore-line
+        ], $data['listable']['label']);
         $this->assertContains('label', $data['sortable']); // @phpstan-ignore-line
         $this->assertContains('label', $data['filterable']); // @phpstan-ignore-line
     }
@@ -214,7 +214,7 @@ class ActivitySprunjeTest extends AdminTestCase
         $this->assertEqualsCanonicalizing(
             [$madeByUser->id, $forUser->id],
             array_column($data['rows'], 'id')
-        ); // @phpstan-ignore-line
+        );
 
         $allTargetsSprunje = new ActivitySprunje(new Activity(), $registry, $translator);
         $allTargetsSprunje->forType('user_or_context_test')->forAny(
@@ -228,7 +228,7 @@ class ActivitySprunjeTest extends AdminTestCase
         $this->assertEqualsCanonicalizing(
             [$madeByUser->id, $forUser->id, $forSubject->id],
             array_column($allTargetsData['rows'], 'id')
-        ); // @phpstan-ignore-line
+        );
     }
 
     public function testForAnySupportsEachTargetIndependently(): void
@@ -276,18 +276,18 @@ class ActivitySprunjeTest extends AdminTestCase
         $this->assertSame([$contextActivity->id], array_column(
             $contextOnly->forAny(context: $role)->getArray()['rows'],
             'id'
-        )); // @phpstan-ignore-line
+        ));
 
         $subjectOnly = new ActivitySprunje(new Activity(), $registry, $translator);
         $this->assertSame([$subjectActivity->id], array_column(
             $subjectOnly->forAny(subject: $group)->getArray()['rows'],
             'id'
-        )); // @phpstan-ignore-line
+        ));
 
         $this->assertContains($userActivity->id, array_column(
             $scalarUser->forAny(user: $user->id)->getArray()['rows'],
             'id'
-        )); // @phpstan-ignore-line
+        ));
     }
 
     public function testMorphTargetRequiresKeyWhenTypeIsProvided(): void
@@ -410,7 +410,7 @@ class ActivitySprunjeTest extends AdminTestCase
         /** @var ActivitySprunje */
         $sprunje = $this->getService(ActivitySprunje::class);
         $sprunje->setOptions([
-            'filters' => ['user' => $this->users[0]->email], // @phpstan-ignore-line
+            'filters' => ['user' => $this->users[0]->email],
         ]);
         $data = $sprunje->getArray();
 
@@ -420,13 +420,13 @@ class ActivitySprunjeTest extends AdminTestCase
 
         // Filter by name
         $sprunje->setOptions([
-            'filters' => ['user' => $this->users[0]->first_name], // @phpstan-ignore-line
+            'filters' => ['user' => $this->users[0]->first_name],
         ]);
         $this->assertEquals(3, $sprunje->getArray()['count_filtered']);
 
         // Filter by last name
         $sprunje->setOptions([
-            'filters' => ['user' => 'Name '], // @phpstan-ignore-line
+            'filters' => ['user' => 'Name '],
         ]);
         $this->assertEquals(6, $sprunje->getArray()['count_filtered']);
     }
@@ -497,7 +497,7 @@ class ActivitySprunjeTest extends AdminTestCase
             AccountActivityTypes::DELETE->value,
             GroupActivityTypes::CREATE->value,
             'sign_up',
-        ], array_column($data['rows'], 'type')); // @phpstan-ignore-line
+        ], array_column($data['rows'], 'type'));
         $this->assertSame('Account deleted', $data['rows'][0]['label']); // @phpstan-ignore-line
 
         $sprunje->setOptions([
@@ -508,7 +508,7 @@ class ActivitySprunjeTest extends AdminTestCase
             'sign_up',
             GroupActivityTypes::CREATE->value,
             AccountActivityTypes::DELETE->value,
-        ], array_column($data['rows'], 'type')); // @phpstan-ignore-line
+        ], array_column($data['rows'], 'type'));
 
         $sprunje->setOptions([
             'sorts'  => ['label' => 'asc'],

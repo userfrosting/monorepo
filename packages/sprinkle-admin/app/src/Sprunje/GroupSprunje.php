@@ -47,7 +47,7 @@ class GroupSprunje extends Sprunje
      */
     protected function baseQuery()
     {
-        // @phpstan-ignore-next-line Model implement Model.
+
         return $this->model->withCount('users');
     }
 }

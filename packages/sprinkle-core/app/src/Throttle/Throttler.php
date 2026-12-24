@@ -83,7 +83,6 @@ class Throttler
                 ->get();
 
             // Filter out only events that match the required JSON data
-            // @phpstan-ignore-next-line method.nonObject
             $events = $eventsCollection->filter(function (ThrottleModelInterface $item, int $key) use ($requestData) {
                 /** @var \stdClass */
                 $data = json_decode($item->request_data);
@@ -101,7 +100,6 @@ class Throttler
         }
 
         // Check the collection of events against the specified throttle rule.
-        // @phpstan-ignore-next-line argument.type
         return $this->computeDelay($events, $throttleRule);
     }
 

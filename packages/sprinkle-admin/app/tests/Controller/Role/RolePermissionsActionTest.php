@@ -99,7 +99,6 @@ class RolePermissionsActionTest extends AdminTestCase
          * value[1][permission_id]: 2
          * value[2][permission_id]: 3
          */
-        // @phpstan-ignore-next-line
         $ids = $permissions->map(function ($item) {
             return ['permission_id' => $item->id];
         })->toArray();

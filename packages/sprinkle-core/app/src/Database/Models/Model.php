@@ -68,7 +68,6 @@ abstract class Model extends LaravelModel implements MorphableModelInterface
             $query->whereKeyNot($excludeId);
         }
 
-        // @phpstan-ignore-next-line hasMacro is available when $query is \Illuminate\Database\Eloquent\Builder
         if ($checkDeleted === true && (method_exists($query, 'withTrashed') || $query->hasMacro('withTrashed'))) {
             // @phpstan-ignore-next-line It's called through "hasMacro"
             $query = $query->withTrashed();

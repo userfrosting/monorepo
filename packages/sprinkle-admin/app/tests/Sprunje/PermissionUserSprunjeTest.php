@@ -115,7 +115,7 @@ class PermissionUserSprunjeTest extends AdminTestCase
         $translator = $this->getService(Translator::class);
         $sprunje = new PermissionUserSprunje($this->permission, $translator);
         $sprunje->setOptions([
-            'filters' => ['name' => $this->users[0]->email], // @phpstan-ignore-line
+            'filters' => ['name' => $this->users[0]->email],
         ]);
         $data = $sprunje->getArray();
 
@@ -125,13 +125,13 @@ class PermissionUserSprunjeTest extends AdminTestCase
 
         // Filter by name
         $sprunje->setOptions([
-            'filters' => ['name' => $this->users[0]->first_name], // @phpstan-ignore-line
+            'filters' => ['name' => $this->users[0]->first_name],
         ]);
         $this->assertEquals(1, $sprunje->getArray()['count_filtered']);
 
         // Filter by last name
         $sprunje->setOptions([
-            'filters' => ['name' => 'Name '], // @phpstan-ignore-line
+            'filters' => ['name' => 'Name '],
         ]);
         $this->assertEquals(3, $sprunje->getArray()['count_filtered']);
     }

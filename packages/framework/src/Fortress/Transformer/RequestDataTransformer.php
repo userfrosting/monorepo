@@ -283,10 +283,10 @@ final class RequestDataTransformer implements RequestDataTransformerInterface
     protected function escapeHtmlCharacters(mixed $value): mixed
     {
         if (is_array($value)) {
-            return filter_var_array($value, FILTER_SANITIZE_SPECIAL_CHARS); // @phpstan-ignore-line
+            return filter_var_array($value, FILTER_SANITIZE_SPECIAL_CHARS);
         }
 
-        return filter_var($value, FILTER_SANITIZE_SPECIAL_CHARS); // @phpstan-ignore-line
+        return filter_var($value, FILTER_SANITIZE_SPECIAL_CHARS);
     }
 
     /**

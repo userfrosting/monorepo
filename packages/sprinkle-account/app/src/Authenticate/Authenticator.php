@@ -347,7 +347,7 @@ class Authenticator
             // Now, check to see if we have a user in session
             // If no user was found in the session, try to login via RememberMe cookie
             $this->user = $this->loginSessionUser() ?? $this->loginRememberedUser();
-        } catch (\PDOException $e) { // @phpstan-ignore-line False negative. Can be thrown by Model.
+        } catch (\PDOException $e) {
             $this->user = null;
         }
 

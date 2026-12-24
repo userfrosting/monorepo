@@ -11,12 +11,10 @@ parameters:
     - packages/sprinkle-admin/app/tests/
     - packages/sprinkle-core/app/src/
     - packages/sprinkle-core/app/tests/
-  reportUnmatchedIgnoredErrors: false
+  reportUnmatchedIgnoredErrors: true
   ignoreErrors:
     - '#Dynamic call to static method PHPUnit\\Framework\\.*#'
     - '#Call to an undefined method Mockery\\Expectation::.*#'
-    - '/^Parameter #1 \$value of function strval expects bool\|float\|int\|resource\|string\|null, mixed given.$/'
-    - '/^Parameter #1 \$value of function intval expects array\|bool\|float\|int\|resource\|string\|null, mixed given.$/'
   universalObjectCratesClasses:
     - UserFrosting\Sprinkle\Core\Database\Models\Interfaces\ThrottleModelInterface
     - UserFrosting\Sprinkle\Account\Database\Models\Interfaces\ActivityInterface
@@ -27,7 +25,6 @@ parameters:
     - UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface
 includes:
   - packages/sprinkle-account/phpstan-baseline.neon
-  - packages/sprinkle-admin/phpstan-baseline.neon
   - packages/sprinkle-core/phpstan-baseline.neon
   - vendor/phpstan/phpstan-strict-rules/rules.neon
   - vendor/phpstan/phpstan-deprecation-rules/rules.neon

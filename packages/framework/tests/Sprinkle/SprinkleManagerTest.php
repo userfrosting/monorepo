@@ -287,7 +287,7 @@ class BadInstanceOfSprinkleStub extends TestSprinkle
 
     public function getBakeryCommands(): array
     {
-        return [\stdClass::class]; // @phpstan-ignore-line
+        return [\stdClass::class];
     }
 
     public function getMiddlewares(): array

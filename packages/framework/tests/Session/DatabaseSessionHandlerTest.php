@@ -39,8 +39,8 @@ class DatabaseSessionHandlerTest extends TestCase
         $this->refreshDatabase();
 
         // Set service alias
-        $this->connection = $this->getService(Connection::class); // @phpstan-ignore-line
-        $this->config = $this->getService(Config::class); // @phpstan-ignore-line
+        $this->connection = $this->getService(Connection::class);
+        $this->config = $this->getService(Config::class);
     }
 
     /**

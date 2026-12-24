@@ -61,7 +61,6 @@ class UserValidation
     {
         // Make sure all required fields are defined
         foreach ($this->requiredProperties as $property) {
-            // @phpstan-ignore-next-line False positive. That's the point of the test
             if ($user->$property === null) {
                 $e = new MissingRequiredParamException();
                 $e->setParam($property);

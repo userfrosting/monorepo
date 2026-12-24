@@ -48,7 +48,6 @@ class UserInjector extends AbstractInjector
             throw new AccountNotFoundException();
         }
 
-        // @phpstan-ignore-next-line Role Interface is a model
         return $user;
     }
 }

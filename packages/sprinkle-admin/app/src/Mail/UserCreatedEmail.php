@@ -41,7 +41,6 @@ class UserCreatedEmail
         // Create and send verification email
         $message = new TwigMailMessage($this->twig, $template);
 
-        // @phpstan-ignore-next-line Config limitation
         $message->from($this->config->get('address_book.admin'))
                 ->addEmailRecipient(new EmailRecipient($user->email, $user->full_name))
                 ->addParams([

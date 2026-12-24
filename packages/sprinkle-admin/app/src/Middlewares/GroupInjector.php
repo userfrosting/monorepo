@@ -45,7 +45,6 @@ class GroupInjector extends AbstractInjector
             throw new GroupNotFoundException();
         }
 
-        // @phpstan-ignore-next-line Role Interface is a model
         return $group;
     }
 }

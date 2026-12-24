@@ -347,7 +347,6 @@ class ActivitySprunje extends Sprunje
             explode($this->orSeparator, $value),
             array_keys($this->getActivityLabels())
         ));
-        // @phpstan-ignore-next-line - Eloquent builders expose whereIn dynamically through this union.
         $query->whereIn('activities.type', $values);
 
         return $this;
@@ -374,14 +373,12 @@ class ActivitySprunje extends Sprunje
         }
 
         if ($cases !== []) {
-            // @phpstan-ignore-next-line - Eloquent builders expose orderByRaw dynamically through this union.
             $query->orderByRaw(
                 'CASE ' . implode(' ', $cases) . ' ELSE activities.type END ' . $direction,
                 $bindings
             );
         }
 
-        // @phpstan-ignore-next-line - Eloquent builders expose orderBy dynamically through this union.
         $query->orderBy('activities.type', $direction)
             ->orderBy('activities.id', $direction);
 

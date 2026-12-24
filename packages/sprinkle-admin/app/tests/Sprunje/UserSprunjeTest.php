@@ -103,7 +103,7 @@ class UserSprunjeTest extends AdminTestCase
     public function testLastActivityHasComposedDescription(): void
     {
         /** @var User */
-        $user = $this->users[0]; // @phpstan-ignore-line
+        $user = $this->users[0];
         Activity::factory()->create([
             'user_id'      => $user->id,
             'subject_type' => $user->getMorphClass(),
@@ -135,7 +135,7 @@ class UserSprunjeTest extends AdminTestCase
     public function testLastActivityDescriptionIncludesTrashedContextAndSubject(): void
     {
         /** @var User */
-        $user = $this->users[0]; // @phpstan-ignore-line
+        $user = $this->users[0];
         $subject = User::factory()->create();
         $group = Group::factory()->create();
         $this->assertInstanceOf(User::class, $subject);
@@ -266,7 +266,7 @@ class UserSprunjeTest extends AdminTestCase
         /** @var UserSprunje */
         $sprunje = $this->getService(UserSprunje::class);
         $sprunje->setOptions([
-            'filters' => ['name' => $this->users[0]->email], // @phpstan-ignore-line
+            'filters' => ['name' => $this->users[0]->email],
         ]);
         $data = $sprunje->getArray();
 
@@ -276,13 +276,13 @@ class UserSprunjeTest extends AdminTestCase
 
         // Filter by name
         $sprunje->setOptions([
-            'filters' => ['name' => $this->users[0]->first_name], // @phpstan-ignore-line
+            'filters' => ['name' => $this->users[0]->first_name],
         ]);
         $this->assertEquals(1, $sprunje->getArray()['count_filtered']);
 
         // Filter by last name
         $sprunje->setOptions([
-            'filters' => ['name' => 'Name '], // @phpstan-ignore-line
+            'filters' => ['name' => 'Name '],
         ]);
         $this->assertEquals(3, $sprunje->getArray()['count_filtered']);
     }
@@ -292,7 +292,7 @@ class UserSprunjeTest extends AdminTestCase
         /** @var UserSprunje */
         $sprunje = $this->getService(UserSprunje::class);
         $sprunje->setOptions([
-            'filters' => ['last_activity' => 'Description #1'], // @phpstan-ignore-line
+            'filters' => ['last_activity' => 'Description #1'],
         ]);
         $data = $sprunje->getArray();
 

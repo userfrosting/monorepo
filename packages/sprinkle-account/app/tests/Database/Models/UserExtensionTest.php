@@ -137,7 +137,7 @@ class UserExtensionTest extends AccountTestCase
         $user = Member::factory()->hasAttached($role)->create();
 
         /** @var Role */
-        $result = Role::forUser($user)->first(); // @phpstan-ignore-line
+        $result = Role::forUser($user)->first();
         $this->assertSame($role->id, $result->id);
     }
 

@@ -45,7 +45,6 @@ class RoleInjector extends AbstractInjector
             throw new RoleNotFoundException();
         }
 
-        // @phpstan-ignore-next-line Role Interface is a model
         return $role;
     }
 }

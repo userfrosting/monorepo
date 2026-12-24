@@ -410,7 +410,6 @@ class User extends Model implements UserInterface
             $query = $query->forType($type);
         }
 
-        // @phpstan-ignore-next-line Laravel is bad at type hinting
         return $query->orderBy('occurred_at', 'desc')->first();
     }
 

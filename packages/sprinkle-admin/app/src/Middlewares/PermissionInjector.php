@@ -48,7 +48,6 @@ class PermissionInjector extends AbstractInjector
             throw new PermissionNotFoundException();
         }
 
-        // @phpstan-ignore-next-line Role Interface is a model
         return $instance;
     }
 }

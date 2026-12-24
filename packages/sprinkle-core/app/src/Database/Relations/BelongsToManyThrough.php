@@ -131,7 +131,6 @@ class BelongsToManyThrough extends BelongsToMany
      *
      * @param Model[] $models
      */
-    // @phpstan-ignore-next-line - Issue is on Laravel's side
     public function addEagerConstraints(array $models)
     {
         // Constraint to only load models where the intermediate relation's foreign key matches the parent model

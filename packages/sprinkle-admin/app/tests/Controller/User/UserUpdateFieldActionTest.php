@@ -254,7 +254,6 @@ class UserUpdateFieldActionTest extends AdminTestCase
         value[2][role_id]: 3
         */
 
-        // @phpstan-ignore-next-line
         $rolesIds = $roles->map(function ($item) {
             return ['role_id' => $item->id];
         })->toArray();
