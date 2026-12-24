@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Account\Database\Migrations\v420;
 
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Database\SQLiteConnection;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v400\ActivitiesTable;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v400\GroupsTable;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v400\PasswordResetsTable;
@@ -96,15 +95,6 @@ class AddingForeignKeys extends Migration
      */
     public function down(): void
     {
-        /*
-         * sqlite can't drop foreign key without dropping the entire table
-         * since Laravel 5.7. Skip drop if an sqlite connection is detected
-         * @see https://github.com/laravel/framework/issues/25475
-         */
-        if ($this->schema->getConnection() instanceof SQLiteConnection) {
-            return;
-        }
-
         foreach ($this->tables as $tableName => $keys) {
             if ($this->schema->hasTable($tableName)) {
                 $this->schema->table($tableName, function (Blueprint $table) use ($keys) {
