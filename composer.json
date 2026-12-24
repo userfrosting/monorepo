@@ -55,7 +55,7 @@
         "slim/slim": "^4.15",
         "slim/twig-view": "^3.0",
         "symfony/console": "^8.2",
-        "symfony/yaml": "^7.4",
+        "symfony/yaml": "^8.2",
         "twig/twig": "^3.3",
         "userfrosting/vite-php-twig": "^1.2.0",
         "vlucas/phpdotenv": "^5.3",
@@ -64,8 +64,8 @@
     "require-dev": {
         "fakerphp/faker": "^1.17",
         "friendsofphp/php-cs-fixer": "^3.0",
-        "league/factory-muffin": "^3.0",
-        "league/factory-muffin-faker": "^2.0",
+        "league/factory-muffin": "^4.0",
+        "league/factory-muffin-faker": "^3.0",
         "mockery/mockery": "^1.2",
         "onspli/phpdoc-markdown": "^0.3",
         "php-mock/php-mock-mockery": "^1.3",
@@ -76,7 +76,7 @@
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^13.5",
         "slam/phpstan-extensions": "^6.0",
-        "symplify/monorepo-builder": "^11.2"
+        "symplify/monorepo-builder": "^12.7"
     },
     "replace": {
         "userfrosting/framework": "6.2.0",

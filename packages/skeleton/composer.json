@@ -46,8 +46,8 @@
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^13.5",
         "mockery/mockery": "^1.2",
-        "league/factory-muffin": "^3.0",
-        "league/factory-muffin-faker": "^2.0"
+        "league/factory-muffin": "^4.0",
+        "league/factory-muffin-faker": "^3.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
