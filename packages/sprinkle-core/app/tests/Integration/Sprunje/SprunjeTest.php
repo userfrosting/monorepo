@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Core\Tests\Integration\Sprunje;
 
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -584,28 +585,41 @@ class TestSprunje extends Sprunje
     }
 
     /**
-     * @param Collection<int, \Illuminate\Database\Eloquent\Model> $collection
+     * @param Collection<int, \Illuminate\Database\Eloquent\Model|\stdClass|array<string, mixed>> $collection
      *
-     * @return Collection<int, \Illuminate\Database\Eloquent\Model>
+     * @return Collection<int, \Illuminate\Database\Eloquent\Model|\stdClass|array<string, mixed>>
      */
     protected function applyTransformations(Collection $collection): Collection
     {
-        $collection = $collection->map(function ($item, $key) {
-            if (isset($item['name'])) {
-                $item['name'] = 'The ' . $item['name'];
+        return $collection->map(function (Model|\stdClass|array $item) {
+            $name = data_get($item, 'name');
+            if (!is_string($name)) {
+                return $item;
+            }
+
+            if (is_array($item)) {
+                $item['name'] = 'The ' . $name;
+            } elseif ($item instanceof Model) {
+                $item->setAttribute('name', 'The ' . $name);
+            } else {
+                $item->name = 'The ' . $name;
             }
 
             return $item;
         });
-
-        return $collection;
     }
 
+    /**
+     * @param EloquentBuilder<*>|QueryBuilder $query
+     */
     protected function sortName(EloquentBuilder|QueryBuilder $query, string $direction): static
     {
         return $this;
     }
 
+    /**
+     * @param EloquentBuilder<*>|QueryBuilder $query
+     */
     protected function filterName(EloquentBuilder|QueryBuilder $query, string $value): static
     {
         return $this;
@@ -629,15 +643,24 @@ class TestSprunje extends Sprunje
 
 class ArrayTestSprunje extends TestSprunje
 {
+    /**
+     * @param Collection<int, \Illuminate\Database\Eloquent\Model|\stdClass|array<string, mixed>> $collection
+     *
+     * @return Collection<int, \Illuminate\Database\Eloquent\Model|\stdClass|array<string, mixed>>
+     */
     protected function applyTransformations(Collection $collection): Collection
     {
-        $collection = $collection->map(function ($item, $key) {
-            $item['name'] = [];
+        return $collection->map(function (Model|\stdClass|array $item) {
+            if (is_array($item)) {
+                $item['name'] = [];
+            } elseif ($item instanceof Model) {
+                $item->setAttribute('name', []);
+            } else {
+                $item->name = [];
+            }
 
             return $item;
         });
-
-        return $collection;
     }
 }
 
@@ -689,6 +712,7 @@ class TestSprunjeRelationModel extends UfModel
     /** @var bool */
     public $timestamps = false;
 
+    /** @return BelongsTo<TestSprunjeModel, $this> */
     public function testSprunje(): BelongsTo
     {
         return $this->belongsTo(TestSprunjeModel::class);

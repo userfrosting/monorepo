@@ -16,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
+use Mockery;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
 use UserFrosting\Sprinkle\Core\Database\Migration;
 use UserFrosting\Sprinkle\Core\Database\Models\Throttle;
@@ -150,6 +153,68 @@ class ModelTest extends CoreTestCase
         $id = $model->store();
         $this->assertSame(1, $id);
     }
+
+    public function testResolveModelClassRequiresContainer(): void
+    {
+        $container = ModelResolverTestModel::$ci;
+        ModelResolverTestModel::$ci = null;
+
+        try {
+            $this->expectException(RuntimeException::class);
+            ModelResolverTestModel::resolve(ModelResolverTestContract::class);
+        } finally {
+            ModelResolverTestModel::$ci = $container;
+        }
+    }
+
+    public function testResolveModelClassRejectsModelNotImplementingContract(): void
+    {
+        $container = Mockery::mock(ContainerInterface::class);
+        $container->shouldReceive('get')
+            ->once()
+            ->with(ModelResolverTestContract::class)
+            ->andReturn(new ModelResolverTestModel());
+        $previousContainer = ModelResolverTestModel::$ci;
+        ModelResolverTestModel::$ci = $container;
+
+        try {
+            $this->expectException(RuntimeException::class);
+            ModelResolverTestModel::resolve(ModelResolverTestContract::class);
+        } finally {
+            ModelResolverTestModel::$ci = $previousContainer;
+        }
+    }
+
+    public function testResolveModelClassRejectsNonEloquentClass(): void
+    {
+        $container = Mockery::mock(ContainerInterface::class);
+        $container->shouldReceive('get')
+            ->once()
+            ->with(ModelResolverTestContract::class)
+            ->andReturn(\stdClass::class);
+        $previousContainer = ModelResolverTestModel::$ci;
+        ModelResolverTestModel::$ci = $container;
+
+        try {
+            $this->expectException(RuntimeException::class);
+            ModelResolverTestModel::resolve(ModelResolverTestContract::class);
+        } finally {
+            ModelResolverTestModel::$ci = $previousContainer;
+        }
+    }
+}
+
+interface ModelResolverTestContract
+{
+}
+
+class ModelResolverTestModel extends Throttle
+{
+    /** @param class-string<object> $contract */
+    public static function resolve(string $contract): string
+    {
+        return static::resolveModelClass($contract);
+    }
 }
 
 class PizzaModel extends Throttle
@@ -158,6 +223,7 @@ class PizzaModel extends Throttle
 
     use SoftDeletes;
 
+    /** @return BelongsTo<PizzaToppingModel, $this> */
     public function topping(): BelongsTo
     {
         return $this->belongsTo(PizzaToppingModel::class, 'id', 'topping_id');

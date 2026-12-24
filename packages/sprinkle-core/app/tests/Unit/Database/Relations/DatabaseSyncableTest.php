@@ -19,7 +19,6 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use stdClass;
 use UserFrosting\Sprinkle\Core\Database\Builder;
 use UserFrosting\Sprinkle\Core\Database\Relations\HasManySyncable;
 
@@ -37,34 +36,35 @@ class DatabaseSyncableTest extends TestCase
     public function testSyncMethod(array $list): void
     {
         // Simulate fetching of current relationships (1,2,3)
-        $query = Mockery::mock(stdClass::class);
-        $query->shouldReceive('pluck')->once()->with('id')->andReturn(new Collection([1, 2, 3]));
+        $unscopedBuilder = Mockery::mock(EloquentBuilder::class);
+        $query = Mockery::mock(Builder::class);
 
         // Test deletions of items removed from relationship (1)
-        $query->shouldReceive('whereIn')->once()->with('id', [1])->andReturn($query);
-        $query->shouldReceive('delete')->once()->andReturn($query);
+        $query->shouldReceive('whereIn')->once()->with('id', [1])->andReturnSelf();
+        $unscopedBuilder->shouldReceive('delete')->once()->andReturn(1);
 
         // Test updates to existing items in relationship (2,3)
-        $query->shouldReceive('where')->once()->with('id', 2)->andReturn($query);
-        $query->shouldReceive('update')->once()->with(['id' => 2, 'species' => 'Tyto'])->andReturn($query);
-        $query->shouldReceive('where')->once()->with('id', 3)->andReturn($query);
-        $query->shouldReceive('update')->once()->with(['id' => 3, 'species' => 'Megascops'])->andReturn($query);
+        $query->shouldReceive('where')->once()->with('id', 2)->andReturnSelf();
+        $unscopedBuilder->shouldReceive('update')->once()->with(['id' => 2, 'species' => 'Tyto'])->andReturn(1);
+        $query->shouldReceive('where')->once()->with('id', 3)->andReturnSelf();
+        $unscopedBuilder->shouldReceive('update')->once()->with(['id' => 3, 'species' => 'Megascops'])->andReturn(1);
+        $unscopedBuilder->shouldReceive('getQuery')->times(3)->andReturn($query);
 
         // Set up and simulate base expectations for arguments to relationship.
         $related = Mockery::mock(Model::class);
         $related->shouldReceive('getKeyName')->once()->andReturn('id'); // Simulate determination of related key from builder
-        $related->shouldReceive('withoutGlobalScopes')->times(3)->andReturn($query); // withoutGlobalScopes will get called exactly 3 times
+        $related->shouldReceive('newQueryWithoutScopes')->times(3)->andReturn($unscopedBuilder);
 
         $builder = Mockery::mock(EloquentBuilder::class);
         $builder->shouldReceive('whereNotNull')->with('table.foreign_key')->once();
         $builder->shouldReceive('where')->with('table.foreign_key', '=', 1)->once();
+        $builder->shouldReceive('pluck')->once()->with('id')->andReturn(new Collection([1, 2, 3]));
         $builder->shouldReceive('getModel')->once()->andReturn($related);
 
         $parent = Mockery::mock(Model::class);
         $parent->shouldReceive('getAttribute')->with('id')->times(2)->andReturn(1);
 
         $relation = new HasManySyncable($builder, $parent, 'table.foreign_key', 'id');
-        $relation->shouldReceive('newQuery')->once()->andReturn($query); // @phpstan-ignore-line
 
         // Test creation of new items ('x')
         $model = $this->expectCreatedModel($related, [
@@ -82,34 +82,35 @@ class DatabaseSyncableTest extends TestCase
     public function testSyncMethodWithForceCreate(array $list): void
     {
         // Simulate fetching of current relationships (1,2,3)
-        $query = Mockery::mock(stdClass::class);
-        $query->shouldReceive('pluck')->once()->with('id')->andReturn(new Collection([1, 2, 3]));
+        $unscopedBuilder = Mockery::mock(EloquentBuilder::class);
+        $query = Mockery::mock(Builder::class);
 
         // Test deletions of items removed from relationship (1)
-        $query->shouldReceive('whereIn')->once()->with('id', [1])->andReturn($query);
-        $query->shouldReceive('delete')->once()->andReturn($query);
+        $query->shouldReceive('whereIn')->once()->with('id', [1])->andReturnSelf();
+        $unscopedBuilder->shouldReceive('delete')->once()->andReturn(1);
 
         // Test updates to existing items in relationship (2,3)
-        $query->shouldReceive('where')->once()->with('id', 2)->andReturn($query);
-        $query->shouldReceive('update')->once()->with(['id' => 2, 'species' => 'Tyto'])->andReturn($query);
-        $query->shouldReceive('where')->once()->with('id', 3)->andReturn($query);
-        $query->shouldReceive('update')->once()->with(['id' => 3, 'species' => 'Megascops'])->andReturn($query);
+        $query->shouldReceive('where')->once()->with('id', 2)->andReturnSelf();
+        $unscopedBuilder->shouldReceive('update')->once()->with(['id' => 2, 'species' => 'Tyto'])->andReturn(1);
+        $query->shouldReceive('where')->once()->with('id', 3)->andReturnSelf();
+        $unscopedBuilder->shouldReceive('update')->once()->with(['id' => 3, 'species' => 'Megascops'])->andReturn(1);
+        $unscopedBuilder->shouldReceive('getQuery')->times(3)->andReturn($query);
 
         // Set up and simulate base expectations for arguments to relationship.
         $related = Mockery::mock(Model::class);
         $related->shouldReceive('getKeyName')->once()->andReturn('id'); // Simulate determination of related key from builder
-        $related->shouldReceive('withoutGlobalScopes')->times(3)->andReturn($query); // withoutGlobalScopes will get called exactly 3 times
+        $related->shouldReceive('newQueryWithoutScopes')->times(3)->andReturn($unscopedBuilder);
 
         $builder = Mockery::mock(EloquentBuilder::class);
         $builder->shouldReceive('whereNotNull')->with('table.foreign_key')->once();
         $builder->shouldReceive('where')->with('table.foreign_key', '=', 1)->once();
+        $builder->shouldReceive('pluck')->once()->with('id')->andReturn(new Collection([1, 2, 3]));
         $builder->shouldReceive('getModel')->once()->andReturn($related);
 
         $parent = Mockery::mock(Model::class);
         $parent->shouldReceive('getAttribute')->with('id')->times(2)->andReturn(1);
 
         $relation = new HasManySyncable($builder, $parent, 'table.foreign_key', 'id');
-        $relation->shouldReceive('newQuery')->once()->andReturn($query); // @phpstan-ignore-line
 
         // Test creation of new items ('x')
         $model = $this->expectForceCreatedModel($related, [

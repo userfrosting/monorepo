@@ -18,14 +18,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use League\Csv\Writer;
 use Psr\Http\Message\ResponseInterface;
+use stdClass;
 use UserFrosting\Sprinkle\Core\Exceptions\ValidationException;
 use UserFrosting\Support\Message\UserMessage;
 use Valitron\Validator;
 
 /**
  * Implements a versatile API for sorting, filtering, and paginating an Eloquent query builder.
+ *
+ * @template TModel of Model = Model
  */
 abstract class Sprunje
 {
@@ -287,8 +291,8 @@ abstract class Sprunje
             $collection = $this->applyTransformations($models);
 
             // Flatten collection to a list of rows from the database
-            $tableRows = $collection->map(function (Model $item) {
-                return Arr::dot($item->toArray());
+            $tableRows = $collection->map(function ($item) {
+                return Arr::dot($this->rowToArray($item));
             });
 
             // First build the columns list from the union of each element's keys
@@ -325,7 +329,7 @@ abstract class Sprunje
      *
      * Returns the filtered, paginated result set and the counts.
      *
-     * @return array{int, int, Collection<int, Model>}
+     * @return array{int, int, Collection<int, TModel|stdClass|array<string, mixed>>}
      */
     public function getModels(): array
     {
@@ -420,6 +424,8 @@ abstract class Sprunje
     public function applySorts(EloquentBuilderContract|QueryBuilderContract $query): static
     {
         foreach ($this->options['sorts'] as $name => $direction) {
+            $direction = $this->normalizeSortDirection($direction);
+
             // Check that this sort is allowed
             if (!in_array($name, $this->getSortable(), true)) {
                 $e = new SprunjeException("Bad sort: $name");
@@ -441,6 +447,26 @@ abstract class Sprunje
         }
 
         return $this;
+    }
+
+    /**
+     * Normalize the sort direction to either 'asc' or 'desc'.
+     *
+     * @param string $direction The sort direction to normalize.
+     *
+     * @throws InvalidArgumentException If the direction is not 'asc' or 'desc'.
+     *
+     * @return 'asc'|'desc'
+     */
+    protected function normalizeSortDirection(string $direction): string
+    {
+        $direction = strtolower($direction);
+
+        if ($direction !== 'asc' && $direction !== 'desc') {
+            throw new InvalidArgumentException('Sort direction must be "asc" or "desc".');
+        }
+
+        return $direction;
     }
 
     /**
@@ -654,13 +680,30 @@ abstract class Sprunje
      * Set any transformations you wish to apply to the collection, after the query is executed.
      * This method is meant to be customized in child class.
      *
-     * @param Collection<int, Model> $collection
+     * @param Collection<int, TModel|stdClass|array<string, mixed>> $collection
      *
-     * @return Collection<int, Model>
+     * @return Collection<int, TModel|stdClass|array<string, mixed>>
      */
     protected function applyTransformations(Collection $collection): Collection
     {
         return $collection;
+    }
+
+    /**
+     * Convert a row to an array. Allows handling of Model, stdClass, or array
+     * types, accepted by the collection.
+     *
+     * @param Model|stdClass|array<string, mixed> $item
+     *
+     * @return array<string, mixed>
+     */
+    protected function rowToArray(Model|stdClass|array $item): array
+    {
+        if (is_array($item)) {
+            return $item;
+        }
+
+        return $item instanceof Model ? $item->toArray() : get_object_vars($item);
     }
 
     /**
@@ -683,7 +726,6 @@ abstract class Sprunje
         // Clone query, so we don't modify the initial one
         $query = clone $this->query;
 
-        /** @var Collection<int, mixed[]> */
         $rawValues = $query->select($column)
                                  ->distinct()
                                  ->orderBy($column, 'asc')
@@ -691,8 +733,8 @@ abstract class Sprunje
 
         return $rawValues->map(function ($item, $key) use ($column) {
             return [
-                'value' => $item[$column],
-                'text'  => $item[$column],
+                'value' => data_get($item, $column),
+                'text'  => data_get($item, $column),
             ];
         })->all();
     }

@@ -19,7 +19,7 @@ use Carbon\Carbon;
  *
  * Represents a throttleable request from a user agent.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  *
  * @property int         $id

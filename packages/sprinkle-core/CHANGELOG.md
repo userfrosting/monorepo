@@ -7,12 +7,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Dependencies
+- Upgrade the direct Illuminate dependencies from 10.x to 13.x and remove the no-longer-required Doctrine DBAL dependency.
+
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
 - Migrated Bakery commands to Symfony Console 8.2 invokable syntax with constructor-based dependency injection, retaining dynamic help for aggregated and configuration-dependent commands.
+- Adapt the filesystem manager and custom-driver callbacks to Illuminate 13 signatures and binding.
 
 ### Fixed
 - Use `spl_object_id()` instead of deprecated `spl_object_hash()` for unique relation scopes.
+- Return integer throttle delays with Carbon 3's signed, fractional time differences.
+- Correct Illuminate 13 Eloquent relation and query-builder typing, including syncable relation queries and pivot matching.
 
 ## [6.1.0](https://github.com/userfrosting/sprinkle-core/compare/6.0.6...6.1.0) - 2026-12-19
 

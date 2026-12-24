@@ -21,6 +21,8 @@ use UserFrosting\Sprinkle\Core\Sprunje\Sprunje;
 
 /**
  * Implements Sprunje for the roles API.
+ *
+ * @extends Sprunje<RoleInterface&Model>
  */
 class RoleSprunje extends Sprunje
 {
@@ -59,8 +61,8 @@ class RoleSprunje extends Sprunje
     /**
      * Filter LIKE name OR description.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */

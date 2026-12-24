@@ -19,6 +19,10 @@ use UserFrosting\Sprinkle\Core\Database\Relations\Concerns\Syncable;
  * A HasMany relationship that supports a `sync` method.
  *
  * @see https://github.com/laravel/framework/blob/10.x/src/Illuminate/Database/Eloquent/Relations/HasMany.php
+ *
+ * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
+ * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ * @extends HasMany<TRelatedModel, TDeclaringModel>
  */
 class HasManySyncable extends HasMany
 {

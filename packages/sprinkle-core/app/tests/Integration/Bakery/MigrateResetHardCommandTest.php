@@ -47,6 +47,7 @@ class MigrateResetHardCommandTest extends CoreTestCase
             $table->string('foo');
         });
         $this->assertTrue($schema->hasTable('migrate_reset_hard_command_test'));
+        $tableName = $schema->getTableListing()[0];
 
         // Run command again
         $result = BakeryTester::runCommand($command, input: ['--pretend' => true]);
@@ -55,7 +56,7 @@ class MigrateResetHardCommandTest extends CoreTestCase
         $this->assertSame(0, $result->getStatusCode());
         $display = $result->getDisplay();
         $this->assertStringContainsString('Running migrate:reset:hard in pretend mode', $display);
-        $this->assertStringContainsString('Dropping table `migrate_reset_hard_command_test`...', $display);
+        $this->assertStringContainsString("Dropping table `$tableName`...", $display);
         $this->assertTrue($schema->hasTable('migrate_reset_hard_command_test'));
 
         // Actually drop the table now
@@ -64,7 +65,7 @@ class MigrateResetHardCommandTest extends CoreTestCase
         // Assert some output
         $this->assertSame(0, $result->getStatusCode());
         $display = $result->getDisplay();
-        $this->assertStringContainsString('Dropping table `migrate_reset_hard_command_test`...', $display);
+        $this->assertStringContainsString("Dropping table `$tableName`...", $display);
         $this->assertStringContainsString('Do you really wish to continue ?', $display);
         $this->assertStringContainsString('Hard reset successful', $display);
         $this->assertFalse($schema->hasTable('migrate_reset_hard_command_test'));

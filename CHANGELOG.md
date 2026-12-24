@@ -9,12 +9,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Dependencies
 - **PHP 8.4 minimum.** The framework, Core, Account, Admin, and Skeleton now require PHP 8.4 or later; PHP 8.3 is no longer supported.
+- **Illuminate 13.x.** Upgraded all direct Illuminate dependencies from 10.x to 13.x, including the Carbon 3 transition; removed Doctrine DBAL, which is no longer required by the current Illuminate database stack.
 - **phpunit/phpunit 13.x.** Upgraded from version 10 to 13;
 - **symfony/console 8.2.** Upgraded from 6.4; Bakery commands now support the Symfony Console 8.2 invokable command syntax.
 - **nikic/php-parser 5.x.** The Account sprinkle now requires `nikic/php-parser` version 5.10 or later. // TODO : Remove this once the new permission system is fully implemented, and `AccessConditionEvaluator` is removed.
 
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
+
+### Fixed
+- Correct Illuminate 13 model, relation, and Sprunje query behavior across the framework packages.
 
 ### Account Sprinkle
 - **ActivityRecorder interface.** The deprecated `UserActivityLogger` and `UserActivityLoggerInterface` have been removed.

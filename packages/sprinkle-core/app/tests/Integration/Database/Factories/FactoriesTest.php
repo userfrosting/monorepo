@@ -56,6 +56,7 @@ class TestFactory extends Factory
 
 class TestSession extends Session
 {
+    /** @use HasFactory<TestFactory> */
     use HasFactory;
 
     /**

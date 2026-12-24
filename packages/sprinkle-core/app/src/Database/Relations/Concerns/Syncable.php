@@ -46,7 +46,7 @@ trait Syncable
         // First we need to attach any of the associated models that are not currently
         // in the child entity table. We'll spin through the given IDs, checking to see
         // if they exist in the array of current ones, and if not we will insert.
-        $current = $this->newQuery()->pluck(
+        $current = $this->query->pluck(
             $relatedKeyName
         )->all();
 
@@ -77,10 +77,9 @@ trait Syncable
         // Delete any non-matching rows
         if ($deleting && count($deleteIds) > 0) {
             // Remove global scopes to avoid ambiguous keys
-            $this->getRelated()
-                 ->withoutGlobalScopes()
-                 ->whereIn($relatedKeyName, $deleteIds)
-                 ->delete();
+            $deleteQuery = $this->getRelated()->newQueryWithoutScopes();
+            $deleteQuery->getQuery()->whereIn($relatedKeyName, $deleteIds);
+            $deleteQuery->delete();
 
             $changes['deleted'] = $this->castKeys($deleteIds);
         }
@@ -88,10 +87,9 @@ trait Syncable
         // Update the updatable rows
         foreach ($updateRows as $id => $row) {
             // Remove global scopes to avoid ambiguous keys
-            $this->getRelated()
-                 ->withoutGlobalScopes()
-                 ->where($relatedKeyName, $id)
-                 ->update($row);
+            $updateQuery = $this->getRelated()->newQueryWithoutScopes();
+            $updateQuery->getQuery()->where($relatedKeyName, $id);
+            $updateQuery->update($row);
         }
 
         $changes['updated'] = $this->castKeys($updateIds);
@@ -104,7 +102,7 @@ trait Syncable
             } else {
                 $newModel = $this->create($row);
             }
-            $newIds[] = $newModel->$relatedKeyName;
+            $newIds[] = $newModel->getAttribute($relatedKeyName);
         }
 
         $changes['created'] = $this->castKeys($newIds);

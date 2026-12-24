@@ -37,7 +37,7 @@ class UpdateGroupsTable extends Migration
     {
         if ($this->schema->hasTable('groups')) {
             $this->schema->table('groups', function (Blueprint $table) {
-                $table->string('icon', 100)->nullable()->change();
+                $table->string('icon', 100)->nullable()->default(null)->change();
             });
         }
     }
@@ -47,6 +47,11 @@ class UpdateGroupsTable extends Migration
      */
     public function down(): void
     {
+        $this->schema->getConnection()
+            ->table('groups')
+            ->whereNull('icon')
+            ->update(['icon' => 'fa fa-user']);
+
         $this->schema->table('groups', function (Blueprint $table) {
             $table->string('icon', 100)->default('fa fa-user')->nullable(false)->change();
         });

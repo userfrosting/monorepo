@@ -124,7 +124,6 @@ class RolePermissionsActionTest extends AdminTestCase
             ->where('type', RoleActivityTypes::ADD_PERMISSION->value)
             ->where('subject_id', $role->id)
             ->get();
-        assert($activities instanceof Collection);
         $activity = $activities->first();
         assert($activity instanceof Activity);
         $this->assertCount(2, $activities);
@@ -193,7 +192,6 @@ class RolePermissionsActionTest extends AdminTestCase
             ->where('type', RoleActivityTypes::REMOVE_PERMISSION->value)
             ->where('subject_id', $role->id)
             ->get();
-        assert($activities instanceof Collection);
         $activity = $activities->first();
         assert($activity instanceof Activity);
         $this->assertCount(1, $activities);

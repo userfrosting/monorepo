@@ -20,18 +20,19 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
 /**
  * Group Model Interface.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  * @mixin \UserFrosting\Sprinkle\Core\Database\Models\Model
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  *
- * @method static \Illuminate\Database\Eloquent\Builder withTrashed()
- * @method        array<string, mixed>                  getPreDeleteAttributes()
+ * @method static               \Illuminate\Database\Eloquent\Builder<*> withTrashed()
+ * @method array<string, mixed> getPreDeleteAttributes()
  *
  * @property int                                  $id
  * @property string                               $slug
  * @property string                               $name
  * @property string                               $description
- * @property string                               $icon
+ * @property string|null                          $icon
  * @property \DateTimeImmutable                   $created_at
  * @property \DateTimeImmutable                   $updated_at
  * @property \DateTimeImmutable|null              $deleted_at
@@ -42,7 +43,7 @@ interface GroupInterface extends MorphableModelInterface
     /**
      * Users which belong to this group.
      *
-     * @return HasMany
+     * @return HasMany<*, *>
      */
     public function users(): HasMany;
 }

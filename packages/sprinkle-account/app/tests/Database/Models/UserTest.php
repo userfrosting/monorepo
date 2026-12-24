@@ -86,7 +86,7 @@ class UserTest extends AccountTestCase
         $this->assertSame(0, User::count());
 
         // Assert soft delete
-        $this->assertSame(1, User::withTrashed()->count());
+        $this->assertSame(1, User::withTrashed()->count()); // @phpstan-ignore-line
     }
 
     public function testSoftDeleteAnonymizes(): void
@@ -240,9 +240,9 @@ class UserTest extends AccountTestCase
         /** @var User */
         $user = User::factory()->create();
 
-        $this->assertSame(1, User::withTrashed()->count());
+        $this->assertSame(1, User::withTrashed()->count()); // @phpstan-ignore-line
         $this->assertTrue($user->forceDelete());
-        $this->assertSame(0, User::withTrashed()->count());
+        $this->assertSame(0, User::withTrashed()->count()); // @phpstan-ignore-line
     }
 
     public function testUserCache(): void

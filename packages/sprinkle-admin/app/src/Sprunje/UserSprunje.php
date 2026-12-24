@@ -26,6 +26,8 @@ use UserFrosting\Sprinkle\Core\Sprunje\Sprunje;
 
 /**
  * Implements Sprunje for the users API.
+ *
+ * @extends Sprunje<UserInterface&Model>
  */
 class UserSprunje extends Sprunje
 {
@@ -92,8 +94,8 @@ class UserSprunje extends Sprunje
         // their context and subject relations.
         $activities = $this->activityModel->newQuery()
             ->with([
-                'context' => fn (MorphTo $relation) => $relation->withTrashed(),
-                'subject' => fn (MorphTo $relation) => $relation->withTrashed(),
+                'context' => fn ($relation) => $this->withTrashedMorphTo($relation, 'context'),
+                'subject' => fn ($relation) => $this->withTrashedMorphTo($relation, 'subject'),
             ])
             ->findMany(array_unique($activityIds))
             ->keyBy('id');
@@ -121,8 +123,22 @@ class UserSprunje extends Sprunje
     }
 
     /**
+     * @return MorphTo<*, *>
+     */
+    protected function withTrashedMorphTo(mixed $relation, string $name): MorphTo
+    {
+        if (!$relation instanceof MorphTo) {
+            throw new \LogicException("Expected an activity $name morph relation.");
+        }
+
+        return $relation->withTrashed();
+    }
+
+    /**
      * Join user's most recent activity
      * {@inheritdoc}
+     *
+     * @return EloquentBuilder<*>|QueryBuilder|Relation<*, *, *>|Model
      */
     protected function baseQuery(): EloquentBuilder|QueryBuilder|Relation|Model
     {
@@ -133,8 +149,8 @@ class UserSprunje extends Sprunje
     /**
      * Filter LIKE the last activity description.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -154,8 +170,8 @@ class UserSprunje extends Sprunje
     /**
      * Filter LIKE the first name, last name, or email.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -177,8 +193,8 @@ class UserSprunje extends Sprunje
     /**
      * Filter by status (active, disabled, unactivated).
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -229,13 +245,14 @@ class UserSprunje extends Sprunje
     /**
      * Sort based on last activity time.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortLastActivity($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('last_activity', $direction);
 
         return $this;
@@ -244,13 +261,14 @@ class UserSprunje extends Sprunje
     /**
      * Sort based on last name.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortName($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('last_name', $direction);
 
         return $this;
@@ -259,13 +277,14 @@ class UserSprunje extends Sprunje
     /**
      * Sort active, unactivated, disabled.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortStatus($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('flag_enabled', $direction)->orderBy('flag_verified', $direction);
 
         return $this;

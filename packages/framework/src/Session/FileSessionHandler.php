@@ -17,9 +17,9 @@ use SessionUpdateTimestampHandlerInterface;
 
 class FileSessionHandler extends IlluminateFileSessionHandler implements SessionUpdateTimestampHandlerInterface
 {
-    public function validateId(string $sessionId): bool
+    public function validateId(mixed $id): bool
     {
-        return $this->files->isFile($this->path . '/' . $sessionId);
+        return is_string($id) && $this->files->isFile($this->path . '/' . $id);
     }
 
     public function updateTimestamp(string $sessionId, string $data): bool

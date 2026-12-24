@@ -21,6 +21,8 @@ use UserFrosting\Sprinkle\Core\Sprunje\Sprunje;
 
 /**
  * Implements Sprunje for the permissions API.
+ *
+ * @extends Sprunje<PermissionInterface&Model>
  */
 class PermissionSprunje extends Sprunje
 {
@@ -59,8 +61,8 @@ class PermissionSprunje extends Sprunje
     /**
      * Filter LIKE the slug, conditions, or description.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -73,8 +75,8 @@ class PermissionSprunje extends Sprunje
      * Filter LIKE the slug, conditions, or description for the slug/condition
      * UI column.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -96,13 +98,14 @@ class PermissionSprunje extends Sprunje
     /**
      * Sort based on slug/condition UI column.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortProperties($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('slug', $direction);
 
         return $this;

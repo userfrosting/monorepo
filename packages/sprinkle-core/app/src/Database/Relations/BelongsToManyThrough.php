@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Database\Relations;
 
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -24,25 +25,31 @@ use UserFrosting\Sprinkle\Core\Database\Relations\Concerns\Unique;
  *
  * @see https://github.com/illuminate/database/blob/10.x/Eloquent/Relations/BelongsToMany.php
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
+ * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ * @template TPivotModel of \Illuminate\Database\Eloquent\Relations\Pivot = \Illuminate\Database\Eloquent\Relations\Pivot
+ * @template TAccessor of string = 'pivot'
+ * @extends BelongsToMany<TRelatedModel, TDeclaringModel, TPivotModel, TAccessor>
+ * @mixin \Illuminate\Database\Eloquent\Builder<TRelatedModel>
  */
 class BelongsToManyThrough extends BelongsToMany
 {
+    /** @use Unique<TRelatedModel, TDeclaringModel, TPivotModel, TAccessor> */
     use Unique;
 
     /**
      * The relation through which we are joining.
      *
-     * @var BelongsToMany
+     * @var BelongsToMany<*, *, *, *>
      */
     protected BelongsToMany $intermediateRelation;
 
     /**
      * Create a new belongs to many relationship instance.
      *
-     * @param Builder                                                  $query
-     * @param Model                                                    $parent
-     * @param BelongsToMany                                            $intermediateRelation
+     * @param Builder<TRelatedModel> $query
+     * @param TDeclaringModel        $parent
+     * @param BelongsToMany<*, *, *, *>                                $intermediateRelation
      * @param string|class-string<\Illuminate\Database\Eloquent\Model> $table
      * @param string                                                   $foreignPivotKey
      * @param string                                                   $relatedPivotKey
@@ -97,7 +104,7 @@ class BelongsToManyThrough extends BelongsToMany
      * @param string|null   $viaRelationName
      * @param callable|null $viaCallback
      *
-     * @return self
+     * @return $this
      */
     public function withVia(?string $viaRelationName = null, ?callable $viaCallback = null): self
     {
@@ -153,45 +160,40 @@ class BelongsToManyThrough extends BelongsToMany
     /**
      * Match the eagerly loaded results to their parents.
      *
-     * @param Model[]                $models
-     * @param Collection<int, Model> $results
-     * @param string                 $relation
+     * @param array<int, TDeclaringModel>                                   $models
+     * @param Collection<int, TRelatedModel&object{TAccessor: TPivotModel}> $results
+     * @param string                                                        $relation
      *
-     * @return Model[]
+     * @return array<int, TDeclaringModel>
      */
-    // @phpstan-ignore-next-line - Issue is on Laravel's side
     public function match(array $models, Collection $results, $relation): array
     {
         // Build dictionary of parent (e.g. user) to related (e.g. permission) models
-        list($dictionary, $nestedViaDictionary) = $this->buildDictionary($results, $this->getParentKeyName());
+        list($dictionary, $nestedViaDictionary) = $this->buildUniqueDictionary($results, $this->getParentKeyName());
 
         // Once we have an array dictionary of child objects we can easily match the
         // children back to their parent using the dictionary and the keys on the
         // the parent models. Then we will return the hydrated models back out.
         foreach ($models as $model) {
-            if (isset($dictionary[$key = $model->getKey()])) {
-                /** @var Model[] */
-                $items = $dictionary[$key];
-
-                // Eliminate any duplicates
-                $items = $this->related->newCollection($items)->unique();
-
-                // If set, match up the via models to the models in the related collection
-                if (!is_null($nestedViaDictionary)) {
-                    $this->matchTertiaryModels($nestedViaDictionary[$key], $items);
-                }
-
-                // Remove the tertiary pivot key from the condensed models
-                foreach ($items as $relatedModel) {
-                    // @phpstan-ignore-next-line
-                    unset($relatedModel->pivot->{$this->foreignPivotKey});
-                }
-
-                $model->setRelation(
-                    $relation,
-                    $items
-                );
+            $key = $model->getKey();
+            if ((!is_int($key) && !is_string($key)) || !isset($dictionary[$key])) {
+                continue;
             }
+
+            // Eliminate any duplicates
+            $items = $this->related->newCollection($dictionary[$key])->unique();
+
+            // If set, match up the via models to the models in the related collection
+            if ($nestedViaDictionary !== null && isset($nestedViaDictionary[$key])) {
+                $this->matchTertiaryModels($nestedViaDictionary[$key], $items);
+            }
+
+            // Remove the tertiary pivot key from the condensed models
+            foreach ($items as $relatedModel) {
+                $this->getPivotModel($relatedModel)->offsetUnset($this->foreignPivotKey);
+            }
+
+            $model->setRelation($relation, $items);
         }
 
         return $models;
@@ -200,20 +202,19 @@ class BelongsToManyThrough extends BelongsToMany
     /**
      * Unset tertiary pivots on a collection or array of models.
      *
-     * @param Collection<int, Model> $models
+     * @param Collection<int, TRelatedModel&object{TAccessor: TPivotModel}> $models
      */
     protected function unsetTertiaryPivots(Collection $models): void
     {
         foreach ($models as $model) {
-            // @phpstan-ignore-next-line
-            unset($model->pivot->{$this->foreignPivotKey});
+            $this->getPivotModel($model)->offsetUnset($this->foreignPivotKey);
         }
     }
 
     /**
      * Set the join clause for the relation query.
      *
-     * @param Builder|null $query
+     * @param Builder<TRelatedModel>|null $query
      *
      * @return $this
      */
@@ -241,12 +242,16 @@ class BelongsToManyThrough extends BelongsToMany
      *
      * "pivot_" is prefixed to each column for easy removal later.
      *
-     * @return string[]
+     * @return array<int, string|Expression>
      */
     protected function aliasedPivotColumns(): array
     {
         $defaults = [$this->foreignPivotKey, $this->relatedPivotKey];
-        $aliasedPivotColumns = collect(array_merge($defaults, $this->pivotColumns))->map(function ($column) {
+        $aliasedPivotColumns = collect(array_merge($defaults, $this->pivotColumns))->map(function (string|Expression $column): string|Expression {
+            if ($column instanceof Expression) {
+                return $column;
+            }
+
             return $this->table . '.' . $column . ' as pivot_' . $column;
         });
 

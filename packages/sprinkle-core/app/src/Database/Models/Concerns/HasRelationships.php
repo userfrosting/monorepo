@@ -34,11 +34,13 @@ trait HasRelationships
     /**
      * Overrides the default Eloquent hasMany relationship to return a HasManySyncable.
      *
-     * @param string  $related
-     * @param ?string $foreignKey
-     * @param ?string $localKey
+     * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
      *
-     * @return HasManySyncable
+     * @param class-string<TRelatedModel> $related
+     * @param string|null                 $foreignKey
+     * @param string|null                 $localKey
+     *
+     * @return HasManySyncable<TRelatedModel, $this>
      */
     public function hasMany($related, $foreignKey = null, $localKey = null)
     {
@@ -59,13 +61,15 @@ trait HasRelationships
     /**
      * Overrides the default Eloquent morphMany relationship to return a MorphManySyncable.
      *
-     * @param string  $related
-     * @param string  $name
-     * @param ?string $type
-     * @param ?string $id
-     * @param ?string $localKey
+     * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
      *
-     * @return MorphManySyncable
+     * @param class-string<TRelatedModel> $related
+     * @param string                      $name
+     * @param string|null                 $type
+     * @param string|null                 $id
+     * @param string|null                 $localKey
+     *
+     * @return MorphManySyncable<TRelatedModel, $this>
      */
     public function morphMany($related, $name, $type = null, $id = null, $localKey = null)
     {
@@ -85,18 +89,21 @@ trait HasRelationships
      * Define a many-to-many 'through' relationship.
      * This is basically hasManyThrough for many-to-many relationships.
      *
-     * @param class-string $related
-     * @param class-string $through
-     * @param ?string      $firstJoiningTable
-     * @param ?string      $firstForeignPivotKey
-     * @param ?string      $firstRelatedKey
-     * @param ?string      $secondJoiningTable
-     * @param ?string      $secondForeignPivotKey
-     * @param ?string      $secondRelatedKey
-     * @param ?string      $throughRelation
-     * @param ?string      $relation
+     * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
+     * @template TThroughModel of \Illuminate\Database\Eloquent\Model
      *
-     * @return BelongsToManyThrough
+     * @param class-string<TRelatedModel> $related
+     * @param class-string<TThroughModel> $through
+     * @param string|null                 $firstJoiningTable
+     * @param string|null                 $firstForeignPivotKey
+     * @param string|null                 $firstRelatedKey
+     * @param string|null                 $secondJoiningTable
+     * @param string|null                 $secondForeignPivotKey
+     * @param string|null                 $secondRelatedKey
+     * @param string|null                 $throughRelation
+     * @param string|null                 $relation
+     *
+     * @return BelongsToManyThrough<TRelatedModel, $this>
      */
     public function belongsToManyThrough(
         $related,
@@ -118,7 +125,6 @@ trait HasRelationships
         }
 
         // Create models for through and related
-        /** @var \UserFrosting\Sprinkle\Core\Database\Models\Model */
         $throughInstance = new $through();
 
         // First, we'll need to determine the foreign key and "other key" for the
@@ -134,7 +140,7 @@ trait HasRelationships
         // and through table names. The two model names are transformed to snake case
         // from their default CamelCase also.
         $firstJoiningTable = $firstJoiningTable ?? $this->joiningTable($through);
-        $secondJoiningTable = $secondJoiningTable ?? $throughInstance->joiningTable($instance);
+        $secondJoiningTable = $secondJoiningTable ?? $throughInstance->joiningTable($related, $instance);
         $firstForeignPivotKey = $firstForeignPivotKey ?? $this->getForeignKey();
         $firstRelatedKey = $firstRelatedKey ?? $throughInstance->getForeignKey();
         $secondForeignPivotKey = $secondForeignPivotKey ?? $throughInstance->getForeignKey();
@@ -164,15 +170,17 @@ trait HasRelationships
      * Define a unique many-to-many relationship.  Similar to a regular many-to-many relationship, but removes duplicate child objects.
      * Can also be used to implement ternary relationships.
      *
-     * @param string  $related
-     * @param ?string $table
-     * @param ?string $foreignPivotKey
-     * @param ?string $relatedPivotKey
-     * @param ?string $parentKey
-     * @param ?string $relatedKey
-     * @param ?string $relation
+     * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
      *
-     * @return BelongsToManyUnique
+     * @param class-string<TRelatedModel> $related
+     * @param string|null                 $table
+     * @param string|null                 $foreignPivotKey
+     * @param string|null                 $relatedPivotKey
+     * @param string|null                 $parentKey
+     * @param string|null                 $relatedKey
+     * @param string|null                 $relation
+     *
+     * @return BelongsToManyUnique<TRelatedModel, $this>
      */
     public function belongsToManyUnique(
         $related,
@@ -218,16 +226,18 @@ trait HasRelationships
     /**
      * Define a unique morphs-to-many relationship.  Similar to a regular morphs-to-many relationship, but removes duplicate child objects.
      *
-     * @param string  $related
-     * @param string  $name
-     * @param ?string $table
-     * @param ?string $foreignPivotKey
-     * @param ?string $relatedPivotKey
-     * @param ?string $parentKey
-     * @param ?string $relatedKey
-     * @param bool    $inverse
+     * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
      *
-     * @return MorphToManyUnique
+     * @param class-string<TRelatedModel> $related
+     * @param string                      $name
+     * @param string|null                 $table
+     * @param string|null                 $foreignPivotKey
+     * @param string|null                 $relatedPivotKey
+     * @param string|null                 $parentKey
+     * @param string|null                 $relatedKey
+     * @param bool                        $inverse
+     *
+     * @return MorphToManyUnique<TRelatedModel, $this>
      */
     public function morphToManyUnique(
         $related,

@@ -29,14 +29,14 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
  *
  * Represents a pending email verification for a new user account.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<UserVerification>
  */
 class UserVerification extends Model implements PrunableModelInterface, UserVerificationInterface
 {
     use Prunable;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'user_verifications';
 
@@ -78,19 +78,18 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
 
     /**
      * {@inheritDoc}
+     *
+     * @return BelongsTo<UserInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function user(): BelongsTo
     {
-        /** @var string */
-        $relation = static::$ci?->get(UserInterface::class);
-
-        return $this->belongsTo($relation, 'user_id');
+        return $this->belongsTo(static::resolveModelClass(UserInterface::class), 'user_id');
     }
 
     /**
      * User Scope.
      *
-     * @param Builder       $query
+     * @param Builder<*>    $query
      * @param UserInterface $user
      */
     protected function scopeForUser(Builder $query, UserInterface $user): void
@@ -101,7 +100,7 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
     /**
      * Expired or locked verifications Scope.
      *
-     * @param Builder $query
+     * @param Builder<*> $query
      */
     protected function scopeExpired(Builder $query): void
     {
@@ -117,7 +116,7 @@ class UserVerification extends Model implements PrunableModelInterface, UserVeri
     /**
      * Not expired or locked verifications Scope.
      *
-     * @param Builder $query
+     * @param Builder<*> $query
      */
     protected function scopeNotExpired(Builder $query): void
     {

@@ -14,28 +14,30 @@ namespace UserFrosting\Sprinkle\Account\Database\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use UserFrosting\Sprinkle\Account\Database\Factories\GroupFactory;
 use UserFrosting\Sprinkle\Account\Database\Models\Concerns\AnonymizesOnSoftDelete;
 use UserFrosting\Sprinkle\Account\Database\Models\Events\GroupSoftDeletedEvent;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\GroupInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Core\Database\Models\Model;
+use UserFrosting\Sprinkle\Core\Database\Relations\HasManySyncable;
 
 /**
  * Group Model.
  *
  * Represents a group object as stored in the database.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<Group>
  */
 class Group extends Model implements GroupInterface
 {
     use AnonymizesOnSoftDelete;
+
+    /** @use HasFactory<GroupFactory> */
     use HasFactory;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'groups';
 
@@ -108,14 +110,11 @@ class Group extends Model implements GroupInterface
     /**
      * Lazily load a collection of Users which belong to this group.
      *
-     * @return HasMany
+     * @return HasManySyncable<UserInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
-    public function users(): HasMany
+    public function users(): HasManySyncable
     {
-        /** @var string */
-        $relation = static::$ci?->get(UserInterface::class);
-
-        return $this->hasMany($relation, 'group_id');
+        return $this->hasMany(static::resolveModelClass(UserInterface::class), 'group_id');
     }
 
     /**

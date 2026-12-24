@@ -18,12 +18,12 @@ use UserFrosting\Sprinkle\Core\Database\Models\Interfaces\MorphableModelInterfac
 /**
  * Represents a the User-Role many-to-many relationship intermediate table.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<RoleUsers>
  */
 class RoleUsers extends Pivot implements MorphableModelInterface
 {
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'role_users';
 }

@@ -1,6 +1,5 @@
 {
     "name": "userfrosting/monorepo",
-    "homepage": "https://github.com/userfrosting/monorepo",
     "license": "MIT",
     "authors": [
         {
@@ -23,22 +22,22 @@
             "name": "Srinivas Nukala"
         }
     ],
+    "homepage": "https://github.com/userfrosting/monorepo",
     "require": {
         "composer/semver": "^3.2.4",
-        "doctrine/dbal": "^3.5",
         "donatj/phpuseragentparser": "^1.10",
         "ext-gd": "*",
         "ezyang/htmlpurifier": "^4.7.0",
         "filp/whoops": "^2.14",
-        "illuminate/cache": "^10.0",
-        "illuminate/config": "^10.0",
-        "illuminate/container": "^10.0",
-        "illuminate/database": "^10.0",
-        "illuminate/events": "^10.0",
-        "illuminate/filesystem": "^10.0",
-        "illuminate/redis": "^10.0",
-        "illuminate/session": "^10.0",
-        "illuminate/support": "^10.0",
+        "illuminate/cache": "^13.0",
+        "illuminate/config": "^13.0",
+        "illuminate/container": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/events": "^13.0",
+        "illuminate/filesystem": "^13.0",
+        "illuminate/redis": "^13.0",
+        "illuminate/session": "^13.0",
+        "illuminate/support": "^13.0",
         "league/commonmark": "^2.7",
         "league/csv": "^9.2.1",
         "league/flysystem": "^3.22",
@@ -79,6 +78,15 @@
         "slam/phpstan-extensions": "^6.0",
         "symplify/monorepo-builder": "^11.2"
     },
+    "replace": {
+        "userfrosting/framework": "6.2.0",
+        "userfrosting/sprinkle-account": "6.2.0",
+        "userfrosting/sprinkle-admin": "6.2.0",
+        "userfrosting/sprinkle-core": "6.2.0",
+        "userfrosting/userfrosting": "6.2.0"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "UserFrosting\\": "packages/framework/src",
@@ -97,25 +105,5 @@
             "UserFrosting\\Tests\\App\\": "packages/skeleton/app/tests/",
             "Workers\\MonoRepo\\": "utils/"
         }
-    },
-    "config": {
-        "policy": {
-            "advisories": {
-                "ignore-id": {
-                    "PKSA-4m8w-st5d-6d84": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
-                    "PKSA-f7y1-63y2-26n7": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
-                    "PKSA-csyb-yc4p-mnbs": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded."
-                }
-            }
-        }
-    },
-    "replace": {
-        "userfrosting/framework": "6.2.0",
-        "userfrosting/sprinkle-account": "6.2.0",
-        "userfrosting/sprinkle-admin": "6.2.0",
-        "userfrosting/sprinkle-core": "6.2.0",
-        "userfrosting/userfrosting": "6.2.0"
-    },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    }
 }

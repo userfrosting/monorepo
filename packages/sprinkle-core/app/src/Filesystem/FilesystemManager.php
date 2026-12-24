@@ -86,10 +86,10 @@ class FilesystemManager extends LaravelFilesystemManager
      *
      * @return \Illuminate\Contracts\Filesystem\Filesystem
      */
-    public function createLocalDriver(array $config)
+    public function createLocalDriver(array $config, string $name = 'local')
     {
         $config['root'] = $this->locator->findResource($config['root'], all: true);
 
-        return parent::createLocalDriver($config);
+        return parent::createLocalDriver($config, $name);
     }
 }

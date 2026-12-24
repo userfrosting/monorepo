@@ -16,6 +16,7 @@ use DateTimeImmutable;
 use Illuminate\Database\Schema\Builder;
 use UserFrosting\Sprinkle\Account\Database\Factories\UserFactory;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v400\ActivitiesTable;
+use UserFrosting\Sprinkle\Account\Database\Migrations\v430\UpdateUsersTable;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v610\ActivitiesV2Table;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v610\AnonymizeSoftDeletedRecords;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v610\GroupAndRoleSoftDeletes;
@@ -58,6 +59,46 @@ class MigrationsTest extends AccountTestCase
         }
     }
 
+    public function testUpdateUsersTableDowngradeUsesFirstGroupForUsersAndDefault(): void
+    {
+        /** @var Builder */
+        $builder = $this->getService(Builder::class);
+
+        /** @var Migrator */
+        $migrator = $this->getService(Migrator::class);
+        $migrator->reset();
+        $migrator->migrate();
+
+        $db = $builder->getConnection();
+        $db->table('groups')->insert([
+            ['id' => 5, 'slug' => 'later', 'name' => 'Later'],
+            ['id' => 2, 'slug' => 'first', 'name' => 'First'],
+        ]);
+        $db->table('users')->insert([
+            'user_name'  => 'ungrouped',
+            'email'      => 'ungrouped@example.com',
+            'first_name' => 'Ungrouped',
+            'last_name'  => 'User',
+            'password'   => 'x',
+            'group_id'   => null,
+        ]);
+
+        (new UpdateUsersTable($builder))->down();
+
+        $this->assertSame(2, (int) $db->table('users')->where('user_name', 'ungrouped')->value('group_id'));
+
+        $db->table('users')->insert([
+            'user_name'  => 'defaulted',
+            'email'      => 'defaulted@example.com',
+            'first_name' => 'Defaulted',
+            'last_name'  => 'User',
+            'password'   => 'x',
+        ]);
+        $this->assertSame(2, (int) $db->table('users')->where('user_name', 'defaulted')->value('group_id'));
+
+        $migrator->reset();
+    }
+
     public function testAnonymizeSoftDeletedRecords(): void
     {
         /** @var Builder */
@@ -67,6 +108,8 @@ class MigrationsTest extends AccountTestCase
         $migrator = $this->getService(Migrator::class);
         $migrator->reset();
         $migrator->migrate();
+
+        (new DefaultGroups())->run();
 
         $db = $builder->getConnection();
         $now = date('Y-m-d H:i:s');

@@ -76,7 +76,9 @@ class DatabaseSessionHandlerTest extends TestCase
         $handler = $this->getService(DatabaseSessionHandler::class);
 
         $this->assertTrue($handler->updateTimestamp('missing-session', 'data'));
-        $this->assertSame(base64_encode('data'), SessionTable::find('missing-session')->payload);
+        $session = SessionTable::find('missing-session');
+        $this->assertNotNull($session);
+        $this->assertSame(base64_encode('data'), $session->payload);
     }
 
     #[Depends('testSessionTable')]

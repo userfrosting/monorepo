@@ -13,14 +13,18 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Admin\Sprunje;
 
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use UserFrosting\I18n\Translator;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\PermissionInterface;
+use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Core\Sprunje\Sprunje;
 
 /**
  * Implements Sprunje for retrieving a list of users for a specified permission.
+ *
+ * @extends Sprunje<UserInterface&Model>
  */
 class PermissionUserSprunje extends Sprunje
 {
@@ -66,8 +70,8 @@ class PermissionUserSprunje extends Sprunje
     /**
      * Filter LIKE the first name, last name, or email.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -89,8 +93,8 @@ class PermissionUserSprunje extends Sprunje
     /**
      * Filter by status (active, disabled, unactivated).
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -141,13 +145,14 @@ class PermissionUserSprunje extends Sprunje
     /**
      * Sort based on last name.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortName($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('last_name', $direction);
 
         return $this;
@@ -156,13 +161,14 @@ class PermissionUserSprunje extends Sprunje
     /**
      * Sort active, unactivated, disabled.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortStatus($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('flag_enabled', $direction)->orderBy('flag_verified', $direction);
 
         return $this;

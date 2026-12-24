@@ -33,11 +33,12 @@ class PDOStorage extends AbstractStorage
      */
     public function findTriplet($credential, $token, $persistentToken): int
     {
-        /** @var Persistence|null */
-        $result = Persistence::notExpired()->where([
+        $query = Persistence::notExpired();
+        $query->getQuery()->where([
             'user_id'          => $credential,
             'persistent_token' => $this->hash($persistentToken),
-        ])->first();
+        ]);
+        $result = $query->first();
 
         if ($result === null) {
             return self::TRIPLET_NOT_FOUND;

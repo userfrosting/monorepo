@@ -150,6 +150,7 @@ class TestSprunjeUserModel extends UfModel
     /** @var bool */
     public $timestamps = false;
 
+    /** @return BelongsToManyThrough<TestSprunjePermissionModel, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function permissions(): BelongsToManyThrough
     {
         return $this->belongsToManyThrough(

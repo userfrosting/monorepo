@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Account\Database\Migrations\v500;
 
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Database\SQLiteConnection;
 use UserFrosting\Sprinkle\Account\Database\Migrations\v400\UsersTable;
 use UserFrosting\Sprinkle\Core\Database\Migration;
 
@@ -45,16 +44,8 @@ class UpdateUsersTable extends Migration
 
         if ($this->schema->hasColumn('users', 'last_activity_id')) {
             $this->schema->table('users', function (Blueprint $table) {
-                /**
-                 * sqlite can't drop foreign key without dropping the entire table
-                 * since Laravel 5.7. Skip drop if an sqlite connection is detected.
-                 *
-                 * @see https://github.com/laravel/framework/issues/25475
-                 */
-                if (!$this->schema->getConnection() instanceof SQLiteConnection) {
-                    $table->dropForeign('users_last_activity_id_foreign');
-                }
-
+                $table->dropForeign(['last_activity_id']);
+                $table->dropIndex(['last_activity_id']);
                 $table->dropColumn('last_activity_id');
             });
         }

@@ -113,7 +113,7 @@ class SprunjeTest extends TestCase
     {
         $sprunje = new SprunjeStub([
             'sorts' => [
-                'species' => 'asc',
+                'species' => 'ASC',
                 'name'    => 'asc',
             ],
         ]);
@@ -131,6 +131,18 @@ class SprunjeTest extends TestCase
             ],
         ]);
         $this->expectException(SprunjeException::class);
+        $sprunje->applySorts($sprunje->getQuery());
+    }
+
+    public function testSprunjeApplySortsForInvalidDirection(): void
+    {
+        $sprunje = new SprunjeStub([
+            'sorts' => [
+                'species' => 'ascending',
+            ],
+        ]);
+        $this->expectException(\InvalidArgumentException::class);
+
         $sprunje->applySorts($sprunje->getQuery());
     }
 
@@ -239,6 +251,18 @@ class SprunjeTest extends TestCase
             ['id' => '2', 'name' => 'BarBar'],
         ], $result[2]->toArray());
     }
+
+    public function testRowToArraySupportsArraysAndStdClassRows(): void
+    {
+        $row = [
+            'id'   => 1,
+            'name' => 'Foo',
+        ];
+        $sprunje = new SprunjeStub();
+
+        $this->assertSame($row, $sprunje->rowToArray($row));
+        $this->assertSame($row, $sprunje->rowToArray((object) $row));
+    }
 }
 
 class SprunjeStub extends Sprunje
@@ -268,6 +292,14 @@ class SprunjeStub extends Sprunje
         return $builder;
     }
 
+    public function rowToArray(Model|\stdClass|array $item): array
+    {
+        return parent::rowToArray($item);
+    }
+
+    /**
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     */
     protected function sortName(EloquentBuilder|QueryBuilder|Relation $query, string $direction): static
     {
         $query->foo('name', $direction); // @phpstan-ignore-line
@@ -275,6 +307,9 @@ class SprunjeStub extends Sprunje
         return $this;
     }
 
+    /**
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     */
     protected function filterName(EloquentBuilder|QueryBuilder|Relation $query, string $value): static
     {
         $query->filter($value); // @phpstan-ignore-line
@@ -292,19 +327,28 @@ class SprunjeStub extends Sprunje
 class TransformedSprunjeStub extends SprunjeStub
 {
     /**
-     * @param Collection<int, \Illuminate\Database\Eloquent\Model> $collection
+     * @param Collection<int, \Illuminate\Database\Eloquent\Model|\stdClass|array<string, mixed>> $collection
      *
-     * @return Collection<int, \Illuminate\Database\Eloquent\Model>
+     * @return Collection<int, \Illuminate\Database\Eloquent\Model|\stdClass|array<string, mixed>>
      */
     protected function applyTransformations(Collection $collection): Collection
     {
-        $collection = $collection->map(function ($item, $key) {
-            $item['name'] = $item['name'] . $item['name'];
+        return $collection->map(function (\Illuminate\Database\Eloquent\Model|\stdClass|array $item) {
+            $name = data_get($item, 'name');
+            if (!is_string($name)) {
+                return $item;
+            }
+
+            if (is_array($item)) {
+                $item['name'] = $name . $name;
+            } elseif ($item instanceof Model) {
+                $item->setAttribute('name', $name . $name);
+            } else {
+                $item->name = $name . $name;
+            }
 
             return $item;
         });
-
-        return $collection;
     }
 }
 

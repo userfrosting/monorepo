@@ -87,6 +87,19 @@ class UserSprunjeTest extends AdminTestCase
         ], $data['listable']);
     }
 
+    public function testGetArrayRejectsNonMorphContextRelations(): void
+    {
+        $sprunje = new TestableUserSprunje(
+            new User(),
+            new Activity(),
+            $this->getService(ActivityTypeRegistryInterface::class),
+            $this->getService(\UserFrosting\I18n\Translator::class),
+        );
+
+        $this->expectException(\LogicException::class);
+        $sprunje->withTrashedRelation(new \stdClass(), 'context');
+    }
+
     public function testLastActivityHasComposedDescription(): void
     {
         /** @var User */
@@ -387,5 +400,14 @@ class UserSprunjeTest extends AdminTestCase
         $this->assertEquals($this->users[2]->id, $data['rows'][0]['id']); // @phpstan-ignore-line
         $this->assertEquals($this->users[1]->id, $data['rows'][1]['id']); // @phpstan-ignore-line
         $this->assertEquals($this->users[0]->id, $data['rows'][2]['id']); // @phpstan-ignore-line
+    }
+}
+
+class TestableUserSprunje extends UserSprunje
+{
+    /** @return \Illuminate\Database\Eloquent\Relations\MorphTo<*, *> */
+    public function withTrashedRelation(mixed $relation, string $name): \Illuminate\Database\Eloquent\Relations\MorphTo
+    {
+        return $this->withTrashedMorphTo($relation, $name);
     }
 }

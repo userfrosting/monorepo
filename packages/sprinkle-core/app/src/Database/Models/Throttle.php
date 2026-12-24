@@ -25,7 +25,7 @@ use UserFrosting\Sprinkle\Core\Throttle\Throttler;
  *
  * Represents a throttleable request from a user agent.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<Throttle>
  * @mixin \Illuminate\Database\Eloquent\Model
  */
 class Throttle extends Model implements PrunableModelInterface, ThrottleModelInterface
@@ -33,7 +33,7 @@ class Throttle extends Model implements PrunableModelInterface, ThrottleModelInt
     use Prunable;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'throttles';
 
@@ -48,6 +48,8 @@ class Throttle extends Model implements PrunableModelInterface, ThrottleModelInt
 
     /**
      * {@inheritDoc}
+     *
+     * @return Builder<*>
      */
     public function prunable(): Builder
     {

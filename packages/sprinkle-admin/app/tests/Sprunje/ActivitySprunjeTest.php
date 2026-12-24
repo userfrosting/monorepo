@@ -604,6 +604,18 @@ class ActivitySprunjeTest extends AdminTestCase
         $sprunje->transform(new Collection([new Group()]));
     }
 
+    public function testTrashedMorphRelationRejectsNonMorphToRelation(): void
+    {
+        $sprunje = new TestableActivitySprunje(
+            new Activity(),
+            $this->getService(ActivityTypeRegistryInterface::class),
+            $this->getService(Translator::class),
+        );
+
+        $this->expectException(\InvalidArgumentException::class);
+        $sprunje->withTrashedRelation(new stdClass(), 'context');
+    }
+
     public function testActorlessActivityIsVisible(): void
     {
         /** @var Activity */
@@ -788,10 +800,16 @@ class ActivitySprunjeTest extends AdminTestCase
 
 class TestableActivitySprunje extends ActivitySprunje
 {
+    /** @return \Illuminate\Database\Eloquent\Relations\MorphTo<*, *> */
+    public function withTrashedRelation(mixed $relation, string $name): \Illuminate\Database\Eloquent\Relations\MorphTo
+    {
+        return $this->withTrashedMorphTo($relation, $name);
+    }
+
     /**
-     * @param Collection<int, Model> $collection
+     * @param Collection<int, Model|stdClass|array<string, mixed>> $collection
      *
-     * @return Collection<int, Model>
+     * @return Collection<int, Model|stdClass|array<string, mixed>>
      */
     public function transform(Collection $collection): Collection
     {

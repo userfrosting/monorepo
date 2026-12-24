@@ -36,7 +36,7 @@ class Dictionary extends Repository implements DictionaryInterface
     protected FileRepositoryLoader $fileLoader;
 
     /**
-     * @var mixed[] Locale "Key => translation" data matrix cache
+     * @var array<string, mixed> Locale "Key => translation" data matrix cache
      */
     protected $items = [];
 

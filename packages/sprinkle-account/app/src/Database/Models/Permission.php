@@ -29,14 +29,15 @@ use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
  *
  * Represents a permission for a role or user.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<Permission>
  */
 class Permission extends Model implements PermissionInterface
 {
+    /** @use HasFactory<PermissionFactory> */
     use HasFactory;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'permissions';
 
@@ -75,18 +76,17 @@ class Permission extends Model implements PermissionInterface
     }
 
     /**
-     * {@inheritDoc}
+     * @return BelongsToMany<RoleInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function roles(): BelongsToMany
     {
-        /** @var string */
-        $relation = static::$ci?->get(RoleInterface::class);
-
-        return $this->belongsToMany($relation, 'permission_roles', 'permission_id', 'role_id')->withTimestamps();
+        return $this->belongsToMany(static::resolveModelClass(RoleInterface::class), 'permission_roles', 'permission_id', 'role_id')->withTimestamps();
     }
 
     /**
-     * {@inheritDoc}
+     * @param Builder<*> $query
+     *
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeForRole(Builder $query, int|RoleInterface $role): Builder|QueryBuilder
     {
@@ -102,7 +102,9 @@ class Permission extends Model implements PermissionInterface
     }
 
     /**
-     * {@inheritDoc}
+     * @param Builder<*> $query
+     *
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeNotForRole(Builder $query, int|RoleInterface $role): Builder|QueryBuilder
     {
@@ -118,19 +120,13 @@ class Permission extends Model implements PermissionInterface
     }
 
     /**
-     * {@inheritDoc}
+     * @return BelongsToManyThrough<UserInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function users(): BelongsToManyThrough
     {
-        /** @var class-string */
-        $userRelation = static::$ci?->get(UserInterface::class);
-
-        /** @var class-string */
-        $roleRelation = static::$ci?->get(RoleInterface::class);
-
         return $this->belongsToManyThrough(
-            $userRelation,
-            $roleRelation,
+            static::resolveModelClass(UserInterface::class),
+            static::resolveModelClass(RoleInterface::class),
             firstJoiningTable: 'permission_roles',
             secondJoiningTable: 'role_users',
             secondRelatedKey: 'user_id',

@@ -71,9 +71,10 @@ class ThrottleRule
                 continue;
             }
 
-            // If this rule meets the observed number of events, and violates the required delay, then return the remaining time left
-            if ($lastEventTime->diffInSeconds() < $delay) {
-                return $lastEventTime->addSeconds($delay)->diffInSeconds();
+            // If this rule meets the observed number of events, return the remaining delay.
+            $elapsed = $lastEventTime->diffInSeconds(absolute: true);
+            if ($elapsed < $delay) {
+                return (int) ceil($delay - $elapsed);
             }
         }
 

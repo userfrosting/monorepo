@@ -19,14 +19,14 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Illuminate\Database\Query\Builder
  *
- * @method static Builder forMigration(string $migration)
+ * @method static Builder<MigrationTable> forMigration(string $migration)
  *
  * Represents the migration table, containing the ran migrations.
  */
 class MigrationTable extends Model
 {
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'migrations';
 
@@ -60,10 +60,10 @@ class MigrationTable extends Model
      * Scope a query to only include migrations records for a given migration
      * class. Filter both new and legacy (V4) records.
      *
-     * @param Builder $query
-     * @param string  $migration
+     * @param Builder<MigrationTable> $query
+     * @param string                  $migration
      *
-     * @return Builder
+     * @return Builder<MigrationTable>
      */
     public function scopeForMigration(Builder $query, string $migration)
     {

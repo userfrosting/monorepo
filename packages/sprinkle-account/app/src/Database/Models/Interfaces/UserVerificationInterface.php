@@ -20,9 +20,10 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
 /**
  * Interface for the `user_verification` database table and model.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  * @mixin \UserFrosting\Sprinkle\Core\Database\Models\Model
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  *
  * @property int                $id
  * @property string             $code
@@ -43,7 +44,7 @@ interface UserVerificationInterface extends MorphableModelInterface
     /**
      * User associated with this verification request.
      *
-     * @return BelongsTo
+     * @return BelongsTo<*, *>
      */
     public function user(): BelongsTo;
 

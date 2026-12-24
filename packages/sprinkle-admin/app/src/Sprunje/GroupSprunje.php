@@ -18,6 +18,8 @@ use UserFrosting\Sprinkle\Core\Sprunje\Sprunje;
 
 /**
  * Implements Sprunje for the groups API.
+ *
+ * @extends Sprunje<GroupInterface&Model>
  */
 class GroupSprunje extends Sprunje
 {

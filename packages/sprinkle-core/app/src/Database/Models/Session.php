@@ -32,7 +32,7 @@ class Session extends Model implements PrunableModelInterface, SessionModelInter
     use Prunable;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'sessions';
 
@@ -53,6 +53,8 @@ class Session extends Model implements PrunableModelInterface, SessionModelInter
 
     /**
      * {@inheritDoc}
+     *
+     * @return Builder<*>
      */
     public function prunable(): Builder
     {

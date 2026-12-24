@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fixed
+- Drop foreign keys and indexes before removing their columns in legacy SQLite migrations; normalize nullable group fields when rolling back the v4.3.0 migrations.
+- Return elapsed activity time as integer seconds with Carbon 3 and align the group icon default with the v4.3.0 migration's nullable behavior.
+- Align account model interfaces, relationships, and query scopes with their Eloquent runtime types.
+
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
 - Migrated Bakery commands to Symfony Console 8.2 invokable syntax and constructor-based dependency injection.

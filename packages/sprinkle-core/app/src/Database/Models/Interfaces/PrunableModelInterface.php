@@ -22,7 +22,7 @@ interface PrunableModelInterface
     /**
      * Get the model query used to select records for pruning.
      *
-     * @return Builder
+     * @return Builder<*>
      */
     public function prunable(): Builder;
 

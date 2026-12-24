@@ -28,9 +28,10 @@ use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
 /**
  * User Model Interface.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  * @mixin \UserFrosting\Sprinkle\Core\Database\Models\Model
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  *
  * @property int                                         $id
  * @property string                                      $user_name
@@ -57,11 +58,11 @@ use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
  * @property ActivityInterface|null                      $lastActivity
  * @property array<string, mixed>                        $apiData
  *
- * @method        $this                joinLastActivity()
- * @method        array<string, mixed> getPreDeleteAttributes()
- * @method static $this                joinLastActivity()
- * @method        $this                forRole(int|RoleInterface $role)
- * @method static $this                forRole(int|RoleInterface $role)
+ * @method        Builder<Model&static> joinLastActivity()
+ * @method        array<string, mixed>  getPreDeleteAttributes()
+ * @method static Builder<Model&static> joinLastActivity()
+ * @method        Builder<Model&static> forRole(int|RoleInterface $role)
+ * @method static Builder<Model&static> forRole(int|RoleInterface $role)
  */
 interface UserInterface extends MorphableModelInterface
 {
@@ -170,7 +171,7 @@ interface UserInterface extends MorphableModelInterface
     /**
      * Get all activities for this user.
      *
-     * @return HasMany
+     * @return HasMany<*, *>
      */
     public function activities(): HasMany;
 
@@ -205,16 +206,16 @@ interface UserInterface extends MorphableModelInterface
      * Joins the user's most recent activity directly, so we can do things like
      * sort, search, paginate, etc. in Sprunje.
      *
-     * @param Builder $query
+     * @param Builder<*> $query
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeJoinLastActivity(Builder $query): Builder|QueryBuilder;
 
     /**
      * Return this user's group.
      *
-     * @return BelongsTo
+     * @return BelongsTo<GroupInterface&\Illuminate\Database\Eloquent\Model, *>
      */
     public function group(): BelongsTo;
 
@@ -239,31 +240,31 @@ interface UserInterface extends MorphableModelInterface
     /**
      * Get all of the permissions this user has, through its roles.
      *
-     * @return BelongsToManyThrough
+     * @return BelongsToManyThrough<*, *>
      */
     public function permissions(): BelongsToManyThrough;
 
     /**
      * Get all persistence items for this user.
      *
-     * @return HasMany
+     * @return HasMany<*, *>
      */
     public function persistences(): HasMany;
 
     /**
      * Get all roles to which this user belongs.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<*, *, *, *>
      */
     public function roles(): BelongsToMany;
 
     /**
      * Query scope to get all users who have a specific role.
      *
-     * @param Builder           $query
+     * @param Builder<*>        $query
      * @param int|RoleInterface $role
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeForRole(Builder $query, int|RoleInterface $role): Builder|QueryBuilder;
 }

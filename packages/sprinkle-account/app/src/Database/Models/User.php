@@ -20,7 +20,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Query\Expression;
 use UserFrosting\Config\Config;
@@ -36,23 +35,25 @@ use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\RoleInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Core\Database\Models\Model;
 use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
+use UserFrosting\Sprinkle\Core\Database\Relations\HasManySyncable;
 
 /**
  * User Class.
  *
  * Represents a User object as stored in the database.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<User>
  */
 class User extends Model implements UserInterface
 {
     use AnonymizesOnSoftDelete {
         forceDelete as forceDeleteSoftModel;
     }
+    /** @use HasFactory<UserFactory> */
     use HasFactory;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'users';
 
@@ -106,7 +107,7 @@ class User extends Model implements UserInterface
     ];
 
     /**
-     * @var array<string, string> Events used to handle the user object cache on update and deletion.
+     * @var array<string, class-string> Events used to handle the user object cache on update and deletion.
      */
     protected $dispatchesEvents = [
         'saved'   => Events\DeleteUserCacheEvent::class,
@@ -386,15 +387,12 @@ class User extends Model implements UserInterface
     /**
      * Get all activities for this user.
      *
-     * @return HasMany
+     * @return HasManySyncable<ActivityInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
-    public function activities(): HasMany
+    public function activities(): HasManySyncable
     {
-        /** @var string */
-        $relation = static::$ci?->get(ActivityInterface::class);
-
         // Define foreign key in case User is extended
-        return $this->hasMany($relation, 'user_id');
+        return $this->hasMany(static::resolveModelClass(ActivityInterface::class), 'user_id');
     }
 
     /**
@@ -440,7 +438,7 @@ class User extends Model implements UserInterface
         $time = $this->lastActivityTime($type) ?? '0000-00-00 00:00:00';
         $time = new Carbon($time);
 
-        return $time->diffInSeconds();
+        return (int) $time->diffInSeconds(absolute: true);
     }
 
     /**
@@ -448,9 +446,9 @@ class User extends Model implements UserInterface
      * sort, search, paginate, etc. in Sprunje. Also add `last_activity` columns
      * for sorting users by last activity.
      *
-     * @param Builder $query
+     * @param Builder<*> $query
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeJoinLastActivity(Builder $query): Builder|QueryBuilder
     {
@@ -462,48 +460,36 @@ class User extends Model implements UserInterface
     /**
      * Return this user's group.
      *
-     * @return BelongsTo
+     * @return BelongsTo<GroupInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function group(): BelongsTo
     {
-        /** @var string */
-        $relation = static::$ci?->get(GroupInterface::class);
-
         // Define foreign key in case User is extended
-        return $this->belongsTo($relation);
+        return $this->belongsTo(static::resolveModelClass(GroupInterface::class));
     }
 
     /**
      * Get all persistence items for this user.
      *
-     * @return HasMany
+     * @return HasManySyncable<PersistenceInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
-    public function persistences(): HasMany
+    public function persistences(): HasManySyncable
     {
-        /** @var string */
-        $relation = static::$ci?->get(PersistenceInterface::class);
-
         // Define foreign key in case User is extended
-        return $this->hasMany($relation, 'user_id');
+        return $this->hasMany(static::resolveModelClass(PersistenceInterface::class), 'user_id');
     }
 
     /**
      * Get all of the permissions this user has, through its roles.
      *
-     * @return BelongsToManyThrough
+     * @return BelongsToManyThrough<PermissionInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function permissions(): BelongsToManyThrough
     {
-        /** @var class-string */
-        $permissionRelation = static::$ci?->get(PermissionInterface::class);
-
-        /** @var class-string */
-        $roleRelation = static::$ci?->get(RoleInterface::class);
-
         // Define foreign keys in case User is extended
         return $this->belongsToManyThrough(
-            $permissionRelation,
-            $roleRelation,
+            static::resolveModelClass(PermissionInterface::class),
+            static::resolveModelClass(RoleInterface::class),
             firstJoiningTable: 'role_users',
             firstForeignPivotKey: 'user_id',
             secondJoiningTable: 'permission_roles',
@@ -513,15 +499,12 @@ class User extends Model implements UserInterface
     /**
      * Get all roles to which this user belongs.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<RoleInterface&\Illuminate\Database\Eloquent\Model, $this, RoleUsers>
      */
     public function roles(): BelongsToMany
     {
-        /** @var string */
-        $relation = static::$ci?->get(RoleInterface::class);
-
         // Define foreign keys in case User is extended
-        return $this->belongsToMany($relation, 'role_users', 'user_id')
+        return $this->belongsToMany(static::resolveModelClass(RoleInterface::class), 'role_users', 'user_id')
                     ->using(RoleUsers::class)
                     ->withTimestamps();
     }
@@ -529,10 +512,10 @@ class User extends Model implements UserInterface
     /**
      * Query scope to get all users who have a specific role.
      *
-     * @param Builder           $query
+     * @param Builder<*>        $query
      * @param int|RoleInterface $role
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeForRole(Builder $query, int|RoleInterface $role): Builder|QueryBuilder
     {
@@ -557,7 +540,6 @@ class User extends Model implements UserInterface
     {
         $permissions = [];
 
-        /** @var PermissionInterface&Model $permission */
         foreach ($this->permissions()->get() as $permission) {
             $permissions[$permission->slug][] = $permission->conditions;
         }

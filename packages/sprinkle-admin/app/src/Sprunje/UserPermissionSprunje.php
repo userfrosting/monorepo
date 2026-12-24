@@ -13,13 +13,17 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Admin\Sprunje;
 
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\PermissionInterface;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\UserInterface;
 use UserFrosting\Sprinkle\Core\Sprunje\Sprunje;
 
 /**
  * Implements Sprunje for retrieving a list of permissions for a specified user.
+ *
+ * @extends Sprunje<PermissionInterface&Model>
  */
 class UserPermissionSprunje extends Sprunje
 {
@@ -65,8 +69,8 @@ class UserPermissionSprunje extends Sprunje
     /**
      * Filter LIKE the slug, conditions, or description.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -79,8 +83,8 @@ class UserPermissionSprunje extends Sprunje
      * Filter LIKE the slug, conditions, or description for the slug/condition
      * UI column.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -102,13 +106,14 @@ class UserPermissionSprunje extends Sprunje
     /**
      * Sort based on slug/condition UI column.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortProperties($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('slug', $direction);
 
         return $this;

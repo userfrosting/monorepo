@@ -41,14 +41,15 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
  * users (eg. show activities related to a specific post, comment, or a
  * specific user).
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<Activity>
  */
 class Activity extends Model implements ActivityInterface
 {
+    /** @use HasFactory<ActivityFactory> */
     use HasFactory;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'activities';
 
@@ -185,17 +186,18 @@ class Activity extends Model implements ActivityInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @return BelongsTo<UserInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function user(): BelongsTo
     {
-        /** @var string */
-        $relation = static::$ci?->get(UserInterface::class);
-
-        return $this->belongsTo($relation, 'user_id');
+        return $this->belongsTo(static::resolveModelClass(UserInterface::class), 'user_id');
     }
 
     /**
      * Get the optional third model related to this activity.
+     *
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function context(): MorphTo
     {
@@ -204,6 +206,8 @@ class Activity extends Model implements ActivityInterface
 
     /**
      * Get the model this activity was performed on.
+     *
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function subject(): MorphTo
     {

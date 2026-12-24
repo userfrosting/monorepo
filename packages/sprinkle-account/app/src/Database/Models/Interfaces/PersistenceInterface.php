@@ -22,9 +22,10 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
 /**
  * Persistence db Model Interface.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  * @mixin \UserFrosting\Sprinkle\Core\Database\Models\Model
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  *
  * @property int                $id
  * @property int                $user_id
@@ -35,24 +36,24 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
  * @property \DateTimeImmutable $updated_at
  * @property UserInterface      $user
  *
- * @method        $this notExpired()
- * @method static $this notExpired()
+ * @method        Builder<Model&static> notExpired()
+ * @method static Builder<Model&static> notExpired()
  */
 interface PersistenceInterface extends MorphableModelInterface
 {
     /**
      * Relation with the user table.
      *
-     * @return BelongsTo
+     * @return BelongsTo<*, *>
      */
     public function user(): BelongsTo;
 
     /**
      * Scope a query to only include not expired entries.
      *
-     * @param Builder $query
+     * @param Builder<*> $query
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeNotExpired(Builder $query): Builder|QueryBuilder;
 }

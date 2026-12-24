@@ -846,11 +846,12 @@ class DatabaseTest extends TestCase
         // If the paginated query is being ordered correctly by including the `roles_count` computed column,
         // Then `uri_spit_acid` should appear first. If not, then the results will not be ordered and the `uri_harvest`
         // result will be returned, in accordance with the default database order.
-        $paginatedPermissions = $user->permissions()
-                                     ->withCount('roles')
-                                     ->orderBy('roles_count', 'desc')
-                                     ->take(1)
-                                     ->offset(0);
+        $paginatedPermissions = $user->permissions();
+        $permissionsQuery = $paginatedPermissions->getQuery();
+        $permissionsQuery->withCount('roles')
+            ->orderBy('roles_count', 'desc')
+            ->take(1)
+            ->offset(0);
 
         $this->assertEquals([
             [
@@ -947,13 +948,19 @@ class DatabaseTest extends TestCase
         $this->generateRoles();
         $this->generateJobs();
 
-        /** @var EloquentTestJob */
-        $job = EloquentTestJob::exclude('location_id', 'title')->first();
+        $job = $this->requireEloquentTestJob(EloquentTestJob::exclude('location_id', 'title')->first());
 
         $this->assertEquals([
             'role_id' => 2,
             'user_id' => 1,
         ], $job->toArray());
+    }
+
+    protected function requireEloquentTestJob(mixed $job): EloquentTestJob
+    {
+        $this->assertInstanceOf(EloquentTestJob::class, $job);
+
+        return $job;
     }
 
     /**
@@ -1416,11 +1423,13 @@ class EloquentTestUser extends EloquentTestModel
     protected $table = 'users';
     protected $guarded = [];
 
+    /** @return HasManySyncable<EloquentTestEmail, $this> */
     public function emails(): HasManySyncable
     {
         return $this->hasMany(EloquentTestEmail::class, 'user_id');
     }
 
+    /** @return MorphManySyncable<EloquentTestPhone, $this> */
     public function phones(): MorphManySyncable
     {
         return $this->morphMany(EloquentTestPhone::class, 'phoneable');
@@ -1429,6 +1438,7 @@ class EloquentTestUser extends EloquentTestModel
     /**
      * Get all roles to which this user belongs.
      */
+    /** @return BelongsToMany<EloquentTestRole, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(EloquentTestRole::class, 'role_users', 'user_id', 'role_id');
@@ -1437,6 +1447,7 @@ class EloquentTestUser extends EloquentTestModel
     /**
      * Get all of the permissions this user has, via its roles.
      */
+    /** @return BelongsToManyThrough<EloquentTestPermission, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function permissions(): BelongsToManyThrough
     {
         return $this->belongsToManyThrough(
@@ -1454,6 +1465,7 @@ class EloquentTestUser extends EloquentTestModel
     /**
      * Get all of the user's unique tasks.
      */
+    /** @return MorphToManyUnique<EloquentTestTask, $this, \Illuminate\Database\Eloquent\Relations\MorphPivot, 'pivot'> */
     public function assignmentTasks(): MorphToManyUnique
     {
         $relation = $this->morphToManyUnique(
@@ -1469,6 +1481,7 @@ class EloquentTestUser extends EloquentTestModel
     /**
      * Get all of the user's unique tasks along with the task locations.
      */
+    /** @return MorphToManyUnique<EloquentTestTask, $this, \Illuminate\Database\Eloquent\Relations\MorphPivot, 'pivot'> */
     public function tasks(): MorphToManyUnique
     {
         $relation = $this->morphToManyUnique(
@@ -1484,6 +1497,7 @@ class EloquentTestUser extends EloquentTestModel
     /**
      * Get all of the user's unique roles based on their jobs.
      */
+    /** @return BelongsToManyUnique<EloquentTestRole, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function jobRoles(): BelongsToManyUnique
     {
         $relation = $this->belongsToManyUnique(
@@ -1499,6 +1513,7 @@ class EloquentTestUser extends EloquentTestModel
     /**
      * Get all of the user's unique roles based on their jobs as a tertiary relationship.
      */
+    /** @return BelongsToManyUnique<EloquentTestRole, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function jobs(): BelongsToManyUnique
     {
         $relation = $this->belongsToManyUnique(
@@ -1524,6 +1539,7 @@ class EloquentTestEmail extends EloquentTestModel
     protected $table = 'emails';
     protected $guarded = [];
 
+    /** @return BelongsTo<EloquentTestUser, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(EloquentTestUser::class, 'user_id');
@@ -1542,6 +1558,7 @@ class EloquentTestPhone extends EloquentTestModel
     protected $table = 'phones';
     protected $guarded = [];
 
+    /** @return MorphTo<\Illuminate\Database\Eloquent\Model, $this> */
     public function phoneable(): MorphTo
     {
         return $this->morphTo();
@@ -1561,6 +1578,7 @@ class EloquentTestRole extends EloquentTestModel
     /**
      * Get a list of permissions assigned to this role.
      */
+    /** @return BelongsToMany<EloquentTestPermission, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function permissions(): BelongsToMany
     {
         return $this->belongsToMany(EloquentTestPermission::class, 'permission_roles', 'role_id', 'permission_id');
@@ -1581,6 +1599,7 @@ class EloquentTestPermission extends EloquentTestModel
     /**
      * Get a list of roles that have this permission.
      */
+    /** @return BelongsToMany<EloquentTestRole, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(EloquentTestRole::class, 'permission_roles', 'permission_id', 'role_id');
@@ -1597,6 +1616,7 @@ class EloquentTestTask extends EloquentTestModel
     protected $table = 'tasks';
     protected $guarded = [];
 
+    /** @return BelongsToMany<EloquentTestLocation, $this, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'> */
     public function locations(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -1634,6 +1654,7 @@ class EloquentTestAssignment extends EloquentTestModel
     /**
      * Get all of the users that are assigned to this assignment.
      */
+    /** @return MorphToMany<EloquentTestUser, $this, \Illuminate\Database\Eloquent\Relations\MorphPivot, 'pivot'> */
     public function users(): MorphToMany
     {
         return $this->morphedByMany(EloquentTestUser::class, 'assignable');
@@ -1656,6 +1677,7 @@ class EloquentTestJob extends EloquentTestModel
     /**
      * Get the role for this job.
      */
+    /** @return BelongsTo<EloquentTestRole, $this> */
     public function role(): BelongsTo
     {
         return $this->belongsTo(EloquentTestRole::class, 'role_id');

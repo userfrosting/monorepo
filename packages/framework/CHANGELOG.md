@@ -6,9 +6,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 
+### Dependencies
+- Upgrade the Illuminate dependencies from 10.x to 13.x.
+
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
 - Upgraded the Symfony Console dependency from 6.4 to 8.2 and updated Bakery command registration and testing to support callable commands alongside `Command` subclasses.
+- Align custom session handlers with the Illuminate 13 `validateId()` parent signature.
+
+### Fixed
+- Reject non-string session IDs before querying the session database or filesystem.
 
 ## [6.1.0](https://github.com/userfrosting/framework/compare/6.0.6...6.1.0) - 2026-12-19
 

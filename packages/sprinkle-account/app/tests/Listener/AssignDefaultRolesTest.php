@@ -42,7 +42,7 @@ class AssignDefaultRolesTest extends AccountTestCase
         $user = User::factory()->create();
 
         // Assert initial user is not in the group
-        $this->assertSame([], $user->roles()->pluck('id')->all());
+        $this->assertSame([], $user->roles()->get()->modelKeys());
 
         /** @var Config */
         $config = $this->getService(Config::class);
@@ -58,6 +58,6 @@ class AssignDefaultRolesTest extends AccountTestCase
 
         // Check user group
         $user->refresh();
-        $this->assertSame([$role->id], $user->roles()->pluck('id')->all());
+        $this->assertSame([$role->id], $user->roles()->get()->modelKeys());
     }
 }

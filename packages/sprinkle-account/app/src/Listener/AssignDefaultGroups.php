@@ -36,7 +36,6 @@ class AssignDefaultGroups
         }
 
         // Get default group
-        /** @var GroupInterface|null */
         $defaultGroup = $this->groupModel->where('slug', $defaultGroupSlug)->first();
         if ($defaultGroup === null) {
             $e = new DefaultGroupException("Default group with slug '{$defaultGroupSlug}' not found.");
@@ -45,7 +44,6 @@ class AssignDefaultGroups
             throw $e;
         }
 
-        // @phpstan-ignore-next-line False positive. GroupInterface mixin \Illuminate\Database\Eloquent\Model
         $event->user->group()->associate($defaultGroup);
         $event->user->save();
     }

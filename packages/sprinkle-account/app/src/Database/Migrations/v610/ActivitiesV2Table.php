@@ -57,6 +57,8 @@ class ActivitiesV2Table extends Migration
 
             $this->schema->withoutForeignKeyConstraints(function () {
                 $this->schema->table('activities', function (Blueprint $table) {
+                    $table->dropIndex(['context_type', 'context_id']);
+                    $table->dropIndex(['subject_type', 'subject_id']);
                     $table->dropColumn([
                         'context_type',
                         'context_id',

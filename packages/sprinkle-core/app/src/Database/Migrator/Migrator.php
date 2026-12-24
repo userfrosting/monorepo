@@ -451,7 +451,7 @@ class Migrator
      *
      * @throws MigrationRollbackException If something prevent migration to be rollback
      *
-     * @return array<class-string, string[]> The list of queries, grouped by migration.
+     * @return array<class-string, array<array<string, array<array-key, mixed>|float|string|null>>> The query log, grouped by migration.
      */
     public function pretendToRollback(int $steps = 1): array
     {
@@ -499,7 +499,7 @@ class Migrator
      *
      * @throws MigrationRollbackException If something prevent migration to be rollback
      *
-     * @return array<class-string, string[]> The list of queries, grouped by migration.
+     * @return array<class-string, array<array<string, array<array-key, mixed>|float|string|null>>> The query log, grouped by migration.
      */
     public function pretendToReset(): array
     {
@@ -553,7 +553,7 @@ class Migrator
      *
      * @param class-string[] $migrations The migrations classes to run down
      *
-     * @return array<class-string, string[]> The list of queries, grouped by migration.
+     * @return array<class-string, array<array<string, array<array-key, mixed>|float|string|null>>> The query log, grouped by migration.
      */
     protected function pretendToRunDownMigrations(array $migrations): array
     {

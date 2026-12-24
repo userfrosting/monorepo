@@ -21,6 +21,10 @@ use UserFrosting\Sprinkle\Core\Database\Relations\Concerns\Syncable;
  * @author Alex Weissman (https://alexanderweissman.com)
  *
  * @see https://github.com/laravel/framework/blob/10.x/src/Illuminate/Database/Eloquent/Relations/MorphMany.php
+ *
+ * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
+ * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ * @extends MorphMany<TRelatedModel, TDeclaringModel>
  */
 class MorphManySyncable extends MorphMany
 {

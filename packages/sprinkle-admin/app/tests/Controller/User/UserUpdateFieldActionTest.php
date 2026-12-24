@@ -279,7 +279,6 @@ class UserUpdateFieldActionTest extends AdminTestCase
             ->where('type', AdminAccountActivityTypes::ADD_ROLE->value)
             ->where('subject_id', $user->id)
             ->get();
-        assert($activities instanceof Collection);
         $activity = $activities->first();
         assert($activity instanceof Activity);
         $this->assertCount(2, $activities);
@@ -320,7 +319,6 @@ class UserUpdateFieldActionTest extends AdminTestCase
             ->where('type', AdminAccountActivityTypes::REMOVE_ROLE->value)
             ->where('subject_id', $user->id)
             ->get();
-        assert($activities instanceof Collection);
         $activity = $activities->first();
         assert($activity instanceof Activity);
         $this->assertCount(1, $activities);

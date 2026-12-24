@@ -62,14 +62,14 @@ class GroupTest extends AccountTestCase
         $this->assertSame('testing', $fetchedGroup->slug);
         $this->assertSame('Test Group', $fetchedGroup->name);
         $this->assertSame('', $fetchedGroup->description);
-        $this->assertIsString($fetchedGroup->icon); // @phpstan-ignore-line
+        $this->assertNull($fetchedGroup->icon);
 
         // Delete
         $fetchedGroup->delete();
 
         // Assert new state
         $this->assertSame(0, Group::count());
-        $this->assertSame(1, Group::withTrashed()->count());
+        $this->assertSame(1, Group::withTrashed()->get()->count());
         $this->assertTrue($fetchedGroup->trashed());
 
         // Soft deleted group is anonymized, original slug is free
@@ -83,7 +83,7 @@ class GroupTest extends AccountTestCase
         // Same slug can be reused
         Group::create(['slug' => 'testing', 'name' => 'Test Group']);
         $this->assertSame(1, Group::count());
-        $this->assertSame(2, Group::withTrashed()->count());
+        $this->assertSame(2, Group::withTrashed()->get()->count());
     }
 
     public function testSoftDeleteEvent(): void

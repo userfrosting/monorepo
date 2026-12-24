@@ -25,9 +25,10 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
 /**
  * Activity Model Interface.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  * @mixin \UserFrosting\Sprinkle\Core\Database\Models\Model
+ * @phpstan-require-extends Model
  *
  * @property int                       $id
  * @property string|null               $ip_address
@@ -44,26 +45,30 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
  * @property array<string, mixed>|null $properties
  * @property-read UserInterface|null   $user
  *
- * @method        $this   joinUser()
- * @method static $this   joinUser()
- * @method        Builder newQuery()
+ * @method        $this joinUser()
+ * @method static $this joinUser()
+ * @method              Builder<*> newQuery()
  */
 interface ActivityInterface extends MorphableModelInterface
 {
     /**
      * Users which belong to this activity.
      *
-     * @return BelongsTo
+     * @return BelongsTo<*, *>
      */
     public function user(): BelongsTo;
 
     /**
      * Get the optional third model related to this activity.
+     *
+     * @return MorphTo<*, *>
      */
     public function context(): MorphTo;
 
     /**
      * Get the model this activity was performed on.
+     *
+     * @return MorphTo<*, *>
      */
     public function subject(): MorphTo;
 
@@ -83,18 +88,18 @@ interface ActivityInterface extends MorphableModelInterface
     /**
      * Scope a query to only include specific type.
      *
-     * @param Builder $query
+     * @param Builder<*> $query
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeForType(Builder $query, string $type): Builder|QueryBuilder;
 
     /**
      * Joins the activity's user, so we can do things like sort, search, paginate, etc. in the Sprunje.
      *
-     * @param Builder $query
+     * @param Builder<*> $query
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeJoinUser(Builder $query): Builder|QueryBuilder;
 }

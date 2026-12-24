@@ -27,7 +27,7 @@ trait Prunable
         $total = 0;
 
         $this->prunable()->chunkById($chunkSize, function ($models) use (&$total): void {
-            $ids = $models->modelKeys();
+            $ids = $models->map(static fn ($model) => $model->getKey())->all();
             $total += count($ids);
 
             $this->newModelQuery()->whereKey($ids)->delete();
@@ -39,7 +39,7 @@ trait Prunable
     /**
      * Get the model query used to select records for pruning.
      *
-     * @return Builder
+     * @return Builder<*>
      */
     abstract public function prunable(): Builder;
 }

@@ -17,9 +17,9 @@ use SessionUpdateTimestampHandlerInterface;
 
 class DatabaseSessionHandler extends IlluminateDatabaseSessionHandler implements SessionUpdateTimestampHandlerInterface
 {
-    public function validateId(string $sessionId): bool
+    public function validateId(mixed $id): bool
     {
-        return $this->getQuery()->where('id', $sessionId)->exists();
+        return is_string($id) && $this->getQuery()->where('id', $id)->exists();
     }
 
     public function updateTimestamp(string $sessionId, string $data): bool

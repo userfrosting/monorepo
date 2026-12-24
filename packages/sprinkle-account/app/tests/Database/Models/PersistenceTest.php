@@ -84,7 +84,7 @@ class PersistenceTest extends AccountTestCase
 
         Persistence::factory()->count(3)->for($user)->create();
 
-        $this->assertSame(3, $user->persistences()->count());
+        $this->assertSame(3, $user->persistences()->get()->count());
         $this->assertContainsOnlyInstancesOf(PersistenceInterface::class, $user->persistences); // @phpstan-ignore-line
 
         // Test force deletion and cascade deletion
@@ -125,8 +125,8 @@ class PersistenceTest extends AccountTestCase
             ->create();
 
         $this->assertSame(2, Persistence::count());
-        $this->assertSame(1, Persistence::notExpired()->count());
-        $this->assertSame(2, $user->persistences()->count());
+        $this->assertSame(1, Persistence::notExpired()->count()); // @phpstan-ignore-line
+        $this->assertSame(2, $user->persistences()->count()); // @phpstan-ignore-line
         $this->assertSame(1, $user->persistences()->notExpired()->count()); // @phpstan-ignore-line
     }
 }

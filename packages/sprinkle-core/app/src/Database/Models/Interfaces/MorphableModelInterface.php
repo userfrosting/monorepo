@@ -23,6 +23,8 @@ namespace UserFrosting\Sprinkle\Core\Database\Models\Interfaces;
  * polymorphic type and key. This interface can be used to type-hint and
  * type validate any argument requiring an Eloquent model to be used as a
  * polymorphic relation target.
+ *
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  */
 interface MorphableModelInterface
 {

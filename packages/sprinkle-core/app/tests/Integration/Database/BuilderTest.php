@@ -55,7 +55,6 @@ class BuilderTest extends TestCase
 
     public function testGet(): void
     {
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
@@ -72,19 +71,27 @@ class BuilderTest extends TestCase
         ], $objects->toArray());
     }
 
+    public function testExcludePreservesExpressionColumns(): void
+    {
+        $expression = new \Illuminate\Database\Query\Expression("'custom' as computed");
+        $objects = TestObject::exclude('description')->select('*', $expression)->get();
+
+        $this->assertEquals([
+            ['name' => 'foo', 'computed' => 'custom'],
+            ['name' => 'bar', 'computed' => 'custom'],
+        ], $objects->toArray());
+    }
+
     public function testLike(): void
     {
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::like('name', 'oo')->get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
         ], $objects->toArray());
 
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::like('description', 'null')->get();
         $this->assertEquals([], $objects->toArray());
 
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::like('description', 'The')->get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
@@ -94,18 +101,15 @@ class BuilderTest extends TestCase
 
     public function testOrLike(): void
     {
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::orLike('name', 'oo')->orLike('name', 'bar')->get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
             ['name' => 'bar', 'description' => 'The Bar'],
         ], $objects->toArray());
 
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::orLike('description', 'null')->orLike('description', 'New')->get();
         $this->assertEquals([], $objects->toArray());
 
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::orLike('description', 'Foo')->orLike('description', 'Bar')->get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
@@ -115,17 +119,14 @@ class BuilderTest extends TestCase
 
     public function testBeginsWith(): void
     {
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::beginsWith('name', 'f')->get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
         ], $objects->toArray());
 
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::beginsWith('description', 'Foo')->get();
         $this->assertEquals([], $objects->toArray());
 
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::beginsWith('description', 'The')->get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
@@ -135,13 +136,11 @@ class BuilderTest extends TestCase
 
     public function testEndsWith(): void
     {
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::endsWith('name', 'o')->get();
         $this->assertEquals([
             ['name' => 'foo', 'description' => 'The Foo'],
         ], $objects->toArray());
 
-        /** @var \Illuminate\Support\Collection<int, TestObject> */
         $objects = TestObject::endsWith('description', 'The')->get();
         $this->assertEquals([], $objects->toArray());
     }

@@ -30,15 +30,17 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
  *
  * Represents a role, which aggregates permissions and to which a user can be assigned.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<Role>
  */
 class Role extends Model implements RoleInterface
 {
     use AnonymizesOnSoftDelete;
+
+    /** @use HasFactory<RoleFactory> */
     use HasFactory;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'roles';
 
@@ -125,23 +127,20 @@ class Role extends Model implements RoleInterface
     /**
      * Get a list of permissions assigned to this role.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<PermissionInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function permissions(): BelongsToMany
     {
-        /** @var string */
-        $relation = static::$ci?->get(PermissionInterface::class);
-
-        return $this->belongsToMany($relation, 'permission_roles', 'role_id', 'permission_id')->withTimestamps();
+        return $this->belongsToMany(static::resolveModelClass(PermissionInterface::class), 'permission_roles', 'role_id', 'permission_id')->withTimestamps();
     }
 
     /**
      * Query scope to get all roles assigned to a specific user.
      *
-     * @param Builder           $query
+     * @param Builder<*>        $query
      * @param int|UserInterface $user
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeForUser(Builder $query, int|UserInterface $user): Builder|QueryBuilder
     {
@@ -159,14 +158,11 @@ class Role extends Model implements RoleInterface
     /**
      * Get a list of users who have this role.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<UserInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function users(): BelongsToMany
     {
-        /** @var string */
-        $relation = static::$ci?->get(UserInterface::class);
-
-        return $this->belongsToMany($relation, 'role_users', relatedPivotKey: 'user_id');
+        return $this->belongsToMany(static::resolveModelClass(UserInterface::class), 'role_users', relatedPivotKey: 'user_id');
     }
 
     /**

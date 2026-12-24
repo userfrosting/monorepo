@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace UserFrosting\Sprinkle\Admin\Tests\Controller\Role;
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
-use UserFrosting\Sprinkle\Account\Database\Models\Group;
 use UserFrosting\Sprinkle\Account\Database\Models\Role;
 use UserFrosting\Sprinkle\Account\Database\Models\User;
 use UserFrosting\Sprinkle\Account\Testing\WithTestUser;
@@ -246,7 +245,7 @@ class RoleEditActionTest extends AdminTestCase
         // Create Roles
         /** @var Role */
         $role = Role::factory()->create();
-        /** @var Group */
+        /** @var Role */
         $duplicate = Role::factory()->create(['name' => 'The Foo']);
 
         // Set post payload
@@ -278,7 +277,7 @@ class RoleEditActionTest extends AdminTestCase
         // Create Roles
         /** @var Role */
         $role = Role::factory()->create();
-        /** @var Group */
+        /** @var Role */
         $duplicate = Role::factory()->create();
         $slug = strtoupper($duplicate->slug);
 

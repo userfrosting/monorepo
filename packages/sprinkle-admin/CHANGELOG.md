@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
 
+### Fixed
+- Normalize Sprunje sort directions and type Eloquent polymorphic relation callbacks.
+
 ## [6.1.0](https://github.com/userfrosting/sprinkle-admin/compare/6.0.6...6.1.0) - 2026-12-19
 
 ### Security

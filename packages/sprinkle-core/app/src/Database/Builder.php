@@ -15,6 +15,7 @@ namespace UserFrosting\Sprinkle\Core\Database;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Arr;
+use stdClass;
 
 /**
  * UserFrosting's custom Query Builder Class.
@@ -97,9 +98,9 @@ class Builder extends QueryBuilder
     /**
      * Execute the query as a "select" statement.
      *
-     * @param string[]|string $columns
+     * @param array<Expression|string>|Expression|string $columns
      *
-     * @return \Illuminate\Support\Collection<int, \UserFrosting\Sprinkle\Core\Database\Models\Model>
+     * @return \Illuminate\Support\Collection<int, stdClass>
      */
     public function get($columns = ['*'])
     {
@@ -126,18 +127,29 @@ class Builder extends QueryBuilder
      */
     protected function removeExcludedSelectColumns(): void
     {
+        $columns = $this->columns ?? [];
+        $expressionColumns = [];
+        $stringColumns = [];
+        foreach ($columns as $column) {
+            if ($column instanceof Expression) {
+                $expressionColumns[] = $column;
+            } else {
+                $stringColumns[] = $column;
+            }
+        }
+
         // Convert current column list and excluded column list to fully-qualified list
-        $this->columns = $this->convertColumnsToFullyQualified($this->columns);
-        $excludedColumns = $this->convertColumnsToFullyQualified($this->excludedColumns);
+        $stringColumns = $this->convertColumnsToFullyQualified($stringColumns);
+        $excludedColumns = $this->convertColumnsToFullyQualified($this->excludedColumns ?? []);
 
         // Remove any explicitly referenced excludable columns
-        $this->columns = array_diff($this->columns, $excludedColumns);
+        $stringColumns = array_diff($stringColumns, $excludedColumns);
 
         // Replace any remaining wildcard columns (*, table.*, etc) with a list
         // of fully-qualified column names
-        $this->columns = $this->replaceWildcardColumns($this->columns);
+        $stringColumns = $this->replaceWildcardColumns($stringColumns);
 
-        $this->columns = array_diff($this->columns, $excludedColumns);
+        $this->columns = array_merge(array_diff($stringColumns, $excludedColumns), $expressionColumns);
     }
 
     /**

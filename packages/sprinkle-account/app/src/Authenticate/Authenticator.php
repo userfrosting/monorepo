@@ -103,10 +103,9 @@ class Authenticator
         string $password,
     ): UserInterface {
         // Try to load the user, using the specified conditions
-        /** @var UserInterface|null */
-        $user = $this->userModel::where($identityColumn, $identityValue)->first();
+        $user = $this->userModel->where($identityColumn, $identityValue)->first();
 
-        if ($user === null) {
+        if (!$user instanceof UserInterface) {
             $this->verifyPassword($password, null);
 
             throw new AccountNotFoundException();

@@ -129,7 +129,7 @@ class AccessConditions implements AccessConditionsInterface
     public function in_group(int|UserInterface $user, int|GroupInterface $group): bool
     {
         /** @var User|null */
-        $user = ($user instanceof UserInterface) ? $user : $this->user::find($user);
+        $user = ($user instanceof UserInterface) ? $user : $this->user->find($user);
         $group_id = ($group instanceof GroupInterface) ? $group->id : $group;
 
         // No user found, no role.

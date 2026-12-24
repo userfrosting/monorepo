@@ -19,8 +19,15 @@ use UserFrosting\Sprinkle\Core\Database\Relations\Concerns\Unique;
  * A BelongsToMany relationship that reduces the related members to a unique (by primary key) set.
  *
  * @see https://github.com/laravel/framework/blob/10.x/src/Illuminate/Database/Eloquent/Relations/BelongsToMany.php
+ *
+ * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
+ * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ * @template TPivotModel of \Illuminate\Database\Eloquent\Relations\Pivot = \Illuminate\Database\Eloquent\Relations\Pivot
+ * @template TAccessor of string = 'pivot'
+ * @extends BelongsToMany<TRelatedModel, TDeclaringModel, TPivotModel, TAccessor>
  */
 class BelongsToManyUnique extends BelongsToMany
 {
+    /** @use Unique<TRelatedModel, TDeclaringModel, TPivotModel, TAccessor> */
     use Unique;
 }

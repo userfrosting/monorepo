@@ -12,14 +12,20 @@ declare(strict_types=1);
 
 namespace UserFrosting\Sprinkle\Core\Tests\Unit\Database\Relations;
 
+use Illuminate\Contracts\Database\Query\Expression as ExpressionContract;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Database\Query\Grammars\Grammar as QueryGrammar;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use UserFrosting\Sprinkle\Core\Database\Builder as QueryBuilder;
 use UserFrosting\Sprinkle\Core\Database\Models\Model;
 use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
+use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyUnique;
 
 /**
  * Tests the BelongsToManyThrough relation.
@@ -42,7 +48,15 @@ class BelongsToManyThroughTest extends TestCase
         $related = $relation->getRelated();
         $related->shouldReceive('getQualifiedKeyName')->once()->andReturn('users.id');
 
-        $builder->shouldReceive('withGlobalScope')->once()->andReturnSelf();
+        $builder->shouldReceive('withGlobalScope')->once()->withArgs(function ($identifier, $scope) {
+            $subQuery = Mockery::mock(EloquentBuilder::class);
+            $subQuery->shouldReceive('addSelect')->once()->with('users.id')->andReturnSelf();
+            $subQuery->shouldReceive('groupBy')->once()->with('users.id')->andReturnSelf();
+
+            $scope($subQuery);
+
+            return str_starts_with($identifier, 'unique_');
+        })->andReturnSelf();
 
         $builder->shouldReceive('limit')->once()->with(2)->andReturnSelf();
         $builder->shouldReceive('offset')->once()->with(1)->andReturnSelf();
@@ -59,13 +73,495 @@ class BelongsToManyThroughTest extends TestCase
         $relation->getPaginatedQuery($builder, 2, 1);
     }
 
+    public function testUniqueDictionaryRejectsNonScalarParentKey(): void
+    {
+        $relation = $this->getRelation();
+        $related = new EloquentBelongsToManyModelStub();
+        $related->setRelation('pivot', new \Illuminate\Database\Eloquent\Relations\Pivot([
+            'user_id' => [],
+        ]));
+        $results = $related->newCollection([$related]);
+        $method = new \ReflectionMethod($relation, 'buildUniqueDictionary');
+
+        $this->expectException(\UnexpectedValueException::class);
+        $method->invoke($relation, $results, 'user_id');
+    }
+
+    public function testMatchSkipsParentsWithoutKeys(): void
+    {
+        $relation = $this->getRelation();
+        $parent = Mockery::mock(\Illuminate\Database\Eloquent\Model::class);
+        $parent->shouldReceive('getKey')->once()->andReturn(null);
+
+        $this->assertSame(
+            [$parent],
+            $relation->match(
+                [$parent],
+                new \Illuminate\Database\Eloquent\Collection(),
+                'permissions'
+            )
+        );
+    }
+
+    public function testAliasedPivotColumnsPreservesExpressions(): void
+    {
+        $relation = $this->getRelation();
+        $expression = new \Illuminate\Database\Query\Expression('1 as pivot_expression');
+        $relation->withPivot($expression);
+
+        $this->assertContains($expression, $relation->aliasedPivotColumnsForTest());
+    }
+
+    /**
+     * @param  array<array-key, mixed>                             $pivotAttributes
+     * @param  array<array-key, mixed>                             $attributes
+     * @return EloquentBelongsToManyModelStub&object{pivot: Pivot}
+     */
+    private function relatedWithPivot(
+        array $pivotAttributes,
+        array $attributes = ['id' => 8]
+    ): EloquentBelongsToManyModelStub {
+        $related = new EloquentBelongsToManyModelStub($attributes);
+        $related->setRelation('pivot', new Pivot($pivotAttributes));
+
+        return $related;
+    }
+
+    public function testPaginationMethodsClampAndPreserveValues(): void
+    {
+        $relation = $this->getRelation();
+
+        $this->assertSame($relation, $relation->skip(-2));
+        $this->assertSame($relation, $relation->take(3));
+        $this->assertSame($relation, $relation->take(-1));
+        $this->assertSame($relation, $relation->offset(-4));
+
+        $this->assertSame(['limit' => 3, 'offset' => 0], $relation->paginationStateForTest());
+    }
+
+    public function testWithTertiaryUsesModelDefaultsAndExplicitOverrides(): void
+    {
+        $relation = $this->getRelation();
+
+        $this->assertSame(
+            $relation,
+            $relation->withTertiary(EloquentBelongsToManyModelStub::class)
+        );
+
+        [$model, $key, $name, $callback] = $relation->tertiaryStateForTest();
+        $expectedModel = new EloquentBelongsToManyModelStub();
+        $this->assertInstanceOf(EloquentBelongsToManyModelStub::class, $model);
+        $this->assertSame($expectedModel->getForeignKey(), $key);
+        $this->assertSame($expectedModel->getTable(), $name);
+        $this->assertIsCallable($callback);
+
+        $relation = $this->getRelation();
+        $callback = static function (EloquentBuilder $query): void {
+        };
+        $relation->withTertiary(EloquentBelongsToManyModelStub::class, 'custom_relation', 'custom_key', $callback);
+
+        [, $key, $name, $storedCallback] = $relation->tertiaryStateForTest();
+        $this->assertSame('custom_key', $key);
+        $this->assertSame('custom_relation', $name);
+        $this->assertSame($callback, $storedCallback);
+        $this->assertContains('custom_key', $relation->getPivotColumns());
+    }
+
+    public function testRelationExistenceCountQueryUsesDistinctPivotKey(): void
+    {
+        $relation = $this->getRelation();
+        $builder = Mockery::mock(EloquentBuilder::class);
+        $baseQuery = Mockery::mock(QueryBuilder::class);
+        $builder->shouldReceive('getQuery')->andReturn($baseQuery);
+        $baseQuery->shouldReceive('setBindings')->once()->with([], 'select')->andReturnSelf();
+        $relation->setQueryForTest($builder);
+
+        $this->assertSame(
+            $builder,
+            $relation->getRelationExistenceCountQuery($builder, Mockery::mock(EloquentBuilder::class))
+        );
+        $this->assertSame(['function' => 'count', 'columns' => ['user_id']], $baseQuery->aggregate);
+        $this->assertTrue($baseQuery->distinct);
+    }
+
+    public function testCountUsesDistinctRelatedPivotKey(): void
+    {
+        $relation = $this->getRelation();
+        $builder = Mockery::mock(EloquentBuilder::class);
+        $relation->setQueryForTest($builder);
+        $builder->shouldReceive('distinct')->once()->andReturnSelf();
+        $builder->shouldReceive('count')->once()->with('user_id')->andReturn(2);
+
+        $this->assertSame(2, $relation->count());
+    }
+
+    public function testGetAndGetEagerCondenseOnlyRegularResultsAndRemoveTertiaryPivots(): void
+    {
+        $relation = $this->getRelation();
+        $relation->stubGetModelsDependenciesForTest();
+        $relation->limit(1);
+
+        $first = new EloquentBelongsToManyModelStub(['id' => 10]);
+        $first->setRelation('pivot', new Pivot(['role_id' => 'one']));
+        $duplicate = new EloquentBelongsToManyModelStub(['id' => 10]);
+        $duplicate->setRelation('pivot', new Pivot(['role_id' => 'two']));
+        $relation->setPivotColumnsForTest([
+            'extra',
+            new \Illuminate\Database\Query\Expression('1 as pivot_expression'),
+        ]);
+
+        $builder = Mockery::mock(EloquentBuilder::class);
+        $baseQuery = Mockery::mock(QueryBuilder::class);
+        $baseQuery->columns = null;
+        $builder->shouldReceive('getQuery')->andReturn($baseQuery);
+        $builder->shouldReceive('applyScopes')->twice()->andReturnSelf();
+        $builder->shouldReceive('addSelect')->twice()->with($relation->shouldSelectForTest(['*']))->andReturnSelf();
+        $builder->shouldReceive('getModels')->twice()->andReturn([$first, $duplicate]);
+        $builder->shouldReceive('eagerLoadRelations')->twice()->andReturnUsing(
+            static fn (array $models): array => $models
+        );
+        $relation->setQueryForTest($builder);
+
+        $this->assertCount(2, $relation->getEager());
+
+        $models = $relation->get();
+        $this->assertCount(1, $models);
+        $model = $models->first();
+        $this->assertNotNull($model);
+        $pivot = $model->getRelation('pivot');
+        $this->assertInstanceOf(Pivot::class, $pivot);
+        $this->assertArrayNotHasKey('role_id', $pivot->getAttributes());
+        $this->assertSame([1, null], $relation->paginationArgumentsForTest());
+    }
+
+    public function testTraitMatchDeduplicatesRelatedModelsAndMatchesTertiaryModels(): void
+    {
+        $relation = TestableBelongsToManyUnique::forMatch(new EloquentBelongsToManyModelStub());
+        $tertiaryRelated = new EloquentBelongsToManyModelStub();
+        $tertiaryModel = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $relation->setTertiaryStateForTest($tertiaryRelated, 'tertiary_id', 'locations', [5 => $tertiaryModel]);
+
+        $first = $this->relatedWithPivot(['user_id' => 3, 'related_id' => 8, 'tertiary_id' => 5]);
+        $duplicate = $this->relatedWithPivot(['user_id' => 3, 'related_id' => 8, 'tertiary_id' => 5]);
+        $parent = new EloquentBelongsToManyModelStub(['id' => 3]);
+        $unmatchedParent = new EloquentBelongsToManyModelStub(['id' => 4]);
+        $keylessParent = new EloquentBelongsToManyModelStub();
+        $invalidKeyParent = new EloquentBelongsToManyModelStub(['id' => []]);
+        $parents = [$parent, $unmatchedParent, $keylessParent, $invalidKeyParent];
+
+        $this->assertSame($parents, $relation->match($parents, new PivotModelCollection([$first, $duplicate]), 'children'));
+        $this->assertCount(1, $parent->getRelation('children'));
+        $this->assertCount(2, $parent->getRelation('children')->first()->getRelation('locations'));
+        $this->assertFalse($unmatchedParent->relationLoaded('children'));
+    }
+
+    public function testBuildUniqueDictionaryIncludesTertiaryPivotDataAndSkipsNullKeys(): void
+    {
+        $relation = $this->getRelation();
+        $tertiary = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([5 => $tertiary]);
+        $expression = new \Illuminate\Database\Query\Expression('1 as pivot_expression');
+        $relation->setPivotColumnsForTest(['title', $expression]);
+
+        $related = $this->relatedWithPivot([
+            'user_id'     => 3,
+            'related_id'  => 8,
+            'tertiary_id' => 5,
+            'title'       => 'assigned',
+        ], ['id' => 8]);
+        $nullTertiary = $this->relatedWithPivot([
+            'user_id'     => 3,
+            'related_id'  => 9,
+            'tertiary_id' => null,
+        ], ['id' => 9]);
+
+        [$dictionary, $nestedDictionary] = $relation->invokeUniqueMethodForTest(
+            'buildUniqueDictionary',
+            [new EloquentCollection([$related, $nullTertiary]), 'user_id']
+        );
+
+        $this->assertCount(2, $dictionary[3]);
+        $this->assertCount(1, $nestedDictionary[3][8]);
+        $tertiaryPivot = $nestedDictionary[3][8][0]->getRelation('pivot');
+        $this->assertSame('assigned', $tertiaryPivot->getAttribute('title'));
+        $this->assertSame(3, $tertiaryPivot->getAttribute('user_id'));
+        $this->assertSame(5, $tertiaryPivot->getAttribute('tertiary_id'));
+        $relatedPivot = $related->getRelation('pivot');
+        $this->assertInstanceOf(Pivot::class, $relatedPivot);
+        $this->assertArrayNotHasKey('title', $relatedPivot->getAttributes());
+    }
+
+    public function testBuildTertiaryDictionaryAssociatesPivotData(): void
+    {
+        $relation = $this->getRelation();
+        $tertiary = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([5 => $tertiary]);
+        $relation->setPivotColumnsForTest(['title']);
+
+        $related = $this->relatedWithPivot([
+            'user_id'     => 3,
+            'related_id'  => 8,
+            'tertiary_id' => 5,
+            'title'       => 'assigned',
+        ]);
+
+        $dictionary = $relation->invokeUniqueMethodForTest('buildTertiaryDictionary', [[$related]]);
+
+        $this->assertCount(1, $dictionary[8]);
+        $pivot = $dictionary[8][0]->getRelation('pivot');
+        $this->assertInstanceOf(Pivot::class, $pivot);
+        $this->assertSame('assigned', $pivot->getAttribute('title'));
+    }
+
+    public function testCondenseModelsMatchesTertiaryRelations(): void
+    {
+        $relation = $this->getRelation();
+        $tertiary = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([5 => $tertiary]);
+        $related = $this->relatedWithPivot([
+            'user_id'     => 3,
+            'related_id'  => 8,
+            'tertiary_id' => 5,
+        ]);
+
+        $models = $relation->invokeUniqueMethodForTest('condenseModels', [[$related]]);
+
+        $this->assertSame([$related], $models);
+        $this->assertCount(1, $related->getRelation('locations'));
+        $this->assertSame(5, $related->getRelation('locations')->first()->getKey());
+    }
+
+    public function testBuildUniqueDictionaryRequiresTertiaryKey(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), null, 'locations');
+        $relation->setTertiaryModelsForTest([]);
+        $related = $this->relatedWithPivot(['user_id' => 3]);
+
+        $this->expectException(\LogicException::class);
+        $relation->invokeUniqueMethodForTest(
+            'buildUniqueDictionary',
+            [new EloquentCollection([$related]), 'user_id']
+        );
+    }
+
+    public function testBuildUniqueDictionaryRejectsInvalidTertiaryPivotKey(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([]);
+        $related = $this->relatedWithPivot(['user_id' => 3, 'tertiary_id' => []]);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $relation->invokeUniqueMethodForTest(
+            'buildUniqueDictionary',
+            [new EloquentCollection([$related]), 'user_id']
+        );
+    }
+
+    public function testBuildUniqueDictionaryRejectsMissingTertiaryModel(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([]);
+        $related = $this->relatedWithPivot(['user_id' => 3, 'tertiary_id' => 5]);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $relation->invokeUniqueMethodForTest(
+            'buildUniqueDictionary',
+            [new EloquentCollection([$related]), 'user_id']
+        );
+    }
+
+    public function testBuildUniqueDictionaryRejectsInvalidRelatedModelKey(): void
+    {
+        $relation = $this->getRelation();
+        $tertiary = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([5 => $tertiary]);
+        $related = $this->relatedWithPivot(['user_id' => 3, 'tertiary_id' => 5], []);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $relation->invokeUniqueMethodForTest(
+            'buildUniqueDictionary',
+            [new EloquentCollection([$related]), 'user_id']
+        );
+    }
+
+    public function testBuildTertiaryDictionaryRequiresTertiaryKey(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), null, 'locations');
+        $relation->setTertiaryModelsForTest([]);
+
+        $this->expectException(\LogicException::class);
+        $relation->invokeUniqueMethodForTest('buildTertiaryDictionary', [[]]);
+    }
+
+    public function testBuildTertiaryDictionaryRejectsInvalidTertiaryPivotKey(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([]);
+        $related = $this->relatedWithPivot(['tertiary_id' => []]);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $relation->invokeUniqueMethodForTest('buildTertiaryDictionary', [[$related]]);
+    }
+
+    public function testBuildTertiaryDictionaryRejectsMissingTertiaryModel(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([]);
+        $related = $this->relatedWithPivot(['tertiary_id' => 5]);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $relation->invokeUniqueMethodForTest('buildTertiaryDictionary', [[$related]]);
+    }
+
+    public function testBuildTertiaryDictionaryRejectsInvalidRelatedModelKey(): void
+    {
+        $relation = $this->getRelation();
+        $tertiary = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $relation->setTertiaryModelsForTest([5 => $tertiary]);
+        $related = $this->relatedWithPivot(['tertiary_id' => 5], []);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $relation->invokeUniqueMethodForTest('buildTertiaryDictionary', [[$related]]);
+    }
+
+    public function testTransferPivotsToTertiaryRequiresTertiaryKey(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(null, null, null);
+        $related = $this->relatedWithPivot(['user_id' => 3]);
+        $tertiary = new EloquentBelongsToManyModelStub(['id' => 5]);
+
+        $this->expectException(\LogicException::class);
+        $relation->invokeUniqueMethodForTest('transferPivotsToTertiary', [$related, $tertiary]);
+    }
+
+    public function testGetTertiaryModelsRequiresModelAndKey(): void
+    {
+        $relation = $this->getRelation();
+
+        $this->expectException(\LogicException::class);
+        $relation->loadTertiaryModelsForTest([]);
+    }
+
+    public function testGetTertiaryModelsRejectsInvalidTertiaryPivotKey(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $related = $this->relatedWithPivot(['tertiary_id' => []]);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $relation->loadTertiaryModelsForTest([$related]);
+    }
+
+    public function testMatchTertiaryModelsRequiresRelatedModelAndRelationName(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(null, 'tertiary_id', null);
+
+        $this->expectException(\LogicException::class);
+        $relation->invokeUniqueMethodForTest('matchTertiaryModels', [[], new EloquentCollection()]);
+    }
+
+    public function testMatchTertiaryModelsSkipsInvalidAndUnmatchedKeys(): void
+    {
+        $relation = $this->getRelation();
+        $relation->setTertiaryStateForTest(new EloquentBelongsToManyModelStub(), 'tertiary_id', 'locations');
+        $tertiary = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $invalidKeyModel = new EloquentBelongsToManyModelStub(['id' => []]);
+        $unmatchedModel = new EloquentBelongsToManyModelStub(['id' => 9]);
+
+        $relation->invokeUniqueMethodForTest(
+            'matchTertiaryModels',
+            [[8 => [$tertiary]], new EloquentCollection([$invalidKeyModel, $unmatchedModel])]
+        );
+
+        $this->assertFalse($invalidKeyModel->relationLoaded('locations'));
+        $this->assertFalse($unmatchedModel->relationLoaded('locations'));
+    }
+
+    public function testGetPivotModelRejectsModelsWithoutPivotRelations(): void
+    {
+        $relation = $this->getRelation();
+        $related = new EloquentBelongsToManyModelStub(['id' => 8]);
+        $related->setRelation('pivot', null);
+
+        $this->expectException(\LogicException::class);
+        $relation->invokeUniqueMethodForTest('getPivotModel', [$related]);
+    }
+
+    public function testGetTertiaryModelsSkipsNullKeysLoadsUniqueKeysAndAppliesCallback(): void
+    {
+        $relation = $this->getRelation();
+        $tertiary = Mockery::mock(EloquentModel::class);
+        $builder = Mockery::mock(EloquentBuilder::class);
+        $baseQuery = Mockery::mock(QueryBuilder::class);
+        $builder->shouldReceive('getQuery')->once()->andReturn($baseQuery);
+        $tertiaryResult = new EloquentBelongsToManyModelStub(['id' => 5]);
+        $builder->shouldReceive('get')->once()->andReturn(new EloquentCollection([$tertiaryResult]));
+        $baseQuery->shouldReceive('whereIn')->once()->with('tertiaries.id', [5])->andReturnSelf();
+        $tertiary->shouldReceive('newQuery')->once()->andReturn($builder);
+        $tertiary->shouldReceive('getQualifiedKeyName')->once()->andReturn('tertiaries.id');
+        $tertiary->shouldReceive('getKeyName')->once()->andReturn('id');
+        $callbackCalled = false;
+        $relation->setTertiaryStateForTest(
+            $tertiary,
+            'tertiary_id',
+            'locations',
+            static function () use (&$callbackCalled): void {
+                $callbackCalled = true;
+            }
+        );
+
+        $related = $this->relatedWithPivot(['tertiary_id' => null]);
+        $relatedWithKey = $this->relatedWithPivot(['tertiary_id' => 5]);
+
+        $models = $relation->loadTertiaryModelsForTest([$related, $relatedWithKey]);
+
+        $this->assertSame($tertiaryResult, $models->get(5));
+        $this->assertTrue($callbackCalled);
+    }
+
+    public function testUnsetTertiaryPivotsSkipsExpressions(): void
+    {
+        $relation = TestableBelongsToManyUnique::forMatch(new EloquentBelongsToManyModelStub());
+        $relation->setPivotColumnsForTest([
+            'extra',
+            new \Illuminate\Database\Query\Expression('1 as pivot_expression'),
+        ]);
+        $model = new EloquentBelongsToManyModelStub(['id' => 1]);
+        $model->setRelation('pivot', new Pivot(['extra' => 'value']));
+
+        $relation->invokeUniqueMethodForTest('unsetTertiaryPivots', [new EloquentCollection([$model])]);
+
+        $pivot = $model->getRelation('pivot');
+        $this->assertInstanceOf(Pivot::class, $pivot);
+        $this->assertArrayNotHasKey('extra', $pivot->getAttributes());
+    }
+
     /**
      * Set up and simulate base expectations for arguments to relationship.
      */
-    protected function getRelation(): BelongsToManyThrough
+    protected function getRelation(): TestableBelongsToManyThrough
     {
         // We simulate a BelongsToManyThrough relationship that gets all related users for a specified permission(s).
         $builder = Mockery::mock(EloquentBuilder::class);
+        $query = Mockery::mock(QueryBuilder::class);
+        $grammar = Mockery::mock(QueryGrammar::class);
+        $query->shouldReceive('getGrammar')->andReturn($grammar);
+        $grammar->shouldReceive('isExpression')->andReturn(false);
+        $builder->shouldReceive('getQuery')->andReturn($query);
+
         $related = Mockery::mock('Illuminate\Database\Eloquent\Model')->makePartial();
         $related->shouldReceive('getKey')->andReturn(1);
         $related->shouldReceive('getTable')->andReturn('users');
@@ -77,6 +573,7 @@ class BelongsToManyThroughTest extends TestCase
         // Mock the intermediate role->permission BelongsToMany relation
         $intermediateRelationship = Mockery::mock(BelongsToMany::class);
         $intermediateRelationship->shouldReceive('getTable')->once()->andReturn('permission_roles');
+        $intermediateRelationship->shouldReceive('getQualifiedForeignPivotKeyName')->andReturn('permission_roles.permission_id');
         $intermediateRelationship->shouldReceive('getQualifiedRelatedPivotKeyName')->once()->andReturn('permission_roles.role_id');
         // Crazy pivot query stuff
         $newPivot = Mockery::mock('\Illuminate\Database\Eloquent\Relations\Pivot');
@@ -91,7 +588,7 @@ class BelongsToManyThroughTest extends TestCase
         $builder->shouldReceive('where')->once()->with('permission_id', '=', 1);
 
         // Now we set up the relationship with the related model.
-        return new BelongsToManyThrough(
+        return new TestableBelongsToManyThrough(
             $builder,
             $related,
             $intermediateRelationship,
@@ -104,7 +601,262 @@ class BelongsToManyThroughTest extends TestCase
     }
 }
 
+/**
+ * @extends BelongsToManyThrough<\Illuminate\Database\Eloquent\Model, \Illuminate\Database\Eloquent\Model&\Mockery\MockInterface, \Illuminate\Database\Eloquent\Relations\Pivot, 'pivot'>
+ */
+class TestableBelongsToManyThrough extends BelongsToManyThrough
+{
+    /** @var array<array-key, EloquentModel>|null */
+    private ?array $tertiaryModelsForTest = null;
+
+    private bool $stubGetModelsDependencies = false;
+
+    /** @var array{int|null, int|null} */
+    private array $paginationArguments = [null, null];
+
+    /**
+     * @return array<int, string|\Illuminate\Contracts\Database\Query\Expression>
+     */
+    public function aliasedPivotColumnsForTest(): array
+    {
+        return $this->aliasedPivotColumns();
+    }
+
+    /**
+     * @return array{limit: int|null, offset: int|null}
+     */
+    public function paginationStateForTest(): array
+    {
+        return [
+            'limit'  => $this->limit,
+            'offset' => $this->offset,
+        ];
+    }
+
+    /**
+     * @param EloquentBuilder<EloquentModel> $query
+     */
+    public function setQueryForTest(EloquentBuilder $query): void
+    {
+        $this->query = $query;
+    }
+
+    /**
+     * @param array<array-key, mixed> $columns
+     *
+     * @return array<int, string|ExpressionContract>
+     */
+    public function shouldSelectForTest(array $columns = ['*']): array
+    {
+        return $this->shouldSelect($columns);
+    }
+
+    /**
+     * @return array{0: int|null, 1: int|null}
+     */
+    public function paginationArgumentsForTest(): array
+    {
+        return $this->paginationArguments;
+    }
+
+    /**
+     * @return array{0: EloquentModel|null, 1: string|null, 2: string|null, 3: callable|null}
+     */
+    public function tertiaryStateForTest(): array
+    {
+        return [
+            $this->tertiaryRelated,
+            $this->tertiaryKey,
+            $this->tertiaryRelationName,
+            $this->tertiaryCallback,
+        ];
+    }
+
+    public function stubGetModelsDependenciesForTest(): void
+    {
+        $this->stubGetModelsDependencies = true;
+    }
+
+    /**
+     * @param array<array-key, EloquentModel>|null $models
+     */
+    public function setTertiaryModelsForTest(?array $models): void
+    {
+        $this->tertiaryModelsForTest = $models;
+    }
+
+    public function setTertiaryStateForTest(
+        ?EloquentModel $related,
+        ?string $key,
+        ?string $relationName,
+        ?callable $callback = null
+    ): void {
+        $this->tertiaryRelated = $related;
+        $this->tertiaryKey = $key;
+        $this->tertiaryRelationName = $relationName;
+        $this->tertiaryCallback = $callback;
+    }
+
+    /**
+     * @param array<array-key, string|ExpressionContract> $columns
+     */
+    public function setPivotColumnsForTest(array $columns): void
+    {
+        $this->pivotColumns = $columns;
+    }
+
+    /**
+     * @param array<array-key, mixed> $arguments
+     */
+    public function invokeUniqueMethodForTest(string $method, array $arguments = []): mixed
+    {
+        return (new \ReflectionMethod($this, $method))->invokeArgs($this, $arguments);
+    }
+
+    /**
+     * @param array<int, EloquentModel&object{pivot: Pivot}> $models
+     *
+     * @return EloquentCollection<array-key, EloquentModel>
+     */
+    public function loadTertiaryModelsForTest(array $models): EloquentCollection
+    {
+        return parent::getTertiaryModels($models);
+    }
+
+    public function getRelationExistenceQuery(
+        EloquentBuilder $query,
+        EloquentBuilder $parentQuery,
+        $columns = ['*']
+    ) {
+        return $query;
+    }
+
+    /**
+     * @param array<int, EloquentModel> $models
+     */
+    protected function hydratePivotRelation(array $models)
+    {
+        if (!$this->stubGetModelsDependencies) {
+            parent::hydratePivotRelation($models);
+        }
+    }
+
+    public function getPaginatedQuery(EloquentBuilder $query, $limit = null, $offset = null)
+    {
+        if ($this->stubGetModelsDependencies) {
+            $this->paginationArguments = [$limit, $offset];
+
+            return $query;
+        }
+
+        return parent::getPaginatedQuery($query, $limit, $offset);
+    }
+
+    /**
+     * @param array<array-key, mixed> $attributes
+     */
+    public function newExistingPivot(array $attributes = [])
+    {
+        return new Pivot($attributes);
+    }
+
+    /**
+     * @param array<int, EloquentModel&object{pivot: Pivot}> $models
+     *
+     * @return EloquentCollection<array-key, EloquentModel>
+     */
+    protected function getTertiaryModels(array $models): EloquentCollection
+    {
+        if ($this->tertiaryModelsForTest !== null) {
+            return new EloquentCollection($this->tertiaryModelsForTest);
+        }
+
+        return parent::getTertiaryModels($models);
+    }
+}
+
+/**
+ * @extends BelongsToManyUnique<EloquentModel, EloquentModel, Pivot, 'pivot'>
+ */
+class TestableBelongsToManyUnique extends BelongsToManyUnique
+{
+    /** @var array<array-key, EloquentModel> */
+    private array $tertiaryModelsForTest = [];
+
+    public static function forMatch(EloquentModel $related): self
+    {
+        /** @var self $relation */
+        $relation = (new \ReflectionClass(self::class))->newInstanceWithoutConstructor();
+        $relation->related = $related;
+        $relation->foreignPivotKey = 'user_id';
+        $relation->relatedPivotKey = 'related_id';
+        $relation->accessor = 'pivot';
+
+        return $relation;
+    }
+
+    /**
+     * @param EloquentModel|null              $related
+     * @param array<array-key, EloquentModel> $models
+     */
+    public function setTertiaryStateForTest(
+        ?EloquentModel $related,
+        ?string $key,
+        ?string $relationName,
+        array $models = []
+    ): void {
+        $this->tertiaryRelated = $related;
+        $this->tertiaryKey = $key;
+        $this->tertiaryRelationName = $relationName;
+        $this->tertiaryModelsForTest = $models;
+    }
+
+    /**
+     * @param array<array-key, string|ExpressionContract> $columns
+     */
+    public function setPivotColumnsForTest(array $columns): void
+    {
+        $this->pivotColumns = $columns;
+    }
+
+    /**
+     * @param array<array-key, mixed> $arguments
+     */
+    public function invokeUniqueMethodForTest(string $method, array $arguments = []): mixed
+    {
+        return (new \ReflectionMethod($this, $method))->invokeArgs($this, $arguments);
+    }
+
+    /**
+     * @param array<int, EloquentModel&object{pivot: Pivot}> $models
+     *
+     * @return EloquentCollection<array-key, EloquentModel>
+     */
+    protected function getTertiaryModels(array $models): EloquentCollection
+    {
+        return new EloquentCollection($this->tertiaryModelsForTest);
+    }
+
+    /**
+     * @param array<array-key, mixed> $attributes
+     */
+    public function newExistingPivot(array $attributes = [])
+    {
+        return new Pivot($attributes);
+    }
+}
+
+/**
+ * @property Pivot $pivot
+ */
 class EloquentBelongsToManyModelStub extends Model
 {
     protected $guarded = [];
+}
+
+/**
+ * @extends EloquentCollection<int, EloquentModel&object{pivot: Pivot}>
+ */
+class PivotModelCollection extends EloquentCollection
+{
 }

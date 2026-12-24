@@ -19,7 +19,7 @@ use Carbon\Carbon;
  *
  * Represents a session object as stored in the database.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  *
  * @property int         $id

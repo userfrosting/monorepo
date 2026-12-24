@@ -81,8 +81,7 @@ class PermissionTest extends AccountTestCase
             ->create();
 
         $this->assertContainsOnlyInstancesOf(RoleInterface::class, $permission->roles); // @phpstan-ignore-line
-        $this->assertSame(3, $permission->roles()->count());
-        $this->assertSame(3, $permission->roles->count());
+        $this->assertCount(3, $permission->roles);
 
         // Assert reverse relation
         $this->assertSame(1, $roles[0]->permissions->count());

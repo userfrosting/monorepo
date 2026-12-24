@@ -180,6 +180,7 @@ class Member extends User
         'country',
     ];
 
+    /** @var class-string<MemberAux> */
     protected string $auxType = MemberAux::class;
 
     protected static function boot()
@@ -211,6 +212,7 @@ class Member extends User
         $this->aux->country = $value;
     }
 
+    /** @return HasOne<MemberAux, $this> */
     public function aux(): HasOne
     {
         return $this->hasOne($this->auxType, 'id');
@@ -218,7 +220,7 @@ class Member extends User
 
     protected function createAuxIfNotExists(): void
     {
-        if ($this->auxType !== '' && is_null($this->aux)) {
+        if (is_null($this->aux)) {
             $aux = new $this->auxType();
             $this->setRelation('aux', $aux);
         }
@@ -235,9 +237,11 @@ class MemberAux extends Model
     ];
 }
 
+/** @implements Scope<MemberAux> */
 class MemberAuxScope implements Scope
 {
-    public function apply(EloquentBuilder $builder, Model $model)
+    /** @param EloquentBuilder<*> $builder */
+    public function apply(EloquentBuilder $builder, Model $model): void
     {
         $baseTable = $model->getTable();
         $auxTable = 'members';

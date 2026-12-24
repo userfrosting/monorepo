@@ -23,9 +23,10 @@ use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
 /**
  * Permission Model Interface.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model&static>
  * @mixin \Illuminate\Database\Eloquent\Model
  * @mixin \UserFrosting\Sprinkle\Core\Database\Models\Model
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  *
  * @property int                                  $id
  * @property string                               $slug
@@ -35,44 +36,44 @@ use UserFrosting\Sprinkle\Core\Database\Relations\BelongsToManyThrough;
  * @property Collection<int, UserInterface&Model> $users
  * @property Collection<int, RoleInterface&Model> $roles
  *
- * @method        $this forRole(int|RoleInterface $role)
- * @method static $this forRole(int|RoleInterface $role)
- * @method        $this notForRole(int|RoleInterface $role)
- * @method static $this notForRole(int|RoleInterface $role)
+ * @method        Builder<Model&static> forRole(int|RoleInterface $role)
+ * @method static Builder<Model&static> forRole(int|RoleInterface $role)
+ * @method        Builder<Model&static> notForRole(int|RoleInterface $role)
+ * @method static Builder<Model&static> notForRole(int|RoleInterface $role)
  */
 interface PermissionInterface extends MorphableModelInterface
 {
     /**
      * Get a list of roles to which this permission is assigned.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<*, *, *, *>
      */
     public function roles(): BelongsToMany;
 
     /**
      * Get a list of users who have this permission, along with a list of roles through which each user has the permission.
      *
-     * @return BelongsToManyThrough
+     * @return BelongsToManyThrough<*, *>
      */
     public function users(): BelongsToManyThrough;
 
     /**
      * Query scope to get all permissions assigned to a specific role.
      *
-     * @param Builder           $query
-     * @param int|RoleInterface $role  Role Model or Role ID
+     * @param Builder<*>        $query
+     * @param int|RoleInterface $role Role Model or Role ID
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeForRole(Builder $query, int|RoleInterface $role): Builder|QueryBuilder;
 
     /**
      * Query scope to get all permissions NOT associated with a specific role.
      *
-     * @param Builder           $query
-     * @param int|RoleInterface $role  Role Model or Role ID
+     * @param Builder<*>        $query
+     * @param int|RoleInterface $role Role Model or Role ID
      *
-     * @return Builder|QueryBuilder
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeNotForRole(Builder $query, int|RoleInterface $role): Builder|QueryBuilder;
 }

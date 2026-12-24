@@ -66,7 +66,7 @@ class RoleTest extends AccountTestCase
 
         // Assert new state
         $this->assertSame(0, Role::count());
-        $this->assertSame(1, Role::withTrashed()->count());
+        $this->assertSame(1, Role::withTrashed()->count()); // @phpstan-ignore-line
         $this->assertTrue($fetched->trashed());
 
         // Soft deleted role is anonymized, original slug is free
@@ -105,7 +105,7 @@ class RoleTest extends AccountTestCase
             ->create();
 
         $this->assertContainsOnlyInstancesOf(UserInterface::class, $role->users); // @phpstan-ignore-line
-        $this->assertSame(3, $role->users()->count());
+        $this->assertSame(3, $role->users()->count()); // @phpstan-ignore-line
         $this->assertSame(3, $role->users->count());
 
         // Assert reverse relation
@@ -128,11 +128,11 @@ class RoleTest extends AccountTestCase
         $this->assertSame(3, Role::count());
 
         // Test scope with id
-        $this->assertSame(1, Role::forUser($user->id)->count());
+        $this->assertSame(1, Role::forUser($user->id)->count()); // @phpstan-ignore-line
         $this->assertSame([$roles[1]->id], Role::forUser($user->id)->pluck('id')->all());
 
         // Test scope with Model
-        $this->assertSame(1, Role::forUser($user)->count());
+        $this->assertSame(1, Role::forUser($user)->count()); // @phpstan-ignore-line
         $this->assertSame([$roles[1]->id], Role::forUser($user)->pluck('id')->all());
     }
 

@@ -24,7 +24,7 @@ class ActivityFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var class-string<\Illuminate\Database\Eloquent\Model>
+     * @var class-string<Activity>
      */
     protected $model = Activity::class;
 

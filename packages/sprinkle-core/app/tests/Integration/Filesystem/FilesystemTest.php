@@ -152,8 +152,8 @@ class FilesystemTest extends TestCase
     public function testCallCustomCreator(): void
     {
         $filesystemManager = $this->getService(FilesystemManager::class);
-        $filesystemManager->extend('localTest', function ($configService, $config) {
-            $locator = $this->getService(ResourceLocatorInterface::class);
+        $locator = $this->getService(ResourceLocatorInterface::class);
+        $filesystemManager->extend('localTest', function ($configService, $config) use ($locator) {
             $config['root'] = $locator->findResource($config['root'], all: true);
             $adapter = new LocalAdapter($config['root']); // @phpstan-ignore-line
             $filesystem = new Filesystem($adapter);

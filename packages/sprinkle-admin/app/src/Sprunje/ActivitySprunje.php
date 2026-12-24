@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
+use stdClass;
 use UserFrosting\I18n\DictionaryInterface;
 use UserFrosting\I18n\Translator;
 use UserFrosting\Sprinkle\Account\Database\Models\Interfaces\ActivityInterface;
@@ -226,13 +227,14 @@ class ActivitySprunje extends Sprunje
     /**
      * Translate activity types after the database query has been executed.
      *
-     * @param Collection<int, Model> $collection
+     * @param Collection<int, Model|stdClass|array<string, mixed>> $collection
      *
-     * @return Collection<int, Model>
+     * @return Collection<int, Model|stdClass|array<string, mixed>>
      */
     protected function applyTransformations(Collection $collection): Collection
     {
-        return $collection->each(function (Model $activity): void {
+        return $collection->each(function (Model|stdClass|array $row): void {
+            $activity = $row;
             if (!$activity instanceof ActivityInterface) {
                 throw new \UnexpectedValueException('ActivitySprunje rows must implement ActivityInterface.');
             }
@@ -334,8 +336,8 @@ class ActivitySprunje extends Sprunje
     /**
      * Filter by persisted activity type values represented by localized labels.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -354,14 +356,14 @@ class ActivitySprunje extends Sprunje
     /**
      * Sort by localized activity labels using persisted type values.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortLabel($query, string $direction): static
     {
-        $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+        $direction = $this->normalizeSortDirection($direction);
         $cases = [];
         $bindings = [];
 
@@ -394,6 +396,8 @@ class ActivitySprunje extends Sprunje
     /**
      * Set the initial query used by your Sprunje.
      * {@inheritDoc}
+     *
+     * @return EloquentBuilder<*>
      */
     protected function baseQuery(): EloquentBuilder
     {
@@ -402,16 +406,28 @@ class ActivitySprunje extends Sprunje
 
         return $query
             ->with([
-                'context' => fn (MorphTo $relation) => $relation->withTrashed(),
-                'subject' => fn (MorphTo $relation) => $relation->withTrashed(),
+                'context' => fn ($relation) => $this->withTrashedMorphTo($relation, 'context'),
+                'subject' => fn ($relation) => $this->withTrashedMorphTo($relation, 'subject'),
             ]);
+    }
+
+    /**
+     * @return MorphTo<*, *>
+     */
+    protected function withTrashedMorphTo(mixed $relation, string $name): MorphTo
+    {
+        if (!$relation instanceof MorphTo) {
+            throw new InvalidArgumentException("Expected an activity $name morph relation.");
+        }
+
+        return $relation->withTrashed();
     }
 
     /**
      * Filter LIKE the user info.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $value
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $value
      *
      * @return static
      */
@@ -433,13 +449,14 @@ class ActivitySprunje extends Sprunje
     /**
      * Sort based on user last name.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortUser($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('users.last_name', $direction);
 
         return $this;
@@ -448,13 +465,14 @@ class ActivitySprunje extends Sprunje
     /**
      * Sort based on activity occurred_at.
      *
-     * @param EloquentBuilder|QueryBuilder|Relation $query
-     * @param string                                $direction
+     * @param EloquentBuilder<*>|QueryBuilder|Relation<*, *, *> $query
+     * @param string $direction
      *
      * @return static
      */
     protected function sortOccurredAt($query, string $direction): static
     {
+        $direction = $this->normalizeSortDirection($direction);
         $query->orderBy('activities.occurred_at', $direction)
               ->orderBy('activities.id', $direction);
 

@@ -28,14 +28,15 @@ use UserFrosting\Sprinkle\Core\Database\Models\Model;
  *
  * Represents the persistence table.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<Persistence>
  */
 class Persistence extends Model implements PersistenceInterface
 {
+    /** @use HasFactory<PersistenceFactory> */
     use HasFactory;
 
     /**
-     * @var string The name of the table for the current model.
+     * @var string|null The name of the table for the current model.
      */
     protected $table = 'persistences';
 
@@ -57,18 +58,17 @@ class Persistence extends Model implements PersistenceInterface
     ];
 
     /**
-     * {@inheritDoc}
+     * @return BelongsTo<UserInterface&\Illuminate\Database\Eloquent\Model, $this>
      */
     public function user(): BelongsTo
     {
-        /** @var string */
-        $relation = static::$ci?->get(UserInterface::class);
-
-        return $this->belongsTo($relation);
+        return $this->belongsTo(static::resolveModelClass(UserInterface::class));
     }
 
     /**
-     * {@inheritDoc}
+     * @param Builder<*> $query
+     *
+     * @return Builder<*>|QueryBuilder
      */
     public function scopeNotExpired(Builder $query): Builder|QueryBuilder
     {
