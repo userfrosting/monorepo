@@ -65,8 +65,8 @@
         "node": ">= 20"
     },
     "peerDependencies": {
-        "@userfrosting/sprinkle-account": "^6.1.0-beta",
-        "@userfrosting/sprinkle-core": "^6.1.0-beta",
+        "@userfrosting/sprinkle-account": "^6.1.0",
+        "@userfrosting/sprinkle-core": "^6.1.0",
         "axios": "^1.16.0",
         "limax": "^4.2.1",
         "pinia": "^2.1.6",
