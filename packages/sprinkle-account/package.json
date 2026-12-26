@@ -69,11 +69,13 @@
         "node": ">= 20"
     },
     "peerDependencies": {
+        "@vue/devtools-api": "^8.2.1",
         "@userfrosting/sprinkle-core": "^6.1.0-beta",
         "axios": "^1.16.0",
-        "pinia": "^2.1.6",
-        "pinia-plugin-persistedstate": "^3.2.0",
-        "vue": "^3.4.21",
+        "pinia": "^4.1.1",
+        "pinia-plugin-persistedstate": "^4.7.1",
+        "typescript": ">=5.6.0",
+        "vue": "^3.5.11",
         "vue-router": "^4.2.4"
     },
     "scripts": {

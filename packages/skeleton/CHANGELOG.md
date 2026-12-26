@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Dependencies
+- Upgrade to Pinia 4, align Vue and TypeScript minimums with its requirements, use the compatible persisted-state plugin, and install the required Vue Devtools API.
+
 ### Changed
 - Removed Webpack Encore and dependencies; Vite remains the only frontend build tool.
 - Updated the sample `hello` Bakery command to Symfony Console 8.2 invokable syntax.
