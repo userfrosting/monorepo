@@ -74,6 +74,7 @@ describe('Admin detail views', () => {
                 mocks: { $checkAccess: () => true, $route: route },
                 stubs: {
                     GroupInfo: {
+                        props: ['group'],
                         emits: ['groupUpdated'],
                         template: `
                             <button data-test="group-info" @click="$emit('groupUpdated')" />
@@ -172,6 +173,7 @@ describe('Admin detail views', () => {
                 mocks: { $checkAccess: () => true },
                 stubs: {
                     RoleInfo: {
+                        props: ['role'],
                         emits: ['updated'],
                         template: `
                             <button data-test="role-info" @click="$emit('updated')" />
@@ -180,6 +182,7 @@ describe('Admin detail views', () => {
                     },
                     RoleUsers: { template: '<div data-test="role-users" />' },
                     RolePermissions: {
+                        props: ['role'],
                         emits: ['updated'],
                         template:
                             '<button data-test="role-permissions" @click="$emit(\'updated\')" />'
@@ -236,6 +239,7 @@ describe('Admin detail views', () => {
                 mocks: { $checkAccess: () => true },
                 stubs: {
                     UserInfo: {
+                        props: ['user'],
                         emits: ['updated'],
                         template: `
                             <button data-test="user-info" @click="$emit('updated')" />
@@ -243,6 +247,7 @@ describe('Admin detail views', () => {
                         `
                     },
                     UserRoles: {
+                        props: ['user'],
                         emits: ['updated'],
                         template: '<button data-test="user-roles" @click="$emit(\'updated\')" />'
                     },
@@ -293,7 +298,7 @@ describe('Admin detail views', () => {
                     $route: route
                 },
                 stubs: {
-                    GroupInfo: { template: '<div data-test="group-info" />' },
+                    GroupInfo: { props: ['group'], template: '<div data-test="group-info" />' },
                     GroupUsers: { template: '<div data-test="group-users" />' },
                     GroupActivities: true,
                     UFErrorPage: { template: '<div data-test="error-page" />' }
@@ -309,9 +314,12 @@ describe('Admin detail views', () => {
                     $checkAccess: (permission: string) => permission === 'view_role_field'
                 },
                 stubs: {
-                    RoleInfo: { template: '<div data-test="role-info" />' },
+                    RoleInfo: { props: ['role'], template: '<div data-test="role-info" />' },
                     RoleUsers: { template: '<div data-test="role-users" />' },
-                    RolePermissions: { template: '<div data-test="role-permissions" />' },
+                    RolePermissions: {
+                        props: ['role'],
+                        template: '<div data-test="role-permissions" />'
+                    },
                     RoleActivities: true,
                     UFErrorPage: { template: '<div data-test="error-page" />' }
                 }
@@ -344,8 +352,8 @@ describe('Admin detail views', () => {
                     $checkAccess: (permission: string) => permission === 'view_user_permissions'
                 },
                 stubs: {
-                    UserInfo: { template: '<div data-test="user-info" />' },
-                    UserRoles: { template: '<div data-test="user-roles" />' },
+                    UserInfo: { props: ['user'], template: '<div data-test="user-info" />' },
+                    UserRoles: { props: ['user'], template: '<div data-test="user-roles" />' },
                     UserPermissions: { template: '<div data-test="user-permissions" />' },
                     UserActivities: { template: '<div data-test="user-activities" />' },
                     UFErrorPage: { template: '<div data-test="error-page" />' }
