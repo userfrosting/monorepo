@@ -60,7 +60,7 @@
     "dependencies": {
         "@regle/core": "^1.6.0",
         "@regle/rules": "^1.6.0",
-        "dot-prop": "^9.0.0",
+        "dot-prop": "^10.2.0",
         "luxon": "^3.5.0"
     },
     "peerDependencies": {
