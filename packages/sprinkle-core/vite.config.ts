@@ -2,7 +2,7 @@
 import { defineConfig } from 'vitest/config'
 import { resolve } from 'path'
 import vue from '@vitejs/plugin-vue'
-import dts from 'vite-plugin-dts'
+import dts from 'unplugin-dts/vite'
 
 // https://vitejs.dev/config/
 // https://stackoverflow.com/a/74397545/445757
@@ -15,9 +15,10 @@ export default defineConfig({
         dts({
             include: ['env.d.ts', 'app/assets/**/*.ts', 'app/assets/**/*.vue'],
             exclude: ['app/assets/tests/**/*'],
-            outDir: 'dist',
+            outDirs: [
+                { dir: 'dist', moduleFormat: 'esm' },
+            ],
             copyDtsFiles: true,
-            rollupTypes: false,
             compilerOptions: {
                 customConditions: ['userfrosting:monorepo']
             }

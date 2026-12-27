@@ -25,7 +25,7 @@
     "lint": "eslint packages/skeleton/app/assets/ packages/sprinkle-*/app/assets packages/theme-pink-cupcake/src --fix"
   },
   "devDependencies": {
-    "vite-plugin-dts": "^4.5.4"
+    "unplugin-dts": "^1.1.2"
   },
   "overrides": {
     "@modyfi/vite-plugin-yaml": {
