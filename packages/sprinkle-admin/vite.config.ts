@@ -18,9 +18,7 @@ export default defineConfig({
         dts({
             include: ['env.d.ts', 'app/assets/**/*.ts', 'app/assets/**/*.vue'],
             exclude: ['app/assets/tests/**/*'],
-            outDirs: [
-                { dir: 'dist', moduleFormat: 'esm' },
-            ],
+            outDirs: [{ dir: 'dist' }],
             copyDtsFiles: true,
             compilerOptions: {
                 customConditions: ['userfrosting:monorepo']

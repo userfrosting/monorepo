@@ -32,12 +32,12 @@
         "./components/pages/account": {
             "userfrosting:monorepo": "./src/components/Pages/Account/index.ts",
             "import": "./dist/components/pages/account.js",
-            "types": "./dist/components/Pages/Account/index.d.ts"
+            "types": "./dist/components/pages/Account/index.d.ts"
         },
         "./components/pages/admin": {
             "userfrosting:monorepo": "./src/components/Pages/Admin/index.ts",
             "import": "./dist/components/pages/admin.js",
-            "types": "./dist/components/Pages/Admin/index.d.ts"
+            "types": "./dist/components/pages/Admin/index.d.ts"
         },
         "./components": {
             "userfrosting:monorepo": "./src/components/index.ts",
