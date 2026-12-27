@@ -72,7 +72,7 @@
         "limax": "^4.2.1",
         "pinia": "^4.1.1",
         "pinia-plugin-persistedstate": "^4.7.1",
-        "typescript": ">=5.6.0",
+        "typescript": "^6.0.3",
         "vue": "^3.5.11",
         "vue-router": "^5.7.7"
     },

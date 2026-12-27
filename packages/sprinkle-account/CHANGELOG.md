@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Dependencies
-- Upgrade Pinia and persisted-state plugin peer dependencies to v4; require Vue 3.5.11+, TypeScript 5.6+, and Vue Devtools API 8.2.1+.
+- Upgrade Pinia and persisted-state plugin peer dependencies to v4; require Vue 3.5.11+, TypeScript 6.0.3+, and Vue Devtools API 8.2.1+.
 
 ### Fixed
 - Drop foreign keys and indexes before removing their columns in legacy SQLite migrations; normalize nullable group fields when rolling back the v4.3.0 migrations.
