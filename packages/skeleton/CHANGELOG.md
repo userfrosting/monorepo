@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Dependencies
+- Upgrade Vitest and `@vitest/coverage-v8` to 5.1.2; require Node.js 22.12 or later.
 - Upgrade to Pinia 4, align Vue and TypeScript minimums with its requirements, use the compatible persisted-state plugin, and install the required Vue Devtools API.
 
 ### Changed

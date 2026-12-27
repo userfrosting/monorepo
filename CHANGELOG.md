@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Dependencies
+- **Frontend tests.** Upgrade Vitest and `@vitest/coverage-v8` to 5.1.2; require Node.js 22.12 or later.
 - **PHP 8.4 minimum.** The framework, Core, Account, Admin, and Skeleton now require PHP 8.4 or later; PHP 8.3 is no longer supported.
 - **Illuminate 13.x.** Upgraded all direct Illuminate dependencies from 10.x to 13.x, including the Carbon 3 transition; removed Doctrine DBAL, which is no longer required by the current Illuminate database stack.
 - **phpunit/phpunit 13.x.** Upgraded from version 10 to 13;
