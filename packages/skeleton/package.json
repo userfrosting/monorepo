@@ -16,10 +16,10 @@
         "pinia": "^4.1.1",
         "pinia-plugin-persistedstate": "^4.7.1",
         "vue": "^3.5.11",
-        "vue-router": "^4.2.4"
+        "vue-router": "^5.7.7"
     },
     "devDependencies": {
-        "@eslint/js": "^9.35.0",
+        "@eslint/js": "^10.0.1",
         "@modyfi/vite-plugin-yaml": "^1.1.1",
         "@tsconfig/node20": "^20.1.4",
         "@types/luxon": "^3.4.2",
@@ -28,8 +28,8 @@
         "@vitejs/plugin-vue": "^6.0.7",
         "@vitest/coverage-v8": "^5.1.2",
         "@vue/test-utils": "^2.4.6",
-        "@vue/tsconfig": "^0.5.1",
-        "eslint": "^9.35.0",
+        "@vue/tsconfig": "^0.9.1",
+        "eslint": "^10.17.0",
         "eslint-plugin-vue": "^10.4.0",
         "happy-dom": "^21.0.4",
         "jiti": "^2.5.1",
