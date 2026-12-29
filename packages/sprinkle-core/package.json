@@ -55,7 +55,7 @@
         "dist/"
     ],
     "engines": {
-        "node": ">= 20"
+        "node": ">=22.13.0"
     },
     "dependencies": {
         "@regle/core": "^1.6.0",

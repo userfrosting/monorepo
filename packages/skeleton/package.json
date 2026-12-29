@@ -4,7 +4,7 @@
     "private": true,
     "type": "module",
     "engines": {
-        "node": ">=22.12.0"
+        "node": ">=22.13.0"
     },
     "dependencies": {
         "@userfrosting/sprinkle-account": "^6.1.0-beta",
@@ -23,7 +23,7 @@
         "@modyfi/vite-plugin-yaml": "^1.1.1",
         "@tsconfig/node20": "^20.1.4",
         "@types/luxon": "^3.4.2",
-        "@types/node": "^22.12.0",
+        "@types/node": "^22.13.0",
         "@types/uikit": "^3.14.5",
         "@vitejs/plugin-vue": "^6.0.7",
         "@vitest/coverage-v8": "^5.1.2",

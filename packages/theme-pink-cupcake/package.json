@@ -62,7 +62,7 @@
         "dist/"
     ],
     "engines": {
-        "node": ">= 20"
+        "node": ">=22.13.0"
     },
     "dependencies": {
         "@fontsource/montserrat": "^6.0.1",
