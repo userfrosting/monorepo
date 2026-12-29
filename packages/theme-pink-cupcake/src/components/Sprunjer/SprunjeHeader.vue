@@ -17,17 +17,14 @@ const { sorts, toggleSort } = sprunjer
             <font-awesome-icon
                 v-if="sorts[sort] === 'asc'"
                 :icon="['fas', 'sort-up']"
-                fixed-width
                 class="uk-align-right uk-margin-remove" />
             <font-awesome-icon
                 v-else-if="sorts[sort] === 'desc'"
                 :icon="['fas', 'sort-down']"
-                fixed-width
                 class="uk-align-right uk-margin-remove" />
             <font-awesome-icon
                 v-else
                 :icon="['fas', 'sort']"
-                fixed-width
                 class="uk-align-right uk-margin-remove" />
         </a>
     </th>

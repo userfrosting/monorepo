@@ -8,9 +8,11 @@ CAPTCHA:
 COPYRIGHT: Copyright {{year}}
 CSRF_MISSING: Jeton CSRF manquant. Essayez de rafraîchir la page et de soumettre de
   nouveau?
+CLOSE: Fermer
 DOWNLOAD:
   '@TRANSLATION': Télécharger
   CSV: Télécharger CSV
+  MENU: Options de téléchargement
 EMAIL:
   '@TRANSLATION': Courriel
   YOUR: Votre adresse courriel
@@ -18,11 +20,16 @@ en_US: Anglais
 fr_FR: Français
 LOCALE:
   '@TRANSLATION': Langue
+NAVIGATION_MENU: Ouvrir le menu de navigation
 PAGINATION:
+  FIRST_PAGE: Aller à la première page
   GOTO: Aller à la page
+  LAST_PAGE: Aller à la dernière page
+  NEXT_PAGE: Aller à la page suivante
   OUTPUT: Affichage de {{first}} à {{last}} sur {{count}}
   PAGE_X_OF_Y: Page {{current}} de {{last}}
   PER_PAGE: '{{count}} par page'
+  PREVIOUS_PAGE: Aller à la page précédente
 PRIVACY_POLICY: Politique de confidentialité
 SLUG: Jeton
 SLUG_IN_USE: Un jeton <strong>{{slug}}</strong> existe déjà

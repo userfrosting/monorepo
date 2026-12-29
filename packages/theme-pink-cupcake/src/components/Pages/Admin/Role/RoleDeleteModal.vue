@@ -35,7 +35,7 @@ const deleteConfirmed = () => {
 
 <template>
     <a :href="'#confirm-role-delete-' + props.role.id" v-bind="$attrs" uk-toggle>
-        <slot><font-awesome-icon icon="trash" fixed-width /> {{ $t('ROLE.DELETE') }}</slot>
+        <slot><font-awesome-icon icon="trash" /> {{ $t('ROLE.DELETE') }}</slot>
     </a>
 
     <!-- This is the modal -->

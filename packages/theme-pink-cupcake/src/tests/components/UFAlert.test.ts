@@ -9,6 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 // Register font-awesome-icon component
 library.add(fas)
 config.global.stubs['FontAwesomeIcon'] = FontAwesomeIcon as any
+config.global.mocks.$t = (key: string) => key
 
 describe('UFAlert.vue', () => {
     test('renders correctly with empty alert', () => {
@@ -46,6 +47,7 @@ describe('UFAlert.vue', () => {
         expect(wrapper.get('[data-test="title"]').text()).toMatch('Alert from Var')
         expect(wrapper.get('[data-test="description"]').text()).toMatch('This is the description')
         expect(wrapper.find('[data-test="closeBtn"]').exists()).toBe(true)
+        expect(wrapper.get('[data-test="closeBtn"]').attributes('aria-label')).toBe('CLOSE')
         expect(wrapper.get('.uk-alert').classes('uk-alert-primary')).toBe(false)
         expect(wrapper.get('.uk-alert').classes('uk-alert-warning')).toBe(true)
         expect(wrapper.get('.uk-icon').classes('fa-circle-exclamation')).toBe(true)

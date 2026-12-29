@@ -56,7 +56,7 @@ import GroupDeleteModal from '../../components/Pages/Admin/Group/GroupDeleteModa
                                         params: { slug: row.slug }
                                     }"
                                     v-if="$checkAccess('uri_group')">
-                                    <font-awesome-icon icon="eye" fixed-width /> View
+                                    <font-awesome-icon icon="eye" /> View
                                 </RouterLink>
                             </li>
                             <li>

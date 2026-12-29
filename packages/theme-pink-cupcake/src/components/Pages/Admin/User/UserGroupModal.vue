@@ -21,7 +21,7 @@ const formSuccess = () => {
 
 <template>
     <a :href="'#modal-user-group-' + props.user.id" v-bind="$attrs" uk-toggle>
-        <slot> <font-awesome-icon icon="users" fixed-width /> {{ $t('GROUP.EDIT') }} </slot>
+        <slot> <font-awesome-icon icon="users" /> {{ $t('GROUP.EDIT') }} </slot>
     </a>
 
     <UFModal :id="'modal-user-group-' + props.user.id" closable @show="loadGroups()">

@@ -28,11 +28,9 @@ const updateStatus = (value: '0' | '1') => {
         v-bind="$attrs"
         uk-toggle>
         <slot v-if="user.flag_enabled">
-            <font-awesome-icon icon="minus-circle" fixed-width /> {{ $t('USER.DISABLE') }}
+            <font-awesome-icon icon="minus-circle" /> {{ $t('USER.DISABLE') }}
         </slot>
-        <slot v-else>
-            <font-awesome-icon icon="plus-circle" fixed-width /> {{ $t('USER.ENABLE') }}
-        </slot>
+        <slot v-else> <font-awesome-icon icon="plus-circle" /> {{ $t('USER.ENABLE') }} </slot>
     </a>
 
     <UFModalConfirmation

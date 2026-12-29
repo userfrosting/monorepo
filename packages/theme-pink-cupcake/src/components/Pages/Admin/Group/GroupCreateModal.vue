@@ -19,7 +19,7 @@ const formSuccess = () => {
 
 <template>
     <a v-bind="$attrs" :uk-toggle="'target: #modal-group-create'">
-        <slot><font-awesome-icon icon="plus" fixed-width /> {{ $t('GROUP.CREATE') }}</slot>
+        <slot><font-awesome-icon icon="plus" /> {{ $t('GROUP.CREATE') }}</slot>
     </a>
 
     <!-- This is the modal -->

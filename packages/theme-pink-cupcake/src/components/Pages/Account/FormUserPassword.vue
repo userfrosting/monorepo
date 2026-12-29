@@ -44,7 +44,7 @@ const submitForm = () => {
                     {{ $t('PASSWORD.BETWEEN', { min: minLength, max: maxLength }) }}
                 </span>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="key" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="key" />
                     <input
                         class="uk-input"
                         type="password"
@@ -65,7 +65,7 @@ const submitForm = () => {
                 }}</label>
                 <span class="uk-text-meta">{{ $t('PASSWORD.CONFIRM_NEW_EXPLAIN') }}</span>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="key" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="key" />
                     <input
                         class="uk-input"
                         type="password"
@@ -87,7 +87,7 @@ const submitForm = () => {
                 }}</label>
                 <span class="uk-text-meta">{{ $t('PASSWORD.CURRENT_EXPLAIN') }}</span>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="key" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="key" />
                     <input
                         class="uk-input"
                         type="password"

@@ -18,6 +18,12 @@ import Icons from 'uikit/dist/js/uikit-icons'
 UIkit.use(Icons)
 
 /**
+ * Import Font Awesome CSS for use inside the theme own less files.
+ */
+import '@fortawesome/fontawesome-free/css/fontawesome.css'
+import '@fortawesome/fontawesome-free/css/solid.css'
+
+/**
  * Pink Cupcake Theme initialization recipe.
  *
  * This recipe is responsible for loading the Pink Cupcake, Admin, Account and

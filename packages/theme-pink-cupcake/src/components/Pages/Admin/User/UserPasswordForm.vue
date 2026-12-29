@@ -28,7 +28,7 @@ const emits = defineEmits(['submit'])
                 <!-- <span class="uk-text-meta">{{ $t('PASSWORD.CONFIRM_NEW_EXPLAIN') }}</span> -->
                 <!-- {{translate('PASSWORD.BETWEEN', {min: site.password.length.min, max: site.password.length.max})}} -->
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="key" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="key" />
                     <input
                         class="uk-input"
                         type="password"
@@ -47,7 +47,7 @@ const emits = defineEmits(['submit'])
                     $t('PASSWORD.CONFIRM')
                 }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="key" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="key" />
                     <input
                         class="uk-input"
                         type="password"

@@ -81,7 +81,7 @@ import UserGroupModal from '../../components/Pages/Admin/User/UserGroupModal.vue
                                         params: { user_name: row.user_name }
                                     }"
                                     v-if="$checkAccess('uri_user')">
-                                    <font-awesome-icon icon="eye" fixed-width /> {{ $t('VIEW') }}
+                                    <font-awesome-icon icon="eye" /> {{ $t('VIEW') }}
                                 </RouterLink>
                             </li>
                             <li>

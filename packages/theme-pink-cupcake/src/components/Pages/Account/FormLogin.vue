@@ -25,7 +25,7 @@ const sendLogin = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="first_name">{{ $t('USERNAME') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="user" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="user" />
                     <input
                         class="uk-input"
                         type="text"
@@ -39,7 +39,7 @@ const sendLogin = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="first_name">{{ $t('PASSWORD') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="lock" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="lock" />
                     <input
                         class="uk-input"
                         type="password"

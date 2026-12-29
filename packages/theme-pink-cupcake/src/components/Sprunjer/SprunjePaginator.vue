@@ -51,18 +51,20 @@ function goToPage(goToPage: number) {
                 <ul class="uk-pagination uk-flex-center uk-margin-remove" uk-margin>
                     <li>
                         <a
+                            :aria-label="$t('PAGINATION.FIRST_PAGE')"
                             @click="goToPage(0)"
                             class="uk-icon-link"
                             :class="{ 'uk-disabled': page === 0 }">
-                            <font-awesome-icon icon="angles-left" fixed-width />
+                            <font-awesome-icon icon="angles-left" />
                         </a>
                     </li>
                     <li>
                         <a
+                            :aria-label="$t('PAGINATION.PREVIOUS_PAGE')"
                             @click="goToPage(page - 1)"
                             class="uk-icon-link"
                             :class="{ 'uk-disabled': page === 0 }">
-                            <font-awesome-icon icon="angle-left" fixed-width />
+                            <font-awesome-icon icon="angle-left" />
                         </a>
                     </li>
                     <li>
@@ -75,18 +77,20 @@ function goToPage(goToPage: number) {
                     </li>
                     <li>
                         <a
+                            :aria-label="$t('PAGINATION.NEXT_PAGE')"
                             @click="goToPage(page + 1)"
                             class="uk-icon-link"
                             :class="{ 'uk-disabled': page === totalPages }">
-                            <font-awesome-icon icon="angle-right" fixed-width />
+                            <font-awesome-icon icon="angle-right" />
                         </a>
                     </li>
                     <li>
                         <a
+                            :aria-label="$t('PAGINATION.LAST_PAGE')"
                             @click="goToPage(totalPages)"
                             class="uk-icon-link"
                             :class="{ 'uk-disabled': page === totalPages }">
-                            <font-awesome-icon icon="angles-right" fixed-width />
+                            <font-awesome-icon icon="angles-right" />
                         </a>
                     </li>
                 </ul>

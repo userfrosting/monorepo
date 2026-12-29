@@ -54,9 +54,7 @@ const submitForm = () => {
 
 <template>
     <a :href="'#modal-user-password-' + props.user.id" v-bind="$attrs" uk-toggle>
-        <slot>
-            <font-awesome-icon icon="key" fixed-width /> {{ $t('USER.ADMIN.CHANGE_PASSWORD') }}
-        </slot>
+        <slot><font-awesome-icon icon="key" /> {{ $t('USER.ADMIN.CHANGE_PASSWORD') }}</slot>
     </a>
 
     <!-- This is the modal -->

@@ -7,9 +7,11 @@ CAPTCHA:
   VERIFY: Verify the captcha
 COPYRIGHT: Copyright {{year}}
 CSRF_MISSING: Missing CSRF token. Try refreshing the page and then submitting again?
+CLOSE: Close
 DOWNLOAD:
   '@TRANSLATION': Download
   CSV: Download CSV
+  MENU: Download options
 EMAIL:
   '@TRANSLATION': Email
   YOUR: Your email address
@@ -17,11 +19,16 @@ en_US: English
 fr_FR: French
 LOCALE:
   '@TRANSLATION': Locale
+NAVIGATION_MENU: Open navigation menu
 PAGINATION:
+  FIRST_PAGE: Go to first page
   GOTO: Jump to Page
+  LAST_PAGE: Go to last page
+  NEXT_PAGE: Go to next page
   OUTPUT: Showing {{first}} - {{last}} of {{count}}
   PAGE_X_OF_Y: Page {{current}} of {{last}}
   PER_PAGE: '{{count}} per page'
+  PREVIOUS_PAGE: Go to previous page
 PRIVACY_POLICY: Privacy Policy
 SLUG: Slug
 SLUG_IN_USE: A <strong>{{slug}}</strong> slug already exists

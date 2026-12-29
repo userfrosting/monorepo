@@ -35,7 +35,7 @@ const deleteConfirmed = () => {
 
 <template>
     <a :href="'#confirm-user-delete-' + props.user.id" v-bind="$attrs" uk-toggle>
-        <slot><font-awesome-icon icon="trash" fixed-width /> {{ $t('USER.DELETE') }}</slot>
+        <slot><font-awesome-icon icon="trash" /> {{ $t('USER.DELETE') }}</slot>
     </a>
 
     <!-- This is the modal -->

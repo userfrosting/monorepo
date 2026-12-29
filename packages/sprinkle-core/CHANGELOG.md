@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Upgrade the direct Illuminate dependencies from 10.x to 13.x and remove the no-longer-required Doctrine DBAL dependency.
 - Upgrade Pinia and persisted-state plugin peer dependencies to v4; require Vue 3.5.11+, TypeScript 6.0.3+, and Vue Devtools API 8.2.1+.
 
+### Added
+- Add localized labels for icon-only navigation, close, download, filter, and pagination controls.
+
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
 - Migrated Bakery commands to Symfony Console 8.2 invokable syntax with constructor-based dependency injection, retaining dynamic help for aggregated and configuration-dependent commands.

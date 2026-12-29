@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Dependencies
 - Upgrade Pinia and persisted-state plugin peer dependencies to v4; require Vue 3.5.11+, TypeScript 6.0.3+, and Vue Devtools API 8.2.1+.
+- Upgrade Font Awesome Free packages to v7.
+
+### Changed
+- Use Font Awesome 7 CSS/webfonts for notification icons and migrate icon widths to v7 behavior.
+- Add localized accessible names to icon-only theme controls.
 
 ## [6.1.0](https://github.com/userfrosting/theme-pink-cupcake/compare/6.0.6...6.1.0) - 2026-12-19
 

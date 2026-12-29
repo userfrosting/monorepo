@@ -20,7 +20,7 @@ const confirmed = () => {
 <template>
     <a :href="'#confirm-user-reset-password-' + props.user.id" v-bind="$attrs" uk-toggle>
         <slot>
-            <font-awesome-icon icon="key" fixed-width />
+            <font-awesome-icon icon="key" />
             {{ $t('USER.ADMIN.PASSWORD_RESET') }}
         </slot>
     </a>

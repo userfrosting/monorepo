@@ -9,6 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 // Register font-awesome-icon component
 library.add(fas)
 config.global.stubs['FontAwesomeIcon'] = FontAwesomeIcon as any
+config.global.mocks.$t = (key: string) => key
 
 // Mock router
 const router = createRouter({
@@ -34,6 +35,7 @@ describe('NavBar.vue', () => {
         expect(wrapper.exists()).toBe(true)
         expect(wrapper.get('[data-test="navbar-left"]').text()).toMatch('')
         expect(wrapper.get('[data-test="navbar-right"]').text()).toMatch('')
+        expect(wrapper.get('a[uk-toggle]').attributes('aria-label')).toBe('NAVIGATION_MENU')
     })
 
     test('Title props provided', () => {

@@ -95,6 +95,7 @@ const showAlert = () => {
             <a
                 v-if="alert.closeBtn"
                 data-test="closeBtn"
+                :aria-label="$t('CLOSE')"
                 @click="closeAlert"
                 class="uk-alert-close">
                 <font-awesome-icon icon="xmark" />

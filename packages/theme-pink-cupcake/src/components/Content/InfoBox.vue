@@ -28,7 +28,7 @@ withDefaults(
                         v-if="icon"
                         :data-uk-icon="'icon: ' + icon + '; ratio: 2'"
                         class="uk-margin-small-right"></span>
-                    <font-awesome-icon v-if="faIcon" :icon="faIcon" size="2xl" fixed-width />
+                    <font-awesome-icon v-if="faIcon" :icon="faIcon" size="2xl" />
                 </div>
                 <div class="uk-width-expand">
                     <h4 v-if="value !== null" class="uk-margin-remove">{{ value }}</h4>

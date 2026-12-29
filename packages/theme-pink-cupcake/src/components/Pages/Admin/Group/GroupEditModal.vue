@@ -29,7 +29,7 @@ const formSuccess = (slug?: string) => {
 
 <template>
     <a :href="'#modal-group-edit-' + props.group.id" v-bind="$attrs" uk-toggle>
-        <slot> <font-awesome-icon icon="pen-to-square" fixed-width /> {{ $t('GROUP.EDIT') }} </slot>
+        <slot> <font-awesome-icon icon="pen-to-square" /> {{ $t('GROUP.EDIT') }} </slot>
     </a>
 
     <!-- This is the modal -->

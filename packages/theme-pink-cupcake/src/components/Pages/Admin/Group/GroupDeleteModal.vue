@@ -35,7 +35,7 @@ const deleteConfirmed = () => {
 
 <template>
     <a :href="'#confirm-group-delete-' + props.group.id" v-bind="$attrs" uk-toggle>
-        <slot><font-awesome-icon icon="trash" fixed-width /> {{ $t('GROUP.DELETE') }}</slot>
+        <slot><font-awesome-icon icon="trash" /> {{ $t('GROUP.DELETE') }}</slot>
     </a>
 
     <!-- This is the modal -->

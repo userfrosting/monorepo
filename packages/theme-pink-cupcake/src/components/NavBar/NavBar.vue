@@ -20,7 +20,11 @@ withDefaults(
                 <div class="uk-navbar-left" data-test="navbar-left">
                     <ul class="uk-navbar-nav uk-hidden@m">
                         <li>
-                            <a href="#offcanvas-sidebar" uk-toggle class="uk-navbar-item">
+                            <a
+                                href="#offcanvas-sidebar"
+                                uk-toggle
+                                class="uk-navbar-item"
+                                :aria-label="$t('NAVIGATION_MENU')">
                                 <font-awesome-icon icon="bars" />
                             </a>
                         </li>

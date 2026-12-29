@@ -29,7 +29,7 @@ const formSuccess = (slug?: string) => {
 
 <template>
     <a :href="'#modal-role-edit-' + props.role.id" v-bind="$attrs" uk-toggle>
-        <slot> <font-awesome-icon icon="pen-to-square" fixed-width /> {{ $t('ROLE.EDIT') }} </slot>
+        <slot> <font-awesome-icon icon="pen-to-square" /> {{ $t('ROLE.EDIT') }} </slot>
     </a>
 
     <!-- This is the modal -->

@@ -39,7 +39,7 @@ const shouldShowBreadcrumbs = computed(() => {
                                 {{ $t(page.title) }}
                             </span>
                             <router-link v-else :to="crumb.to">
-                                <font-awesome-icon icon="house" fixed-width v-if="index === 0" />
+                                <font-awesome-icon icon="house" v-if="index === 0" />
                                 {{ $t(crumb.label) }}
                             </router-link>
                         </li>

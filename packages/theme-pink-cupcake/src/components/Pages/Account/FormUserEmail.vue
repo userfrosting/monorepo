@@ -46,7 +46,7 @@ const submitForm = () => {
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('EMAIL') }}</label>
                 <span class="uk-text-meta">{{ $t('EMAIL.YOUR') }}</span>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="envelope" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="envelope" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.email.$error }"
@@ -71,7 +71,7 @@ const submitForm = () => {
                 }}</label>
                 <span class="uk-text-meta">{{ $t('PASSWORD.CURRENT_EXPLAIN') }}</span>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="key" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="key" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.passwordcheck.$error }"

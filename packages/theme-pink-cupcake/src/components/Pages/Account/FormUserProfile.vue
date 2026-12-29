@@ -45,7 +45,7 @@ const submitForm = () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('FIRST_NAME') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="edit" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="edit" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.first_name.$error }"
@@ -63,7 +63,7 @@ const submitForm = () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('LAST_NAME') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="edit" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="edit" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.last_name.$error }"
@@ -80,7 +80,7 @@ const submitForm = () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('LOCALE') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="language" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="language" />
                     <select
                         class="uk-input uk-select"
                         aria-label="Locale"

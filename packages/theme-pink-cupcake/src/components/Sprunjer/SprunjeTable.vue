@@ -64,6 +64,7 @@ provide('sprunjer', sprunjer)
             <SprunjeSearch v-if="searchColumn" :column="searchColumn" />
             <a
                 class="uk-button uk-button-default uk-button-small uk-width-1-1 uk-width-auto@s uk-margin-small-bottom"
+                :aria-label="$t('SPRUNJE.FILTERS')"
                 @click="filterPanelOpen = !filterPanelOpen"
                 v-if="!hideFilters">
                 <font-awesome-icon icon="filter" />

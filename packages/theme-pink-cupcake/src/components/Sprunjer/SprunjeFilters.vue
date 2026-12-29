@@ -49,6 +49,6 @@ const listableOptions = (column: string) => {
         </dd>
     </dl>
     <button class="uk-button uk-button-default uk-button-small" @click="resetFilters">
-        <font-awesome-icon icon="xmark" fixed-width /> {{ $t('SPRUNJE.FILTER_CLEAR') }}
+        <font-awesome-icon icon="xmark" /> {{ $t('SPRUNJE.FILTER_CLEAR') }}
     </button>
 </template>

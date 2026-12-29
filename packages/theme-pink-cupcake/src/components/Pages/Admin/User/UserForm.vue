@@ -89,16 +89,14 @@ const submitForm = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('USERNAME') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="edit" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="edit" />
                     <button
                         class="uk-button uk-button-default uk-form-button"
                         type="button"
                         :uk-tooltip="$t('USERNAME.UNMODIFIABLE')"
                         @click="usernameForcedUnlocked = !usernameForcedUnlocked"
                         v-if="props.user != null">
-                        <font-awesome-icon
-                            fixed-width
-                            :icon="usernameForcedUnlocked ? 'lock-open' : 'lock'" />
+                        <font-awesome-icon :icon="usernameForcedUnlocked ? 'lock-open' : 'lock'" />
                     </button>
                     <input
                         class="uk-input"
@@ -119,7 +117,7 @@ const submitForm = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('FIRST_NAME') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="edit" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="edit" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.first_name.$error }"
@@ -136,7 +134,7 @@ const submitForm = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('LAST_NAME') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="edit" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="edit" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.last_name.$error }"
@@ -152,7 +150,7 @@ const submitForm = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('EMAIL') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="envelope" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="envelope" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.email.$error }"
@@ -169,7 +167,7 @@ const submitForm = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('LOCALE') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="language" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="language" />
                     <select
                         class="uk-input uk-select"
                         :class="{ 'uk-form-danger': r$.locale.$error }"

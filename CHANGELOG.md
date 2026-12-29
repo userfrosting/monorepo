@@ -15,9 +15,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - **phpunit/phpunit 13.x.** Upgraded from version 10 to 13;
 - **symfony/console 8.2.** Upgraded from 6.4; Bakery commands now support the Symfony Console 8.2 invokable command syntax.
 - **nikic/php-parser 5.x.** The Account sprinkle now requires `nikic/php-parser` version 5.10 or later. // TODO : Remove this once the new permission system is fully implemented, and `AccessConditionEvaluator` is removed.
+- **Font Awesome 7** Upgrade from version 6 to 7 and load CSS/webfonts for notification icons instead of less.
 
 ### Changed
 - Migrated PHPUnit test metadata annotations to PHP attributes.
+- Preserve prior automatic icon widths with the v7 width-auto API and provide accessible names for icon-only controls.
 
 ### Fixed
 - Correct Illuminate 13 model, relation, and Sprunje query behavior across the framework packages.

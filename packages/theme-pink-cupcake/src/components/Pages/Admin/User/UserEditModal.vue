@@ -29,7 +29,7 @@ const formSuccess = (user_name?: string) => {
 
 <template>
     <a :href="'#modal-user-edit-' + props.user.id" v-bind="$attrs" uk-toggle>
-        <slot> <font-awesome-icon icon="pen-to-square" fixed-width /> {{ $t('USER.EDIT') }} </slot>
+        <slot> <font-awesome-icon icon="pen-to-square" /> {{ $t('USER.EDIT') }} </slot>
     </a>
 
     <!-- This is the modal -->

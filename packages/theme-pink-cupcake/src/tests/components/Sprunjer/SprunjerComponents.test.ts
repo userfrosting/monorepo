@@ -258,6 +258,12 @@ describe('sprunjer components', () => {
         })
 
         const links = wrapper.findAll('a.uk-icon-link')
+        expect(links.map((link) => link.attributes('aria-label'))).toEqual([
+            'PAGINATION.FIRST_PAGE',
+            'PAGINATION.PREVIOUS_PAGE',
+            'PAGINATION.NEXT_PAGE',
+            'PAGINATION.LAST_PAGE'
+        ])
         await links[0].trigger('click')
         expect(sprunjer.page.value).toBe(0)
 
@@ -306,6 +312,9 @@ describe('sprunjer components', () => {
 
         const wrapper = mount(SprunjeDownload, {
             global: {
+                mocks: {
+                    $t: (key: string) => key
+                },
                 provide: {
                     sprunjer: {
                         downloadCsv
@@ -317,6 +326,7 @@ describe('sprunjer components', () => {
             }
         })
 
+        expect(wrapper.get('button').attributes('aria-label')).toBe('DOWNLOAD.MENU')
         await wrapper.get('a[href="#"]').trigger('click')
         expect(downloadCsv).toHaveBeenCalledTimes(1)
     })
@@ -375,6 +385,7 @@ describe('sprunjer components', () => {
         expect(wrapper.find('[data-test="cell"]').exists()).toBe(true)
         expect(wrapper.find('[data-test="search"]').exists()).toBe(true)
         expect(wrapper.find('[data-test="named-filters"]').exists()).toBe(true)
+        expect(wrapper.get('a.uk-button').attributes('aria-label')).toBe('SPRUNJE.FILTERS')
         expect(wrapper.vm.fetch).toBe(sprunjer.fetch)
         wrapper.vm.fetch()
         expect(sprunjer.fetch).toHaveBeenCalledOnce()

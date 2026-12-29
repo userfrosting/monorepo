@@ -32,7 +32,6 @@ withDefaults(
                     v-if="faIcon"
                     class="uk-margin-xsmall-right"
                     :icon="faIcon"
-                    fixed-width
                     data-test="faIcon" />
                 <slot name="label">{{ label }}</slot>
                 <span uk-nav-parent-icon v-if="!hideCaret" data-test="caret"></span>

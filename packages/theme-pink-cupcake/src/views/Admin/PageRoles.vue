@@ -51,7 +51,7 @@ import RoleManagePermissionModal from '../../components/Pages/Admin/Role/RoleMan
                                         params: { slug: row.slug }
                                     }"
                                     v-if="$checkAccess('uri_role')">
-                                    <font-awesome-icon icon="eye" fixed-width /> View
+                                    <font-awesome-icon icon="eye" /> View
                                 </RouterLink>
                             </li>
                             <li>

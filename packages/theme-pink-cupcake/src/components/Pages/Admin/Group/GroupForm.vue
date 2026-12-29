@@ -64,7 +64,7 @@ const submitForm = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('GROUP.NAME') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="pen-to-square" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="pen-to-square" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.name.$error }"
@@ -82,13 +82,13 @@ const submitForm = async () => {
             <div class="uk-margin">
                 <label class="uk-form-label" for="form-stacked-text">{{ $t('SLUG') }}</label>
                 <div class="uk-inline uk-width-1-1">
-                    <font-awesome-icon class="fa-form-icon" icon="tag" fixed-width />
+                    <font-awesome-icon class="fa-form-icon" icon="tag" />
                     <button
                         class="uk-button uk-button-default uk-form-button"
                         type="button"
                         :uk-tooltip="$t('OVERRIDE')"
                         @click="slugLocked = !slugLocked">
-                        <font-awesome-icon fixed-width :icon="slugLocked ? 'lock' : 'lock-open'" />
+                        <font-awesome-icon :icon="slugLocked ? 'lock' : 'lock-open'" />
                     </button>
                     <input
                         class="uk-input"
@@ -111,8 +111,7 @@ const submitForm = async () => {
                     <font-awesome-icon
                         class="fa-form-icon"
                         :icon="formData.icon"
-                        v-if="formData.icon"
-                        fixed-width />
+                        v-if="formData.icon" />
                     <input
                         class="uk-input"
                         :class="{ 'uk-form-danger': r$.icon.$error }"

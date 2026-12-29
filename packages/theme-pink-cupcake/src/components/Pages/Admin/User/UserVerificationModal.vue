@@ -20,7 +20,7 @@ const verifyUser = () => {
 
 <template>
     <a :href="'#confirm-user-verify-' + props.user.id" v-bind="$attrs" uk-toggle>
-        <slot><font-awesome-icon icon="bolt" fixed-width /> {{ $t('USER.ACTIVATE') }}</slot>
+        <slot><font-awesome-icon icon="bolt" /> {{ $t('USER.ACTIVATE') }}</slot>
     </a>
 
     <UFModalConfirmation
